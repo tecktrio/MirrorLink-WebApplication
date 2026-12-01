@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { REQUEST_EMAIL_OTP } from '../../serverRequests/ServerRequests';
 import './RegisterPage.css';
 
 const fields = [
@@ -12,16 +13,27 @@ const fields = [
 export default function RegisterPage() {
   const [form, setForm] = useState({ username: '', email: '', password: '', contact: '' });
   const [message, setMessage] = useState('');
+  const [sendingCode, setSendingCode] = useState(false);
   const navigate = useNavigate();
 
-  const continueToVerification = (event) => {
+  const continueToVerification = async (event) => {
     event.preventDefault();
+    if (sendingCode) return;
     if (form.password.length < 8) {
       setMessage('Use a password with at least 8 characters.');
       return;
     }
-    sessionStorage.setItem('mirrorlink_registration', JSON.stringify(form));
-    navigate('/register/verify');
+    setMessage('');
+    setSendingCode(true);
+    try {
+      await REQUEST_EMAIL_OTP(form.email, 'register');
+      sessionStorage.setItem('mirrorlink_registration', JSON.stringify(form));
+      navigate('/register/verify');
+    } catch (error) {
+      setMessage(error.message || 'Could not send the code. Try again.');
+    } finally {
+      setSendingCode(false);
+    }
   };
 
   return <main className="ml-landing ml-auth-page">
@@ -44,9 +56,9 @@ export default function RegisterPage() {
         {message && <div className="ml-auth-message">{message}</div>}
         {fields.map(([key, label, placeholder, type]) => <label className="ml-auth-field" key={key}>
           <span>{label}</span>
-          <input type={type} required={key !== 'contact'} minLength={key === 'password' ? 8 : undefined} autoComplete={key === 'password' ? 'new-password' : key === 'email' ? 'email' : 'name'} placeholder={placeholder} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} />
+          <input type={type} disabled={sendingCode} required={key !== 'contact'} minLength={key === 'password' ? 8 : undefined} autoComplete={key === 'password' ? 'new-password' : key === 'email' ? 'email' : 'name'} placeholder={placeholder} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} />
         </label>)}
-        <button className="ml-button ml-button-dark ml-auth-submit" type="submit">Continue to email verification <span className="ml-arrow">→</span></button>
+        <button className="ml-button ml-button-dark ml-auth-submit" type="submit" disabled={sendingCode}>{sendingCode ? 'Sending verification code…' : 'Continue to email verification'} <span className="ml-arrow">→</span></button>
         <p className="ml-auth-foot">Already have an account? <Link to="/login">Sign in</Link></p>
       </form>
     </section>

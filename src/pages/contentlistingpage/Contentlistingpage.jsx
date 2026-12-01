@@ -742,6 +742,7 @@ export default function Contentlistingpage() {
                     <option value="Asia/Bangkok">Thailand / Vietnam (ICT, UTC+7)</option>
                     <option value="Asia/Tokyo">Japan (JST, UTC+9)</option>
                     <option value="Europe/London">UK / London (GMT/BST)</option>
+                    <option value="Europe/Helsinki">Finland / Helsinki (EET/EEST)</option>
                     <option value="Europe/Paris">Central Europe (CET/CEST)</option>
                     <option value="America/New_York">US Eastern (EST/EDT)</option>
                     <option value="America/Chicago">US Central (CST/CDT)</option>

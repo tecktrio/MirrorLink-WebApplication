@@ -8,7 +8,6 @@ export default function RegisterVerifyPage() {
   const [registration, setRegistration] = useState(null);
   const [otp, setOtp] = useState('');
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
@@ -20,11 +19,10 @@ export default function RegisterVerifyPage() {
   if (registration === null && !sessionStorage.getItem('mirrorlink_registration')) return <Navigate to="/register" replace />;
   if (!registration) return null;
 
-  const sendCode = async () => {
+  const resendCode = async () => {
     setBusy(true); setMessage('');
     try {
       await REQUEST_EMAIL_OTP(registration.email, 'register');
-      setSent(true);
       setMessage('Verification code sent. Check your inbox.');
     } catch (error) { setMessage(error.message || 'Could not send the code. Try again.'); }
     finally { setBusy(false); }
@@ -52,7 +50,7 @@ export default function RegisterVerifyPage() {
       <div className="ml-auth-intro">
         <div className="ml-eyebrow"><span /> EMAIL CONFIRMATION</div>
         <h1>One last<br /><span>step.</span></h1>
-        <p className="ml-hero-description">We’ll send a short verification code to confirm you can receive account updates.</p>
+        <p className="ml-hero-description">Use the verification code to confirm you can receive account updates.</p>
         <div className="ml-hero-note"><span className="ml-note-line" /> Codes expire after 10 minutes.</div>
       </div>
       <form className="ml-auth-card" onSubmit={verifyAndCreateAccount}>
@@ -60,7 +58,7 @@ export default function RegisterVerifyPage() {
         <h2>Verify your email</h2>
         <p className="ml-auth-caption">Enter the code sent to <strong>{registration.email}</strong>.</p>
         {message && <div className="ml-auth-message">{message}</div>}
-        <button className="ml-auth-code-button" type="button" disabled={busy} onClick={sendCode}>{sent ? 'Send a new code' : 'Send verification code'} <span>↗</span></button>
+        <button className="ml-auth-code-button" type="button" disabled={busy} onClick={resendCode}>Resend OTP <span>↗</span></button>
         <label className="ml-auth-field ml-auth-otp"><span>6-digit verification code</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required placeholder="000000" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
         <button className="ml-button ml-button-dark ml-auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Verify and create account'} <span className="ml-arrow">→</span></button>
         <p className="ml-auth-foot"><Link to="/register">← Edit account details</Link></p>
