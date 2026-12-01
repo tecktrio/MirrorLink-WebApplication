@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { CookieContext } from "../../Contexts/CookieContext";
 import { CHECK_PLAN } from "../../serverRequests/ServerRequests";
 import PublicAccountActions from "../../components/PublicAccountActions";
@@ -16,7 +16,7 @@ export default function Dashboard() {
     CHECK_PLAN(loginKey).then((result) => setPlanActive(Boolean(result.plan_active))).catch(() => setPlanActive(null));
   }, [getCookie]);
 
-  if (pathname === "/" || pathname === "/pricing" || pathname.startsWith("/menu/")) return <Outlet />;
+  if (pathname === "/" || pathname === "/pricing") return <Outlet />;
 
   return (
     <div className="ml-console">
@@ -26,7 +26,8 @@ export default function Dashboard() {
             <img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" />
           </Link>
           <nav className="ml-console-nav" aria-label="Control panel">
-            <Link to="/manage_contents">Content</Link>
+            <NavLink to="/manage_contents">Contents</NavLink>
+            <NavLink to="/qr-codes">QR Codes</NavLink>
             <Link to="/subscription">Subscription</Link>
           </nav>
           <PublicAccountActions className="ml-console-account" />

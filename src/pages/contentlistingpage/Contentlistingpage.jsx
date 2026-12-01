@@ -12,7 +12,6 @@ import {
   UPDATE_TIMESLOT_ORDER,
   UPDATE_MIRROR_TIMEZONE,
   GET_ALL_CONTENTS,
-  GET_MENUS,
   ASSIGN_CONTENT_TO_MIRROR,
   SYNC_CONNECTED_MIRRORS,
   UPDATE_MIRROR_TRANSITIONS
@@ -503,27 +502,12 @@ export default function Contentlistingpage() {
   const fetchLibraryContents = () => {
     let login_key = getCookie('login_key') || 'adminpassword'
     setLoadingLibrary(true)
-    Promise.all([
-      GET_ALL_CONTENTS(login_key).catch(() => ({ data: [] })),
-      GET_MENUS(login_key).catch(() => ({ data: [] }))
-    ])
-      .then(([contentsRes, menusRes]) => {
-        const cData = contentsRes?.data || []
-        const mData = (menusRes?.data || []).map(m => ({
-          _id: m._id,
-          content_title: m.title || 'Menu Template',
-          content_description: m.description || 'Menu display',
-          content_format: 'menu',
-          content_url: m.preview_url || '/logo.png',
-          is_menu: true
-        }))
-        setLibraryContents([...cData, ...mData])
-        setLoadingLibrary(false)
-      })
+    GET_ALL_CONTENTS(login_key)
+      .then(({ data }) => setLibraryContents(data || []))
       .catch((err) => {
         console.error('Error fetching library contents:', err)
-        setLoadingLibrary(false)
       })
+      .finally(() => setLoadingLibrary(false))
   }
 
   useEffect(() => {
@@ -966,8 +950,6 @@ export default function Contentlistingpage() {
         onClose={closeModal}
         mirrorId={mirror_id}
         mirrorName={liveStatus?.mirror_name || 'Mirror Display'}
-        mirrorWidth={liveStatus?.mirror_width || 1920}
-        mirrorHeight={liveStatus?.mirror_height || 1080}
         timeslots={timeslots}
         activeTimeslotId={selectedTimeslotId}
         insertIndex={targetInsertIndex}

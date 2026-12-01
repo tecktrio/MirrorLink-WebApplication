@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
-import { DELETE_MENU, DELETE_MENU_TEMPLATE, GET_MENU_TEMPLATES, GET_MENUS, SAVE_MENU, GET_ALL_MIRRORS, GET_MENU_SHARE_LINK, SET_MENU_ACTIVE, SET_MENU_MIRRORS, CREATE_CONTENT } from '../../serverRequests/ServerRequests'
+import { DELETE_MENU, DELETE_MENU_TEMPLATE, GET_MENU_TEMPLATES, GET_MENUS, SAVE_MENU, CREATE_CONTENT } from '../../serverRequests/ServerRequests'
 
 const prepareCustomMenu = (template, saved = {}, menuId) => {
   const templateBlocks = template.blocks || []
@@ -43,9 +43,6 @@ export default function ManageMenus({ embedded = false }) {
   const [chosen, setChosen] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [mirrors, setMirrors] = useState([])
-  const [selectedMirror, setSelectedMirror] = useState('')
-  const [shareUrl, setShareUrl] = useState('')
   const [menuPreviewOrientation, setMenuPreviewOrientation] = useState('landscape')
 
   const fetchTemplates = async () => {
@@ -74,12 +71,6 @@ export default function ManageMenus({ embedded = false }) {
 
   useEffect(() => {
     reload()
-    GET_ALL_MIRRORS(loginKey).then(result => {
-      const available = result.data || []
-      setMirrors(available)
-      const initial = getCookie('mirror_id') || available[0]?._id || ''
-      setSelectedMirror(initial)
-    }).catch(e => setError(e.message || 'Could not load mirrors'))
   }, [])
 
   useEffect(() => {
@@ -90,13 +81,6 @@ export default function ManageMenus({ embedded = false }) {
     reload()
     navigate(location.pathname, { replace: true, state: null })
   }, [location.key])
-
-  useEffect(() => {
-    if (!selectedMirror) { setShareUrl(''); return }
-    GET_MENU_SHARE_LINK(loginKey, selectedMirror)
-      .then(result => setShareUrl(`${window.location.origin}/menu/${result.share_token}`))
-      .catch(e => setError(e.message || 'Could not create menu QR link'))
-  }, [selectedMirror, loginKey])
 
   const start = async (menu = null) => {
     setError('')
@@ -169,21 +153,6 @@ export default function ManageMenus({ embedded = false }) {
     try { await DELETE_MENU_TEMPLATE(loginKey, template._id); await reload() }
     catch (e) { setError(e.message || 'Could not delete custom template') }
   }
-  const toggleActive = async menu => {
-    const next = menu.is_active === false
-    setMenus(current => current.map(item => item._id === menu._id ? { ...item, is_active: next } : item))
-    try { await SET_MENU_ACTIVE(loginKey, menu._id, next) }
-    catch (e) { setMenus(current => current.map(item => item._id === menu._id ? { ...item, is_active: !next } : item)); setError(e.message || 'Could not update menu status') }
-  }
-  const toggleMirror = async (menu, assigned) => {
-    if (!selectedMirror) return
-    const oldIds = menu.mirror_ids || []
-    const nextIds = assigned ? [...oldIds, selectedMirror] : oldIds.filter(id => String(id) !== String(selectedMirror))
-    setMenus(current => current.map(item => item._id === menu._id ? { ...item, mirror_ids: nextIds } : item))
-    try { await SET_MENU_MIRRORS(loginKey, menu._id, selectedMirror, assigned) }
-    catch (e) { setMenus(current => current.map(item => item._id === menu._id ? { ...item, mirror_ids: oldIds } : item)); setError(e.message || 'Could not update mirror assignment') }
-  }
-
   const customPreview = chosen?.custom_layout && editor ? (() => {
     const holderStyle = block => ({ position: 'absolute', left: `${block.x}%`, top: `${block.y}%`, width: `${block.width}%`, height: `${block.height}%`, overflow: 'hidden' })
     const renderField = (block, value, key) => <div key={key} style={holderStyle(block)}>{block.type === 'image' ? value ? <img src={value} alt="" className="h-full w-full" style={{ objectFit: block.crop || 'cover' }} /> : <div className="grid h-full place-items-center bg-neutral-100/80 text-[10px] text-neutral-500">{block.holder_label}</div> : <div className="h-full whitespace-pre-wrap break-words" style={{ fontSize: `${(Number(block.font_size) || 24) / 10}cqw`, lineHeight: block.line_height ? `${block.line_height}` : '1.2', fontFamily: block.font_family, fontWeight: block.bold ? 700 : 400, fontStyle: block.italic ? 'italic' : 'normal', textAlign: block.text_align || 'left', textDecoration: block.underline ? 'underline' : 'none', textTransform: block.text_transform || 'none', letterSpacing: block.letter_spacing ? `${(Number(block.letter_spacing) || 0) / 10}cqw` : 'normal', color: block.color || '#171717' }}>{value || block.holder_label}</div>}</div>
@@ -193,7 +162,6 @@ export default function ManageMenus({ embedded = false }) {
   return <div className="space-y-5">
     {!embedded && <div className="bg-white p-5 rounded-2xl border"><h1 className="text-xl font-bold">Menus</h1><p className="text-sm text-neutral-500">Create and manage reusable template based menus.</p></div>}
     {error && <div className="p-3 rounded-xl bg-red-50 text-sm text-red-700">{error}</div>}
-    {!editor && <section className="bg-white border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-bold">Menu QR Code</h2><p className="text-sm text-neutral-500">Each mirror has its own link and shows only its active menus.</p><select value={selectedMirror} onChange={e => setSelectedMirror(e.target.value)} className="mt-3 border rounded-lg px-3 py-2" aria-label="Choose mirror for menu QR">{mirrors.map(mirror => <option key={mirror._id} value={mirror._id}>{mirror.mirror_name}</option>)}</select></div>{selectedMirror && shareUrl ? <div className="flex items-center gap-4"><a href={shareUrl} target="_blank" rel="noreferrer" className="text-sm underline break-all">Open menu page</a><img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=8&data=${encodeURIComponent(shareUrl)}`} alt="QR code for this mirror's menu page" className="w-32 h-32 border rounded-lg"/><button onClick={() => navigator.clipboard.writeText(shareUrl)} className="border rounded-lg px-3 py-2 text-sm">Copy link</button></div> : <p className="text-sm text-neutral-500">Create a mirror to get its menu QR code.</p>}</section>}
     {editor ? <div className="bg-white border rounded-2xl p-5 space-y-4">
       <div className="flex justify-between items-center"><h2 className="text-lg font-bold">{editor._id ? 'Edit Menu' : chosen ? `New ${chosen.name}` : 'Choose a menu template'}</h2><button onClick={() => { setEditor(null); setChosen(null) }} className="text-sm text-neutral-500">Close</button></div>
       {!chosen ? (
@@ -255,7 +223,7 @@ export default function ManageMenus({ embedded = false }) {
         </div></div>
       </div>}
     </div> : <>
-      <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-lg font-bold">Saved menus</h2><p className="text-sm text-neutral-500">Edit saved menus or choose one from Import Content on a mirror.</p></div><button onClick={() => start()} className="bg-black text-white rounded-xl px-4 py-2.5">+ Create New Menu</button></div>
+      <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-lg font-bold">Saved menus</h2><p className="text-sm text-neutral-500">Saved menus are available in the content library.</p></div><button onClick={() => start()} className="bg-black text-white rounded-xl px-4 py-2.5">+ Create New Menu</button></div>
       {loadingMenus ? (
         <div className="p-12 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200">
           Loading menus...
@@ -263,7 +231,6 @@ export default function ManageMenus({ embedded = false }) {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {menus.map(menu => {
-            const assigned = (menu.mirror_ids || []).some(id => String(id) === String(selectedMirror));
             const bg = menu.template_background || templates.find(t => t._id === menu.template_id)?.background || '#1e1b4b';
             const tName = menu.template_name || templates.find(t => t._id === menu.template_id)?.name || 'Menu';
 
@@ -332,26 +299,6 @@ export default function ManageMenus({ embedded = false }) {
                   </button>
                 </div>
 
-                {/* Active QR Badge (Top-Left on Image) */}
-                <div className="absolute top-2.5 left-2.5 z-20">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleActive(menu);
-                    }}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md border border-white/20 shadow-xs flex items-center gap-1 cursor-pointer transition-all ${
-                      menu.is_active !== false
-                        ? 'bg-emerald-500/90 hover:bg-emerald-600 text-white'
-                        : 'bg-black/60 hover:bg-black/80 text-neutral-300'
-                    }`}
-                    title="Click to toggle Active status in Menu QR"
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${menu.is_active !== false ? 'bg-white' : 'bg-neutral-400'}`} />
-                    <span>{menu.is_active !== false ? 'Active' : 'Inactive'}</span>
-                  </button>
-                </div>
-
                 {/* Title & Metadata Overlay (Bottom of Image) */}
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end pointer-events-none z-10">
                   <h4 className="text-white font-bold text-xs sm:text-sm truncate font-['Uber_Move'] drop-shadow-sm">
@@ -361,23 +308,6 @@ export default function ManageMenus({ embedded = false }) {
                     <span className="text-[10px] text-neutral-300 truncate">
                       {tName}
                     </span>
-                    {selectedMirror && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleMirror(menu, !assigned);
-                        }}
-                        className={`text-[8px] font-bold font-mono px-1.5 py-0.2 rounded border shrink-0 transition-all cursor-pointer ${
-                          assigned
-                            ? 'text-emerald-300 bg-emerald-950/80 border-emerald-500/40 hover:bg-emerald-900'
-                            : 'text-neutral-400 bg-black/60 border-neutral-700 hover:text-white'
-                        }`}
-                        title={`Click to ${assigned ? 'remove from' : 'assign to'} ${mirrors.find(m => String(m._id) === String(selectedMirror))?.mirror_name || 'selected mirror'}`}
-                      >
-                        {assigned ? '✓ On Mirror' : '+ Mirror'}
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>

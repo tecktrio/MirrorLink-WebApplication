@@ -1,8 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
-import { ASSIGN_CONTENT_TO_MIRROR, CREATE_CONTENT, GET_ALL_CONTENTS, GET_MENUS, RENDER_MENU_PREVIEW, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
-import ImageCropperModal from '../ImageCropperModal/ImageCropperModal'
+import { ASSIGN_CONTENT_TO_MIRROR, GET_ALL_CONTENTS, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
 import Time24Input from '../Time24Input/Time24Input'
 
 export default function AddContentModal({
@@ -10,8 +9,6 @@ export default function AddContentModal({
   onClose,
   mirrorId,
   mirrorName = 'Mirror',
-  mirrorWidth = 1920,
-  mirrorHeight = 1080,
   timeslots = [],
   activeTimeslotId = 'default',
   insertIndex = null,
@@ -20,9 +17,9 @@ export default function AddContentModal({
 }) {
   const { getCookie } = useContext(CookieContext)
   const navigate = useNavigate()
-  const [items, setItems] = useState([]), [menus, setMenus] = useState([]), [query, setQuery] = useState('')
-  const [selected, setSelected] = useState([]), [selectedMenu, setSelectedMenu] = useState(null)
-  const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState(''), [crop, setCrop] = useState(null)
+  const [items, setItems] = useState([]), [query, setQuery] = useState('')
+  const [selected, setSelected] = useState([])
+  const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState('')
   
   // Multi-step modal: 1 = select contents, 2 = select timeslot
   const [step, setStep] = useState(1)
@@ -50,22 +47,17 @@ export default function AddContentModal({
 
   useEffect(() => {
     if (!isOpen) return
-    setLoading(true); setError(''); setSelected([]); setSelectedMenu(null); setCrop(null); setStep(1); setShowCreateSlot(false)
+    setLoading(true); setError(''); setSelected([]); setStep(1); setShowCreateSlot(false)
     setTargetTimeslotIds([activeTimeslotId || 'default'])
-    Promise.all([GET_ALL_CONTENTS(loginKey), GET_MENUS(loginKey)]).then(([contentResult, menuResult]) => {
-      setItems(contentResult.data || []); setMenus(menuResult.data || [])
+    GET_ALL_CONTENTS(loginKey).then(({ data }) => {
+      setItems(data || [])
     }).catch(e => setError(e.message || 'Could not load content library')).finally(() => setLoading(false))
   }, [isOpen, loginKey, activeTimeslotId])
 
   const filtered = useMemo(() => items.filter(x => (x.content_title || '').toLowerCase().includes(query.toLowerCase())), [items, query])
 
   const handleNextStep = () => {
-    if (!selected.length && !selectedMenu) return
-    if (selectedMenu) {
-      // Menu needs crop first
-      importSelected()
-      return
-    }
+    if (!selected.length) return
     setStep(2)
   }
 
@@ -105,31 +97,17 @@ export default function AddContentModal({
   }
 
   const importSelected = async () => {
-    if ((!selected.length && !selectedMenu) || !mirrorId) return
+    if (!selected.length || !mirrorId) return
     if (!targetTimeslotIds.length) {
       setError('Please select at least one timeslot')
       return
     }
     setSaving(true); setError('')
     try {
-      if (selectedMenu) {
-        const preview = await RENDER_MENU_PREVIEW(loginKey, selectedMenu._id, mirrorWidth, mirrorHeight)
-        setCrop({ menu: selectedMenu, preview: preview.preview_url, width: preview.width, height: preview.height })
-        return
-      }
       await ASSIGN_CONTENT_TO_MIRROR(loginKey, selected, mirrorId, targetTimeslotIds, insertIndex)
       onContentAdded?.(selected.length === 1 ? items.find(x => x._id === selected[0])?.content_title : `${selected.length} items`, selected, insertIndex)
       onClose()
     } catch (e) { setError(e.message || 'Could not import selected content') } finally { setSaving(false) }
-  }
-
-  const completeCrop = async file => {
-    if (!crop) return
-    setSaving(true); setError('')
-    try {
-      await CREATE_CONTENT(loginKey, crop.menu.title, 'Menu template image', file, mirrorId, null, crop.width, crop.height)
-      onContentAdded?.(crop.menu.title, null, insertIndex); setCrop(null); onClose()
-    } catch (e) { setError(e.message || 'Could not import menu image') } finally { setSaving(false) }
   }
 
   if (!isOpen) return null
@@ -139,7 +117,7 @@ export default function AddContentModal({
     { id: 'default', name: 'Default Timeslot', is_default: true, days: ['mon','tue','wed','thu','fri','sat','sun'] }
   ]
 
-  return <>
+  return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <section className="bg-white rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col border border-neutral-200" onClick={e => e.stopPropagation()}>
         <header className="p-5 border-b border-neutral-200 flex justify-between gap-4">
@@ -157,8 +135,8 @@ export default function AddContentModal({
             <p className="text-xs text-neutral-500 font-['Uber_Move_Text']">
               {step === 1 
                 ? (insertIndex !== null 
-                    ? `Choose library media or a menu template to insert directly at position #${insertIndex + 1} in the timeline.`
-                    : `Choose library content or a saved menu to add to ${mirrorName}.`)
+                    ? `Choose library content to insert at position #${insertIndex + 1} in the timeline.`
+                    : `Choose library content to add to ${mirrorName}.`)
                 : `Choose the timeslot schedule to import ${selected.length} selected item${selected.length > 1 ? 's' : ''} into.`
               }
             </p>
@@ -191,7 +169,7 @@ export default function AddContentModal({
               ) : (
                 <>
                   <section>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Videos and images</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
                     {filtered.length ? (
                       <div className="grid sm:grid-cols-2 gap-3">
                         {filtered.map(item => (
@@ -203,7 +181,6 @@ export default function AddContentModal({
                               type="checkbox"
                               checked={selected.includes(item._id)}
                               onChange={e => {
-                                setSelectedMenu(null)
                                 setSelected(s => e.target.checked ? [...s, item._id] : s.filter(id => id !== item._id))
                               }}
                             />
@@ -224,55 +201,24 @@ export default function AddContentModal({
                     )}
                   </section>
 
-                  <section>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">
-                      Saved menus <span className="font-normal text-neutral-400 lowercase">(opens crop preview)</span>
-                    </h3>
-                    {menus.length ? (
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        {menus.filter(menu => menu.title.toLowerCase().includes(query.toLowerCase())).map(menu => (
-                          <label
-                            key={menu._id}
-                            className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${selectedMenu?._id === menu._id ? 'border-black bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}
-                          >
-                            <input
-                              type="radio"
-                              name="saved-menu"
-                              checked={selectedMenu?._id === menu._id}
-                              onChange={() => { setSelected([]); setSelectedMenu(menu) }}
-                            />
-                            <div className="w-14 h-10 rounded-lg flex items-center justify-center bg-neutral-100 text-[11px] font-bold truncate px-1 shrink-0">
-                              {menu.title}
-                            </div>
-                            <span className="min-w-0">
-                              <b className="block text-xs font-bold truncate font-['Uber_Move']">{menu.title}</b>
-                              <small className="text-[11px] text-neutral-500 font-['Uber_Move_Text']">Menu template</small>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-neutral-500">No saved menus yet. Create one from Content → Menus.</p>
-                    )}
-                  </section>
                 </>
               )}
             </div>
 
             <footer className="p-4 border-t border-neutral-200 flex justify-between items-center">
               <span className="text-xs font-medium text-neutral-500 font-['Uber_Move_Text']">
-                {selectedMenu ? `Menu: ${selectedMenu.title}` : `${selected.length} selected`}
+                {selected.length} selected
               </span>
               <div className="flex gap-2">
                 <button onClick={onClose} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-semibold hover:bg-neutral-50 cursor-pointer">
                   Cancel
                 </button>
                 <button
-                  disabled={(!selected.length && !selectedMenu) || saving}
+                  disabled={!selected.length || saving}
                   onClick={handleNextStep}
                   className="px-5 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors font-['Uber_Move_Text']"
                 >
-                  <span>{selectedMenu ? 'Next: Crop & Import' : 'Next: Choose Timeslot'}</span>
+                  <span>Next: Choose Timeslot</span>
                   <span>→</span>
                 </button>
               </div>
@@ -436,6 +382,5 @@ export default function AddContentModal({
         )}
       </section>
     </div>
-    {crop && <ImageCropperModal isOpen imageFile={crop.preview} targetWidth={crop.width} targetHeight={crop.height} title="Crop Menu for Mirror" onClose={() => setCrop(null)} onCropComplete={completeCrop}/>}
-  </>
+  )
 }

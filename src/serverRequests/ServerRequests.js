@@ -1,16 +1,15 @@
 // Request URL s and other Main urls for the application to communicate with server
 
 // Request URLs and communication endpoints for server
-const RAW_API_URL = process.env.REACT_APP_API_URL || "https://screenpilot.bigburry.com/api";
-const CLEAN_API_URL = RAW_API_URL.replace(/\/+$/, "");
+import { ADMINISTRATOR_ROOT_URL, SERVER_URL } from './apiUrl';
+export { SERVER_URL };
 
-export const SERVER_URL = `${CLEAN_API_URL}/`;
+const CLEAN_API_URL = SERVER_URL.slice(0, -1);
 const wsProtocol = CLEAN_API_URL.startsWith("https") ? "wss:" : "ws:";
 const urlHost = CLEAN_API_URL.replace(/^https?:\/\//, "").split("/")[0];
 export const SERVER_WEBSOCKET_URL = `${wsProtocol}//${urlHost}/controller?`;
 
 let socket;
-const ADMINISTRATOR_ROOT_URL = `${SERVER_URL}Administrator`;
 
 
 // call this funtion as a promise by passing only the username and password
@@ -54,6 +53,12 @@ function AUTH_REQUEST(payload) {
     return fetch(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.status_text || 'Request failed'); return data; });
 }
+export const LIST_QR_FOLDERS = login_key => AUTH_REQUEST({ service: 'ListQrFolders', login_key });
+export const SAVE_QR_FOLDER = (login_key, folder, create) =>
+    AUTH_REQUEST({ service: 'SaveQrFolder', login_key, folder_id: folder._id, folder, create });
+export const DELETE_QR_FOLDER = (login_key, folder_id) =>
+    AUTH_REQUEST({ service: 'DeleteQrFolder', login_key, folder_id });
+
 export const REQUEST_EMAIL_OTP = (email, purpose) => AUTH_REQUEST({ service: 'request_otp', email, purpose });
 export const RESET_PASSWORD = (email, otp, password) => AUTH_REQUEST({ service: 'reset_password', email, otp, password });
 export const CHECK_PLAN = (login_key) => AUTH_REQUEST({ service: 'check_plan', login_key });
@@ -982,11 +987,6 @@ export const SAVE_MENU = (login_key, menu_id, template_id, data, custom_template
 export const SAVE_MENU_TEMPLATE = (login_key, template) => MENU_REQUEST({ service: 'SaveMenuTemplate', login_key, template });
 export const DELETE_MENU_TEMPLATE = (login_key, template_id) => MENU_REQUEST({ service: 'DeleteMenuTemplate', login_key, template_id });
 export const DELETE_MENU = (login_key, menu_id) => MENU_REQUEST({ service: 'DeleteMenu', login_key, menu_id });
-export const RENDER_MENU_PREVIEW = (login_key, menu_id, width = 1920, height = 1080) => MENU_REQUEST({ service: 'RenderMenuPreview', login_key, menu_id, width, height });
-export const GET_MENU_SHARE_LINK = (login_key, mirror_id) => MENU_REQUEST({ service: 'GetMenuShareLink', login_key, mirror_id });
-export const GET_PUBLIC_MIRROR_MENUS = (share_token) => MENU_REQUEST({ service: 'GetPublicMirrorMenus', share_token });
-export const SET_MENU_MIRRORS = (login_key, menu_id, mirror_id, assigned) => MENU_REQUEST({ service: 'SetMenuMirrors', login_key, menu_id, mirror_id, assigned });
-export const SET_MENU_ACTIVE = (login_key, menu_id, is_active) => MENU_REQUEST({ service: 'SetMenuActive', login_key, menu_id, is_active });
 
 function REMOVE_CONTENT_FROM_MIRROR(login_key, content_id, mirror_id) {
     return new Promise((resolve, reject) => {

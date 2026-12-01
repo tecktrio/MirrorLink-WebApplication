@@ -33,7 +33,7 @@ import ManageAccounts from "./pages/manage_accounts/ManageAccounts";
 import ManageClients from "./pages/manage_clients/ManageClients";
 import ManageMenus from "./pages/manage_menus/ManageMenus";
 import CustomMenuEditor from "./pages/manage_menus/CustomMenuEditor";
-import PublicMenus from "./pages/publicmenus/PublicMenus";
+import QrCodes from "./pages/qr_codes/QrCodes";
 import { CookieContextProvider } from "./Contexts/CookieContext";
 import { AuthenticationContextWrapper } from "./Contexts/AuthenticationContext";
 import Setup from "./pages/setup/Setup";
@@ -97,7 +97,6 @@ function App() {
                                   element={<AccountRequired><Setup /></AccountRequired>}
                                 />
                                 <Route path="/about" element={<Aboutpage />} />
-                                <Route path="/menu/:shareToken" element={<PublicMenus />} />
                                 <Route
                                   path="/manage_sites"
                                   element={<AccountRequired><ManageSites /></AccountRequired>}
@@ -106,6 +105,7 @@ function App() {
                                   path="/manage_contents"
                                   element={<AccountRequired><ManageContents /></AccountRequired>}
                                 />
+                                <Route path="/qr-codes/:folderId?/:section?" element={<AccountRequired><QrCodes /></AccountRequired>} />
                                 <Route
                                   path="/manage_mirrors"
                                   element={<AccountRequired><ManageMirrors /></AccountRequired>}

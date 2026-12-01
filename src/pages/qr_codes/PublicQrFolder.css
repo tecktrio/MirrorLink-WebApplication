@@ -1,0 +1,67 @@
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+.qr-public-page, .qr-public-page * { box-sizing: border-box; }
+.qr-public-page, .qr-public-page h1, .qr-public-page h2, .qr-public-page button { font-family: system-ui, sans-serif; }
+.qr-public-page { color: #171717; }
+.qr-public-page h1, .qr-public-page h2, .qr-public-page p { margin: 0; overflow-wrap: anywhere; }
+.qr-public-page h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.qr-public-page h2 { font-size: 1.125rem; }
+.qr-public-page .qr-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; }
+.qr-public-page .qr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.qr-public-page .qr-button { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 12px; border: 0; border-radius: 9px; text-decoration: none; color: #fff; background: #171717; }
+.qr-public-page .qr-muted { color: #595959; }
+
+.qr-public-page { min-height: 100vh; background: #f7f7f9; }
+.qr-public-inner { display: grid; }
+.qr-public-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.qr-public-viewer {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+}
+.qr-public-slide { width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+.qr-public-slide img, .qr-public-slide video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qr-public-slide img { user-select: none; -webkit-user-drag: none; }
+.qr-payment-shortcut {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+}
+.qr-slide-nav {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 44px minmax(54px, auto) 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+  background: #fff;
+  text-align: center;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.qr-public-viewer[data-video="true"] .qr-slide-nav { bottom: calc(50px + env(safe-area-inset-bottom, 0px)); }
+.qr-slide-arrow {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #171717;
+  color: #fff;
+  font-size: 1.25rem;
+}
+.qr-slide-arrow:hover { background: #333; }
+.qr-slide-arrow:disabled { visibility: hidden; }
+
