@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
-import { ASSIGN_CONTENT_TO_MIRROR, GET_ALL_CONTENTS, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
+import { ASSIGN_CONTENT_TO_MIRROR, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
 import Time24Input from '../Time24Input/Time24Input'
 
 export default function AddContentModal({
@@ -9,6 +9,7 @@ export default function AddContentModal({
   onClose,
   mirrorId,
   mirrorName = 'Mirror',
+  screenItems = [],
   timeslots = [],
   activeTimeslotId = 'default',
   insertIndex = null,
@@ -17,9 +18,9 @@ export default function AddContentModal({
 }) {
   const { getCookie } = useContext(CookieContext)
   const navigate = useNavigate()
-  const [items, setItems] = useState([]), [query, setQuery] = useState('')
+  const [query, setQuery] = useState('')
   const [selected, setSelected] = useState([])
-  const [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState('')
+  const [saving, setSaving] = useState(false), [error, setError] = useState('')
   
   // Multi-step modal: 1 = select contents, 2 = select timeslot
   const [step, setStep] = useState(1)
@@ -47,13 +48,11 @@ export default function AddContentModal({
 
   useEffect(() => {
     if (!isOpen) return
-    setLoading(true); setError(''); setSelected([]); setStep(1); setShowCreateSlot(false)
+    setError(''); setSelected([]); setStep(1); setShowCreateSlot(false); setQuery('')
     setTargetTimeslotIds([activeTimeslotId || 'default'])
-    GET_ALL_CONTENTS(loginKey).then(({ data }) => {
-      setItems(data || [])
-    }).catch(e => setError(e.message || 'Could not load content library')).finally(() => setLoading(false))
-  }, [isOpen, loginKey, activeTimeslotId])
+  }, [isOpen, activeTimeslotId])
 
+  const items = screenItems
   const filtered = useMemo(() => items.filter(x => (x.content_title || '').toLowerCase().includes(query.toLowerCase())), [items, query])
 
   const handleNextStep = () => {
@@ -133,10 +132,10 @@ export default function AddContentModal({
               )}
             </div>
             <p className="text-xs text-neutral-500 font-['Uber_Move_Text']">
-              {step === 1 
+              {step === 1
                 ? (insertIndex !== null 
-                    ? `Choose library content to insert at position #${insertIndex + 1} in the timeline.`
-                    : `Choose library content to add to ${mirrorName}.`)
+                    ? `Choose screen library content to insert at position #${insertIndex + 1} in the timeline.`
+                    : `Choose screen library content to add to ${mirrorName}.`)
                 : `Choose the timeslot schedule to import ${selected.length} selected item${selected.length > 1 ? 's' : ''} into.`
               }
             </p>
@@ -156,53 +155,47 @@ export default function AddContentModal({
                 className="flex-1 border border-neutral-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-black font-['Uber_Move_Text']"
               />
               <button
-                onClick={() => { onClose(); navigate('/manage_contents') }}
+                onClick={() => { onClose(); navigate(`/addcontent?screen=${encodeURIComponent(mirrorId)}`) }}
                 className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 rounded-xl font-semibold text-xs transition-colors font-['Uber_Move_Text'] cursor-pointer"
               >
-                Create New Content
+                Upload to Screen Library
               </button>
             </div>
             
             <div className="p-4 overflow-y-auto flex-1 space-y-6">
-              {loading ? (
-                <p className="p-10 text-center text-xs text-neutral-500">Loading content library…</p>
-              ) : (
-                <>
-                  <section>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
-                    {filtered.length ? (
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        {filtered.map(item => (
-                          <label
-                            key={item._id}
-                            className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${selected.includes(item._id) ? 'border-black bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selected.includes(item._id)}
-                              onChange={e => {
-                                setSelected(s => e.target.checked ? [...s, item._id] : s.filter(id => id !== item._id))
-                              }}
-                            />
-                            {['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'].includes((item.content_format || '').toLowerCase()) || (item.content_url || '').match(/\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/i) ? (
-                              <div className="w-14 h-10 bg-neutral-900 text-white rounded-lg flex items-center justify-center text-xs shrink-0">▶</div>
-                            ) : (
-                              <img src={item.content_url} alt="" className="w-14 h-10 rounded-lg object-cover bg-neutral-100 shrink-0"/>
-                            )}
-                            <span className="min-w-0">
-                              <b className="block text-xs font-bold text-neutral-900 truncate font-['Uber_Move']">{item.content_title}</b>
-                              <small className="text-[11px] text-neutral-500 font-['Uber_Move_Text']">{(item.content_format || 'image').toUpperCase()}</small>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-neutral-500">No library content matches your search.</p>
-                    )}
-                  </section>
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
+                {filtered.length ? (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {filtered.map(item => (
+                      <label
+                        key={item._id}
+                        className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${selected.includes(item._id) ? 'border-black bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selected.includes(item._id)}
+                          onChange={e => {
+                            setSelected(s => e.target.checked ? [...s, item._id] : s.filter(id => id !== item._id))
+                          }}
+                        />
+                        {['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'].includes((item.content_format || '').toLowerCase()) || (item.content_url || '').match(/\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/i) ? (
+                          <div className="w-14 h-10 bg-neutral-900 text-white rounded-lg flex items-center justify-center text-xs shrink-0">▶</div>
+                        ) : (
+                          <img src={item.content_url} alt="" className="w-14 h-10 rounded-lg object-cover bg-neutral-100 shrink-0"/>
+                        )}
+                        <span className="min-w-0">
+                          <b className="block text-xs font-bold text-neutral-900 truncate font-['Uber_Move']">{item.content_title}</b>
+                          <small className="text-[11px] text-neutral-500 font-['Uber_Move_Text']">{(item.content_format || 'image').toUpperCase()}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-neutral-500">No library content matches your search.</p>
+                )}
+              </section>
 
-                </>
-              )}
             </div>
 
             <footer className="p-4 border-t border-neutral-200 flex justify-between items-center">

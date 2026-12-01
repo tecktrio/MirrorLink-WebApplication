@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import Addbutton from '../../components/addbutton/Addbutton'
 import Listitem from '../../components/listitem/Listitem'
 import ManageMenus from '../manage_menus/ManageMenus'
@@ -7,27 +7,21 @@ import { CookieContext } from '../../Contexts/CookieContext'
 
 export default function ManageContents() {
   const [contentlist, setContentlist] = useState([])
-  const [tab, setTab] = useState('videos')
+  const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const { getCookie } = useContext(CookieContext)
+  const loginKey = getCookie('login_key')
 
-  const loadContents = () => {
-    let login_key = getCookie('login_key') || 'adminpassword'
+  const loadContents = useCallback(() => {
     setLoading(true)
-
-    GET_ALL_CONTENTS(login_key).catch(() => ({ data: [] }))
-      .then((contentsRes) => {
-        const data = contentsRes?.data || []
-        setContentlist(data)
-        setLoading(false)
-      })
-      .catch((err) => {
-        console.error("Error loading contents and mirrors:", err)
-        setContentlist([])
-        setLoading(false)
-      })
-  }
+    setLoadError('')
+    GET_ALL_CONTENTS(loginKey)
+      .then(({ data }) => setContentlist(data))
+      .catch(() => setLoadError('Could not load the content library.'))
+      .finally(() => setLoading(false))
+  }, [loginKey])
 
   const deleteContent = (id) => {
     if (!window.confirm("Are you sure you want to delete this media item?")) return;
@@ -43,11 +37,13 @@ export default function ManageContents() {
 
   useEffect(() => {
     loadContents()
-  }, [])
+  }, [loadContents])
 
   const isVideo = c => ['mp4','mov','webm','m4v','avi','mkv'].includes((c.content_format || '').toLowerCase()) || (c.content_url || '').match(/\.(mp4|mov|webm|m4v)(\?|$)/i)
   const isImage = c => ['jpg','jpeg','png','webp','gif','bmp'].includes((c.content_format || '').toLowerCase()) || (c.content_url || '').match(/\.(jpg|jpeg|png|webp|gif|bmp)(\?|$)/i)
-  const visibleContents = contentlist.filter(c => tab === 'videos' ? isVideo(c) : isImage(c)).filter(c => (c.content_title || '').toLowerCase().includes(query.toLowerCase()))
+  const media = contentlist.filter(c => !c.is_menu)
+  const visibleContents = media.filter(c => tab === 'all' || (tab === 'videos' ? isVideo(c) : isImage(c)))
+    .filter(c => (c.content_title || '').toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
     <div className='space-y-6'>
@@ -61,19 +57,20 @@ export default function ManageContents() {
         </div>
       </div>
 
-      <div className='bg-white border rounded-2xl p-2 flex gap-2'>{[['videos','Videos'],['images','Images'],['menus','Menus']].map(([id,label])=><button key={id} onClick={()=>{setTab(id);setQuery('')}} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab===id?'bg-black text-white':'hover:bg-neutral-100'}`}>{label}</button>)}</div>
+      <div className='bg-white border rounded-2xl p-2 flex flex-wrap gap-2'>{[['all','All media'],['videos','Videos'],['images','Images'],['menus','Menus']].map(([id,label])=><button key={id} aria-pressed={tab === id} onClick={()=>{setTab(id);setQuery('')}} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab===id?'bg-black text-white':'hover:bg-neutral-100'}`}>{label}</button>)}</div>
       {tab === 'menus' ? <ManageMenus embedded /> : <>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div><h3 className='text-lg font-bold'>{tab === 'videos' ? 'Videos' : 'Images'}</h3><p className='text-sm text-neutral-500'>Browse and manage your {tab} library.</p></div>
+        <h3 className='text-lg font-bold'>{tab === 'all' ? 'All media' : tab === 'videos' ? 'Videos' : 'Images'}</h3>
         <Addbutton label={tab === 'videos' ? 'Upload Video' : 'Upload Content'} goto='/addcontent' className='justify-center' />
       </div>
-      <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${tab}...`} className='w-full bg-white border rounded-xl px-4 py-3'/>
+      <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${tab === 'all' ? 'media' : tab}...`} className='w-full bg-white border rounded-xl px-4 py-3'/>
 
       {/* List */}
       <div>
-        {loading ? (
-          <div className='p-12 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200'>
-            Loading media library...
+        {loading ? null : loadError ? (
+          <div className='flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 text-sm' role='alert'>
+            <p>{loadError}</p>
+            <button type='button' className='rounded-lg border px-3 py-2 font-semibold' onClick={loadContents}>Try again</button>
           </div>
         ) : visibleContents.length === 0 ? (
           <div className='p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center'>
@@ -84,7 +81,7 @@ export default function ManageContents() {
             </div>
             <h4 className='text-sm font-bold text-black mb-1'>No Media Contents Found</h4>
             <p className='text-xs text-neutral-500 max-w-sm mb-4'>
-              {contentlist.length === 0 ? "You have not uploaded any media files yet." : `No ${tab} match your search.`}
+              {media.length === 0 ? 'You have not uploaded any media files yet.' : 'No media matches the current view.'}
             </p>
           </div>
         ) : (
@@ -119,9 +116,9 @@ export default function ManageContents() {
                     imageUrl={data.content_url}
                     contentFormat={data.content_format}
                     owner="me"
-                    dateModified={data.content_format?.toUpperCase() || (tab === 'videos' ? 'MP4' : 'IMAGE')}
+                    dateModified={data.content_format?.toUpperCase() || '—'}
                     onDelete={() => deleteContent(data._id)}
-                    badge={data.content_format?.toUpperCase() || (tab === 'videos' ? 'VIDEO' : 'IMAGE')}
+                    badge={data.content_format?.toUpperCase() || 'MEDIA'}
                   />
                 )
               })}

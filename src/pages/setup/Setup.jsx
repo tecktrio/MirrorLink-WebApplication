@@ -114,13 +114,7 @@ export default function Setup() {
         </div>
       )}
 
-      {/* Loading Spinner */}
-      {loading ? (
-        <div className="bg-white rounded-2xl border border-neutral-200/90 p-12 sm:p-16 flex flex-col items-center justify-center text-neutral-400 gap-3">
-          <div className="w-8 h-8 border-2 border-neutral-300 border-t-black rounded-full animate-spin" />
-          <p className="text-sm font-medium text-neutral-500">Loading your sites and displays...</p>
-        </div>
-      ) : selectedsite && activeSiteObj ? (
+      {loading ? null : selectedsite && activeSiteObj ? (
         /* ============================================================ */
         /* LEVEL 2: INSIDE SELECTED SITE -> MIRRORS MANAGEMENT         */
         /* ============================================================ */

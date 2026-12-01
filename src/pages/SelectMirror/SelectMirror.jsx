@@ -101,9 +101,7 @@ export default function SelectMirror({ site_id, handleclose, onMirrorAdded }) {
           </p>
         </div>
 
-        {loading ? (
-          <div className="p-6 text-center text-neutral-400 text-xs">Loading available mirrors...</div>
-        ) : availableMirrorList.length === 0 ? (
+        {loading ? null : availableMirrorList.length === 0 ? (
           <div className="p-6 bg-neutral-50 border border-neutral-200 rounded-xl text-center text-xs text-neutral-400">
             All your mirrors are already assigned, or no mirrors have been created yet.
           </div>

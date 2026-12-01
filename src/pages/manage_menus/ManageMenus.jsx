@@ -165,9 +165,7 @@ export default function ManageMenus({ embedded = false }) {
     {editor ? <div className="bg-white border rounded-2xl p-5 space-y-4">
       <div className="flex justify-between items-center"><h2 className="text-lg font-bold">{editor._id ? 'Edit Menu' : chosen ? `New ${chosen.name}` : 'Choose a menu template'}</h2><button onClick={() => { setEditor(null); setChosen(null) }} className="text-sm text-neutral-500">Close</button></div>
       {!chosen ? (
-        loadingTemplates ? (
-          <div className="p-12 text-center text-neutral-400">Loading templates...</div>
-        ) : (
+        loadingTemplates ? null : (
           <div className="grid md:grid-cols-3 gap-4">
             {templates.map(template => template.custom_layout ? (
               <article key={template._id} className="border rounded-xl p-4">
@@ -224,11 +222,7 @@ export default function ManageMenus({ embedded = false }) {
       </div>}
     </div> : <>
       <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-lg font-bold">Saved menus</h2><p className="text-sm text-neutral-500">Saved menus are available in the content library.</p></div><button onClick={() => start()} className="bg-black text-white rounded-xl px-4 py-2.5">+ Create New Menu</button></div>
-      {loadingMenus ? (
-        <div className="p-12 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200">
-          Loading menus...
-        </div>
-      ) : (
+      {loadingMenus ? null : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {menus.map(menu => {
             const bg = menu.template_background || templates.find(t => t._id === menu.template_id)?.background || '#1e1b4b';

@@ -1,3 +1,4 @@
+import { fetchWithLoading } from '../../serverRequests/requestLoading';
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -139,7 +140,7 @@ export default function PricingPage() {
         const signature = data.signature || "";
 
         try {
-          const verified = await fetch(`${SERVER_URL}Billing`, {
+          const verified = await fetchWithLoading(`${SERVER_URL}Billing`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -191,7 +192,7 @@ export default function PricingPage() {
     setMessage("");
 
     try {
-      const response = await fetch(`${SERVER_URL}Billing`, {
+      const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -223,7 +224,7 @@ export default function PricingPage() {
     setMessage("");
 
     try {
-      const response = await fetch(`${SERVER_URL}Billing`, {
+      const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

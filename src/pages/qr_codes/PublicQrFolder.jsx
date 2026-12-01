@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { loadPublicQrFolder } from './loadPublicQrFolder'
+import HoldOn from '../../components/HoldOn/HoldOn'
 import './PublicQrFolder.css'
+
+function SlideImage({ item }) {
+  const [loading, setLoading] = useState(true)
+  const finish = () => setLoading(false)
+
+  return <>
+    <img src={item.url} alt={item.title} onLoad={finish} onError={finish} />
+    {loading && <div className="qr-image-loading"><HoldOn /></div>}
+  </>
+}
 
 function FolderContentViewer({ items, hasPayments }) {
   const [index, setIndex] = useState(0)
@@ -35,7 +46,7 @@ function FolderContentViewer({ items, hasPayments }) {
       <h2 className="qr-public-sr-only">{item.title}</h2>
       {item.video
         ? <video controls playsInline preload="none" src={item.url} aria-label={item.title} />
-        : <img src={item.url} alt={item.title} />}
+        : <SlideImage item={item} />}
     </article>
     {hasPayments && <a className="qr-button qr-payment-shortcut" href="#qr-payments">Payment options</a>}
     {lastIndex > 0 && <nav className="qr-slide-nav" aria-label="Folder content navigation">
@@ -69,7 +80,7 @@ function PublicQrFolder({ folderId, initialResult }) {
   const folder = result?.folder
   return <main className="qr-public-page">
     <div className="qr-public-inner">
-      {!result ? <p className="qr-scan-loading" role="status">Hold ON</p> : result.error ? <section className="qr-panel">
+      {!result ? <HoldOn /> : result.error ? <section className="qr-panel">
         <p role="alert">{result.error.message}</p>
         <div><button className="qr-button qr-primary" type="button" onClick={retry}>Try again</button></div>
       </section> : <>

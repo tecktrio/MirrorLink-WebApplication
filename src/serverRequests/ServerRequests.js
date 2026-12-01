@@ -1,3 +1,4 @@
+import { fetchWithLoading, trackLoading } from './requestLoading';
 // Request URL s and other Main urls for the application to communicate with server
 
 // Request URLs and communication endpoints for server
@@ -19,7 +20,7 @@ function MAKE_LOGIN(username, password) {
     // You can use fetch or another method to send this data to your server
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -49,8 +50,9 @@ function MAKE_LOGIN(username, password) {
         }
     })
 }
-function AUTH_REQUEST(payload) {
-    return fetch(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+function AUTH_REQUEST(payload, { quiet = false } = {}) {
+    const request = quiet ? fetch : fetchWithLoading;
+    return request(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.status_text || 'Request failed'); return data; });
 }
 export const LIST_QR_FOLDERS = login_key => AUTH_REQUEST({ service: 'ListQrFolders', login_key });
@@ -61,8 +63,8 @@ export const DELETE_QR_FOLDER = (login_key, folder_id) =>
 
 export const REQUEST_EMAIL_OTP = (email, purpose) => AUTH_REQUEST({ service: 'request_otp', email, purpose });
 export const RESET_PASSWORD = (email, otp, password) => AUTH_REQUEST({ service: 'reset_password', email, otp, password });
-export const CHECK_PLAN = (login_key) => AUTH_REQUEST({ service: 'check_plan', login_key });
-export const GET_SUBSCRIPTION_DETAILS = (login_key) => fetch(`${SERVER_URL}Billing`, {
+export const CHECK_PLAN = (login_key) => AUTH_REQUEST({ service: 'check_plan', login_key }, { quiet: true });
+export const GET_SUBSCRIPTION_DETAILS = (login_key) => fetchWithLoading(`${SERVER_URL}Billing`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ service: 'get_subscription', login_key }),
@@ -71,7 +73,7 @@ export const GET_SUBSCRIPTION_DETAILS = (login_key) => fetch(`${SERVER_URL}Billi
     if (!response.ok) throw new Error(data.status_text || 'Could not load subscription details.');
     return data;
 });
-export const GET_PLAN_DETAILS = (country_code, country_name) => fetch(`${SERVER_URL}Billing`, {
+export const GET_PLAN_DETAILS = (country_code, country_name) => fetchWithLoading(`${SERVER_URL}Billing`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ service: 'get_plan', country_code, country_name }),
@@ -80,7 +82,7 @@ export const GET_PLAN_DETAILS = (country_code, country_name) => fetch(`${SERVER_
     if (!response.ok) throw new Error(data.status_text || 'Could not load plan details.');
     return data;
 });
-export const CONVERT_CURRENCY = (country_code, country_name) => fetch(`${SERVER_URL}Billing`, {
+export const CONVERT_CURRENCY = (country_code, country_name) => fetchWithLoading(`${SERVER_URL}Billing`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ service: 'convert_currency', country_code, country_name }),
@@ -94,7 +96,7 @@ function MAKE_REGISTER(username, password, email, contact, profile_image_url, ad
     // You can use fetch or another method to send this data to your server
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -171,7 +173,7 @@ function ESTABLISH_WEBSOCKET_CONNECTION() {
 function GET_AVAILABLE_SITES(login_key) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -212,7 +214,7 @@ function GET_AVAILABLE_MIRRORS_ON_SITE(login_key , site_id ) {
             
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -241,78 +243,23 @@ function GET_AVAILABLE_MIRRORS_ON_SITE(login_key , site_id ) {
 }
 
 function GET_ALL_CONTENTS(login_key) {
-    return new Promise((resolve, reject) => {
-        try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(
-                    {
-                        'service': 'GetMyContents',
-                        'login_key':login_key
-                    })
-            }).then(response => response.json())
-                .then((data) => {
-                    console.log(data)
-                    if (data.status_code == 401) {
-                        reject(new Error('Request failed due to invalid data'))
-                    }
-                    else {
-                        // console.log(data.data)
-                        resolve(data)
-                    }
-                }).catch((error) => {
-                    console.log(error)
-                    reject(new Error('Request failed due to invalid data'))
-                })
-        }
-        catch {
-            reject(new Error('Request failed due to invalid data'))
-        }
-    })
+    return AUTH_REQUEST({ service: 'GetMyContents', login_key }).then(result => {
+        if (!Array.isArray(result.data)) throw new Error('Invalid content library response');
+        return result;
+    });
 }
 
 function GET_AVAILABLE_CONTENTS_ON_SITE(login_key, mirror_id) {
-    return new Promise((resolve, reject) => {
-        try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(
-                    {
-                        'service': 'GetContentsForThisMirror',
-                        'login_key':login_key,
-                        'mirror_id':mirror_id,
-                    })
-            }).then(response => response.json())
-                .then((data) => {
-                    console.log(data)
-                    if (data.status_code == 401) {
-                        reject(new Error('Request failed due to invalid data'))
-                    }
-                    else {
-                        // console.log(data.data)
-                        resolve(data)
-                    }
-                }).catch((error) => {
-                    console.log(error)
-                    reject(new Error('Request failed due to invalid data'))
-                })
-        }
-        catch {
-            reject(new Error('Request failed due to invalid data'))
-        }
-    })
+    return AUTH_REQUEST({ service: 'GetContentsForThisMirror', login_key, mirror_id });
 }
+
+export const ADD_TO_SCREEN_LIBRARY = (login_key, mirror_id, content_ids) =>
+    AUTH_REQUEST({ service: 'AddToScreenLibrary', login_key, mirror_id, content_ids });
 
 function GET_MIRROR(login_key, mirror_id) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -347,7 +294,7 @@ function GET_MIRROR(login_key, mirror_id) {
 function GET_ALL_MIRRORS(login_key) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -381,7 +328,7 @@ function GET_ALL_MIRRORS(login_key) {
 function GET_ALL_UNASSIGNED_MIRRORS(login_key) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -417,7 +364,7 @@ function GET_ALL_UNASSIGNED_MIRRORS(login_key) {
 function GET_CONTENT_DETAILS(login_key, content_id){
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -452,7 +399,7 @@ function GET_CONTENT_DETAILS(login_key, content_id){
 function ADD_SITE_IN_ACCOUNT(login_key, sitename, site_description) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -490,7 +437,7 @@ function ADD_SITE_IN_ACCOUNT(login_key, sitename, site_description) {
 function UPDATE_SITE(login_key, site_id, sitename, site_description) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -548,7 +495,7 @@ function CREATE_MIRROR(login_key, name, description, username, password, height,
         
     
             try {
-                fetch(ADMINISTRATOR_ROOT_URL, {
+                fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -577,9 +524,9 @@ function CREATE_MIRROR(login_key, name, description, username, password, height,
     })
 }
 
-function CREATE_CONTENT(login_key, content_title, content_description, content, mirror_id = null, duration = null, width = null, height = null, onProgress = null) {
+function CREATE_CONTENT(login_key, content_title, content_description, content, mirror_id = null, duration = null, width = null, height = null, onProgress = null, screenLibraryOnly = false) {
 
-    return new Promise((resolve, reject) => {
+    return trackLoading(() => new Promise((resolve, reject) => {
 
         const reader = new FileReader();
 
@@ -623,6 +570,7 @@ function CREATE_CONTENT(login_key, content_title, content_description, content, 
 
             if (mirror_id) {
                 request_data["mirror_id"] = mirror_id;
+                if (screenLibraryOnly) request_data.screen_library_only = true;
             }
             if (duration) {
                 request_data["duration"] = duration;
@@ -685,7 +633,7 @@ function CREATE_CONTENT(login_key, content_title, content_description, content, 
         };
 
         reader.readAsDataURL(content);
-    });
+    }));
 }
 
 function DELETE_MIRROR(login_key,mirror_id) {
@@ -697,7 +645,7 @@ function DELETE_MIRROR(login_key,mirror_id) {
                 "login_key":login_key
             }
             try {
-                fetch(ADMINISTRATOR_ROOT_URL, {
+                fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -719,7 +667,7 @@ function DELETE_MIRROR(login_key,mirror_id) {
 }
 
 function SET_MIRROR_ACTIVE_STATUS(login_key, mirror_id, is_active) {
-    return fetch(ADMINISTRATOR_ROOT_URL, {
+    return fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ service: 'SetMirrorActiveStatus', login_key, mirror_id, is_active })
@@ -738,7 +686,7 @@ function DELETE_SITE(login_key,site_id) {
                 "login_key":login_key
             }
             try {
-                fetch(ADMINISTRATOR_ROOT_URL, {
+                fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -773,7 +721,7 @@ function DELETE_CONTENT(login_key,content_id) {
                 "login_key":login_key
             }
             try {
-                fetch(ADMINISTRATOR_ROOT_URL, {
+                fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -812,7 +760,7 @@ function ASSIGN_MIRROR_TO_SITE(login_key,mirrors,site_id) {
                 "login_key":login_key
             }
             try {
-                fetch(ADMINISTRATOR_ROOT_URL, {
+                fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -854,7 +802,7 @@ function ASSIGN_CONTENT_TO_MIRROR(login_key, content_ids, mirror_id, timeslot_id
             request_data.insert_index = insert_index
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -888,7 +836,7 @@ function SAVE_TIMESLOT(login_key, mirror_id, timeslot) {
             "login_key": login_key
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(request_data)
@@ -913,7 +861,7 @@ function DELETE_TIMESLOT(login_key, mirror_id, timeslot_id) {
             "login_key": login_key
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(request_data)
@@ -939,7 +887,7 @@ function UPDATE_TIMESLOT_ORDER(login_key, mirror_id, timeslot_id, ordered_conten
             "login_key": login_key
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(request_data)
@@ -964,7 +912,7 @@ function UPDATE_MIRROR_TIMEZONE(login_key, mirror_id, timezone) {
             "login_key": login_key
         }
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(request_data)
@@ -980,7 +928,7 @@ function UPDATE_MIRROR_TIMEZONE(login_key, mirror_id, timezone) {
     })
 }
 
-const MENU_REQUEST = (payload) => fetch(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.status_text || 'Menu request failed'); return d; });
+const MENU_REQUEST = (payload) => fetchWithLoading(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.status_text || 'Menu request failed'); return d; });
 export const GET_MENU_TEMPLATES = (login_key) => MENU_REQUEST({ service: 'GetMenuTemplates', login_key });
 export const GET_MENUS = (login_key) => MENU_REQUEST({ service: 'GetMenus', login_key });
 export const SAVE_MENU = (login_key, menu_id, template_id, data, custom_template) => MENU_REQUEST({ service: 'SaveMenu', login_key, menu_id, template_id, data, custom_template });
@@ -997,7 +945,7 @@ function REMOVE_CONTENT_FROM_MIRROR(login_key, content_id, mirror_id) {
             "login_key": login_key || 'adminpassword'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1031,7 +979,7 @@ function REFRESH_MIRROR_CONTENTS(login_key, mirror_id) {
             'service': 'RefreshMirror'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1064,7 +1012,7 @@ function UPDATE_MIRROR_PLAYLIST_ORDER(login_key, mirror_id, ordered_content_ids)
             'service': 'UpdateMirrorPlaylistOrder'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1097,7 +1045,7 @@ function CONTROL_PLAYBACK(login_key, mirror_id, action = 'toggle') {
             'service': 'ControlPlayback'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1163,7 +1111,7 @@ function SYNC_CONNECTED_MIRRORS(login_key, mirror_id, index, content_id) {
             'service': 'SyncConnectedMirrors'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1197,7 +1145,7 @@ function TOGGLE_CONTENT_STATUS_ON_MIRROR(login_key, mirror_id, content_id, is_ac
             'service': 'ToggleContentStatusOnMirror'
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1232,7 +1180,7 @@ function UPDATE_PHOTO_SPEED(login_key, mirror_id, photo_duration, content_id = n
             "duration": duration
         };
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1258,7 +1206,7 @@ function UPDATE_PHOTO_SPEED(login_key, mirror_id, photo_duration, content_id = n
 function UPDATE_MIRROR_TRANSITIONS(login_key, mirror_id, transitions) {
     return new Promise((resolve, reject) => {
         try {
-            fetch(ADMINISTRATOR_ROOT_URL, {
+            fetchWithLoading(ADMINISTRATOR_ROOT_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

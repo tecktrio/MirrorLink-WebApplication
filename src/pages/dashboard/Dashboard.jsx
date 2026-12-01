@@ -26,6 +26,8 @@ export default function Dashboard() {
             <img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" />
           </Link>
           <nav className="ml-console-nav" aria-label="Control panel">
+            <NavLink to="/setup">Home</NavLink>
+            <NavLink to="/manage_sites">Sites</NavLink>
             <NavLink to="/manage_contents">Contents</NavLink>
             <NavLink to="/qr-codes">QR Codes</NavLink>
             <Link to="/subscription">Subscription</Link>

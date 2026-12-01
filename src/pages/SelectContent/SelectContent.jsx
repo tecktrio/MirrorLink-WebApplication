@@ -100,9 +100,7 @@ export default function SelectContent({ mirror_id, existing_content_ids = [], ha
         <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
           Available Media Library ({availableContentList.length})
         </p>
-        {loading ? (
-          <div className="p-6 text-center text-neutral-400 text-xs">Loading media assets...</div>
-        ) : availableContentList.length === 0 ? (
+        {loading ? null : availableContentList.length === 0 ? (
           <div className="p-6 bg-neutral-50 border border-neutral-200 rounded-xl text-center text-xs text-neutral-400">
             All library items are already added to this mirror's playlist, or no media has been uploaded yet.
           </div>

@@ -140,11 +140,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
       )}
 
       {/* Mirrors Grid / List */}
-      {loading ? (
-        <div className="p-8 text-center text-neutral-400 text-sm bg-white rounded-2xl border border-neutral-200">
-          Syncing mirrors...
-        </div>
-      ) : mirrorlist.length === 0 ? (
+      {loading ? null : mirrorlist.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-neutral-300 p-10 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

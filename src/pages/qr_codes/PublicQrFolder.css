@@ -30,6 +30,8 @@ body { margin: 0; }
 .qr-public-slide { width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
 .qr-public-slide img, .qr-public-slide video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qr-public-slide img { user-select: none; -webkit-user-drag: none; }
+.qr-image-loading { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+.qr-image-loading .hold-on { min-height: 100%; }
 .qr-payment-shortcut {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));

@@ -1,25 +1,28 @@
 import { loadPublicQrFolder } from './pages/qr_codes/loadPublicQrFolder'
-import './pages/qr_codes/QrScanLoading.css'
+import './components/HoldOn/HoldOn.css'
 
 const root = document.getElementById('root')
 const qrPath = window.location.pathname.match(/^\/qr\/([^/]+)\/?$/i)
 
+const loading = document.createElement('p')
+loading.setAttribute('role', 'status')
+loading.className = 'hold-on'
+loading.setAttribute('aria-label', 'Loading')
+root.append(loading)
+
+const showStartupError = () => {
+  loading.setAttribute('role', 'alert')
+  loading.removeAttribute('aria-label')
+  loading.textContent = 'Could not load this page. Refresh to try again.'
+}
+
 if (qrPath) {
   const folderId = qrPath[1]
-  const loading = document.createElement('p')
-  loading.setAttribute('role', 'status')
-  loading.className = 'qr-scan-loading'
-  loading.textContent = 'Hold ON'
-  root.append(loading)
-
   // Wrap the request immediately so a fast failure can wait for the viewer to load.
   const initialResult = loadPublicQrFolder(folderId).then(folder => ({ folder }), error => ({ error }))
   import('./pages/qr_codes/PublicQrFolder')
     .then(({ mountPublicQrFolder }) => mountPublicQrFolder(root, folderId, initialResult))
-    .catch(() => {
-      loading.setAttribute('role', 'alert')
-      loading.textContent = 'Could not load the viewer. Refresh this page to try again.'
-    })
+    .catch(showStartupError)
 } else {
   const assets = document.getElementById('dashboard-assets')
   if (assets) document.head.append(assets.content.cloneNode(true))
@@ -31,5 +34,7 @@ if (qrPath) {
     script.onerror = resolve
     document.head.append(script)
   })
-  Promise.all([import('./DashboardEntry'), mqtt]).then(([{ mountDashboard }]) => mountDashboard(root))
+  Promise.all([import('./DashboardEntry'), mqtt])
+    .then(([{ mountDashboard }]) => mountDashboard(root))
+    .catch(showStartupError)
 }

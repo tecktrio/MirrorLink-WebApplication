@@ -47,11 +47,7 @@ export default function UpdateContentpage() {
         )}
       </div>
 
-      {loading ? (
-        <div className="p-16 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200">
-          Loading content preview...
-        </div>
-      ) : !content ? (
+      {loading ? null : !content ? (
         <div className="p-12 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200">
           No content found or selected.
         </div>

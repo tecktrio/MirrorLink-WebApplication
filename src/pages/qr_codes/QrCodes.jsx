@@ -2,15 +2,15 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import {
-  DELETE_QR_FOLDER, GET_ALL_CONTENTS,
+  DELETE_QR_FOLDER,
   LIST_QR_FOLDERS, SAVE_QR_FOLDER,
 } from '../../serverRequests/ServerRequests'
 import QrFrameEditor from './QrFrameEditor'
 import { createMatrix, downloadArtwork, presetFrame } from './qrArtwork'
+import ContentLibraryPicker, { FolderItemPreview, itemKey, useContentLibrary } from '../../components/ContentLibraryPicker/ContentLibraryPicker'
 import './QrCodes.css'
 
 const PAYMENT_SERVICES = ['Stripe', 'PayPal', 'Razorpay', 'MobilePay', 'Custom']
-const itemKey = ({ kind, id }) => `${kind}:${id}`
 const publicUrl = id => `${window.location.origin}/qr/${id}`
 
 const folderPath = id => `/qr-codes/${id}`
@@ -20,49 +20,6 @@ function FolderIcon() {
     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
       fill="currentColor" fillOpacity=".15" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
   </svg>
-}
-
-function FolderItemPreview({ entry, playable = false }) {
-  const [failedUrl, setFailedUrl] = useState(null)
-  const url = entry?.url
-  const video = /^(mp4|mov|webm|m4v|avi|mkv|ogv|video)/i.test(entry?.type || '') ||
-    /\.(mp4|mov|webm|m4v|avi|mkv|ogv)(?:[?#]|$)/i.test(url || '')
-
-  if (playable && video && url) {
-    return <video className="qr-library-media" src={url} controls playsInline preload="none" aria-label={entry.title} />
-  }
-
-  return <span className="qr-file-preview" aria-hidden="true">
-    {url && !video && failedUrl !== url
-      ? <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)} />
-      : <span>{video ? '▶' : '—'}</span>}
-  </span>
-}
-
-function useContentLibrary(loginKey) {
-  const [library, setLibrary] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let active = true
-    GET_ALL_CONTENTS(loginKey)
-      .then(({ data }) => {
-        if (!active) return
-        setLibrary((data || []).map(item => ({
-          kind: item.is_menu ? 'menu' : 'media',
-          id: item._id,
-          title: item.content_title || 'Untitled content',
-          type: item.content_format || 'Media',
-          url: item.content_url,
-        })))
-      })
-      .catch(err => { if (active) setError(err.message || 'Could not load the library.') })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [loginKey])
-
-  return { library, loading, error }
 }
 
 function FolderContents({ folder, loginKey, busy, onChange }) {
@@ -75,7 +32,6 @@ function FolderContents({ folder, loginKey, busy, onChange }) {
         <h2 id="qr-contents-heading">Folder contents</h2>
         <Link className="qr-button" to={`${folderPath(folder._id)}/library`}>Add from library</Link>
       </div>
-      {loading && <p className="qr-muted" role="status">Loading library…</p>}
       {error && <p className="qr-error" role="alert">{error}</p>}
       {folder.items.length > 0 ? <ul className="qr-items qr-file-list" aria-label="Files in this folder">{folder.items.map(item => {
         const key = itemKey(item)
@@ -90,53 +46,6 @@ function FolderContents({ folder, loginKey, busy, onChange }) {
             onClick={() => onChange(folder.items.filter(ref => itemKey(ref) !== key))}>Remove</button>
         </li>
       })}</ul> : <p className="qr-muted">This folder is empty.</p>}
-    </section>
-  </div>
-}
-
-function FolderLibrary({ folder, loginKey, busy, onAdd }) {
-  const { library, loading, error } = useContentLibrary(loginKey)
-  const [query, setQuery] = useState('')
-  const [selection, setSelection] = useState([])
-  const existing = new Set(folder.items.map(itemKey))
-  const capacity = Math.max(0, 100 - folder.items.length)
-  const selected = selection.filter(item => !existing.has(itemKey(item)))
-  const selectedKeys = new Set(selected.map(itemKey))
-  const available = library.filter(item => !existing.has(itemKey(item)) &&
-    item.title.toLowerCase().includes(query.trim().toLowerCase()))
-
-  const toggle = entry => {
-    const key = itemKey(entry)
-    if (selectedKeys.has(key)) setSelection(current => current.filter(item => itemKey(item) !== key))
-    else if (selected.length < capacity) setSelection(current => [...current, { kind: entry.kind, id: entry.id }])
-  }
-
-  return <div className="qr-editor">
-    <header className="qr-panel qr-section-heading">
-      <div><h1>Add from library</h1><p className="qr-muted">{folder.name}</p></div>
-      <div className="qr-actions">
-        <Link className="qr-button" to={folderPath(folder._id)}>Cancel</Link>
-        <button type="button" className="qr-button qr-primary" disabled={busy || !selected.length || selected.length > capacity}
-          onClick={() => onAdd(selected)}>{busy ? 'Adding…' : selected.length ? `Add selected (${selected.length})` : 'Add selected'}</button>
-      </div>
-    </header>
-    <section className="qr-panel" aria-label="Content library">
-      <label>Search the content library<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-      {selected.length >= capacity && <p className="qr-muted">This folder can hold up to 100 items.</p>}
-      {loading && <p className="qr-muted" role="status">Loading library…</p>}
-      {error && <p className="qr-error" role="alert">{error}</p>}
-      {!loading && !error && (available.length > 0 ? <ul className="qr-library-grid">{available.map(entry => {
-        const key = itemKey(entry)
-        const checked = selectedKeys.has(key)
-        return <li className="qr-library-card" key={key} data-selected={checked}>
-          <FolderItemPreview entry={entry} playable />
-          <label>
-            <input type="checkbox" checked={checked} disabled={busy || (!checked && selected.length >= capacity)}
-              onChange={() => toggle(entry)} />
-            <span><strong>{entry.title}</strong><small>{entry.type}</small></span>
-          </label>
-        </li>
-      })}</ul> : <p className="qr-muted">No matching items to add.</p>)}
     </section>
   </div>
 }
@@ -303,7 +212,6 @@ export default function QrCodes() {
         )}</ul> : <p className="qr-muted">No saved folders yet.</p>}
       </section>}
     </>}
-    {loading && <p className="qr-muted" role="status">Loading folders…</p>}
     {creating && !loading && !loadError && <NewFolder busy={pending} onSave={save} />}
     {browsing && <>
       <header className="qr-panel qr-section-heading">
@@ -315,7 +223,9 @@ export default function QrCodes() {
       </header>
       <FolderContents key={folderId} folder={folder} loginKey={loginKey} busy={pending} onChange={items => save({ ...folder, items })} />
     </>}
-    {adding && <FolderLibrary key={folderId} folder={folder} loginKey={loginKey} busy={pending}
+    {adding && <ContentLibraryPicker key={folderId} title="Add from library" destination={folder.name}
+      cancelPath={folderPath(folderId)} existingItems={folder.items} capacity={Math.max(0, 100 - folder.items.length)}
+      limitMessage="This folder can hold up to 100 items." loginKey={loginKey} busy={pending}
       onAdd={items => save({ ...folder, items: [...folder.items, ...items] })} />}
     {editing && <FolderQrSetup key={folderId} folder={folder} busy={pending} onSave={save} onDelete={removeFolder} />}
     {folderId && !loading && !loadError && !creating && !browsing && !editing && !adding &&

@@ -24,6 +24,7 @@ import Copyright from "./components/copyright/Copyright";
 import MirrorListing from "./pages/mirrorlinsting/MirrorLIsting";
 import { GlobalContextProvider } from "./Contexts/GlobalContext";
 import Addmirrorpage from "./pages/addmirrorpage/Addmirrorpage";
+import ScreenLibraryImport from "./pages/contentlistingpage/ScreenLibraryImport";
 import Contentlistingpage from "./pages/contentlistingpage/Contentlistingpage";
 import UpdateContentpage from "./pages/updatecontentpage/UpdateContentpage";
 import ManageSites from "./pages/manage_sites/ManageSites";
@@ -140,6 +141,7 @@ function App() {
                                   path="/contentlist"
                                   element={<AccountRequired><Contentlistingpage /></AccountRequired>}
                                 />
+                                <Route path="/contentlist/:screenId/library" element={<AccountRequired><ScreenLibraryImport /></AccountRequired>} />
                                 <Route
                                   path="/updatecontent"
                                   element={<AccountRequired><UpdateContentpage /></AccountRequired>}

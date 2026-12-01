@@ -43,7 +43,6 @@ export default function SubscriptionPage() {
         <p>View your ScreenPilot account status, current plan and next renewal.</p>
       </div>
 
-      {loading ? <div className="ml-subscription-notice">Loading your subscription details…</div> : null}
       {error ? <div className="ml-subscription-notice ml-subscription-error" role="alert">{error}</div> : null}
 
       {!loading && !error && (

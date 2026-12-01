@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 /**
  * AvailableMediaLibrary
@@ -12,11 +11,11 @@ export default function AvailableMediaLibrary({
   loading = false,
   assignedIds = new Set(),
   onAddContent,
-  onRefreshLibrary
+  onUpload,
+  onImport
 }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState('all') // 'all' | 'images' | 'videos' | 'menus'
-  const navigate = useNavigate()
 
   const filteredItems = contents.filter((item) => {
     const titleMatch = (item.content_title || '').toLowerCase().includes(searchQuery.toLowerCase())
@@ -24,7 +23,7 @@ export default function AvailableMediaLibrary({
 
     const fmt = String(item.content_format || '').toLowerCase()
     if (filterType === 'images') {
-      return fmt.includes('jpg') || fmt.includes('jpeg') || fmt.includes('png') || fmt.includes('webp') || fmt.includes('image')
+      return fmt.includes('jpg') || fmt.includes('jpeg') || fmt.includes('png') || fmt.includes('webp') || fmt.includes('image') || ['avif', 'gif', 'bmp', 'svg'].includes(fmt)
     }
     if (filterType === 'videos') {
       return fmt.includes('mp4') || fmt.includes('mov') || fmt.includes('webm') || fmt.includes('video')
@@ -67,7 +66,7 @@ export default function AvailableMediaLibrary({
           <div>
             <div className="flex items-center gap-1.5">
               <h3 className="text-xs font-bold text-black font-['Uber_Move']">
-                Available Content Library
+                Screen Library
               </h3>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-neutral-200 text-neutral-700">
                 {contents.length} {contents.length === 1 ? 'item' : 'items'}
@@ -79,12 +78,15 @@ export default function AvailableMediaLibrary({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={onImport} className="rounded-lg border bg-white px-2.5 py-1 text-xs font-bold">
+            Add from Global Library
+          </button>
           <button
             type="button"
-            onClick={() => navigate('/manage_contents')}
+            onClick={onUpload}
             className="px-2.5 py-1 bg-black hover:bg-neutral-800 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
-            title="Upload new image, video, or menu to your library"
+            title="Upload directly to this screen library"
           >
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
@@ -134,21 +136,16 @@ export default function AvailableMediaLibrary({
 
       {/* Media Cards Grid Container */}
       <div className="p-2 overflow-y-auto max-h-[210px] min-h-[140px] flex-1 scrollbar-thin scrollbar-thumb-neutral-200">
-        {loading ? (
-          <div className="p-12 text-center text-xs text-neutral-400 flex flex-col items-center justify-center gap-2">
-            <div className="w-6 h-6 border-2 border-neutral-300 border-t-black rounded-full animate-spin" />
-            <span>Loading library items...</span>
-          </div>
-        ) : filteredItems.length === 0 ? (
+        {loading ? null : filteredItems.length === 0 ? (
           <div className="p-8 text-center text-xs text-neutral-400 flex flex-col items-center justify-center gap-2 border border-dashed border-neutral-200 rounded-xl my-4">
             <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-lg">
               📁
             </div>
             <span className="font-semibold text-neutral-600">
-              {searchQuery ? 'No matching media found' : 'Your media library is empty'}
+              {searchQuery ? 'No matching media found' : 'This screen library is empty'}
             </span>
             <p className="text-[11px] text-neutral-400 max-w-xs">
-              {searchQuery ? 'Try a different search query or filter.' : 'Upload photos, videos, or create menus to start sequencing.'}
+              {searchQuery ? 'Try a different search query or filter.' : 'Upload media or add items from the global library.'}
             </p>
           </div>
         ) : (
