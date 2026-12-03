@@ -510,3 +510,245 @@
 }
 
 @media(max-width:560px){.ml-nav{height:65px;padding:0 20px}.ml-nav-links{display:none}.ml-nav-cta{font-size:11px;padding:11px 13px;gap:9px}.ml-brand{font-size:17px}.ml-hero{padding:55px 20px 48px;min-height:0}.ml-hero h1{font-size:65px;letter-spacing:-5px;margin-top:26px}.ml-hero-description{font-size:14px}.ml-hero-actions{flex-direction:column;align-items:stretch;max-width:280px}.ml-button{min-height:48px}.ml-hero-note{font-size:10px}.ml-hero-art{padding:10px 0 43px}.ml-screen{width:calc(100% - 14px);margin:0 auto;min-height:0;aspect-ratio:16/9}.ml-visual-top,.ml-visual-bottom{height:33px;padding:0 10px;font-size:7px}.ml-visual-time{font-size:6px}.ml-screen-copy{padding-left:18px}.ml-screen-copy strong{font-size:25px}.ml-screen-eyebrow,.ml-screen-sub,.ml-screen-cta{font-size:7px}.ml-screen:before{display:none}.ml-float-card{left:-3px;min-width:205px;padding:10px}.ml-hero-index{right:0}.ml-proof{height:auto;padding:21px 20px;flex-wrap:wrap;gap:12px 16px;font-size:7px;letter-spacing:.8px}.ml-proof i{width:2px;height:2px}.ml-applications{padding:73px 20px 76px}.ml-section-head h2,.ml-final-cta h2{font-size:47px;letter-spacing:-3px}.ml-app-grid{grid-template-columns:1fr}.ml-app-card,.ml-app-card+.ml-app-card,.ml-app-card:nth-child(3),.ml-app-card:nth-child(4){padding:22px 0;border-left:0;border-top:1px solid var(--ml-line);min-height:230px}.ml-card-top{margin-bottom:22px}.ml-how{grid-template-columns:1fr;gap:37px;padding:66px 22px}.ml-how h2{font-size:55px}.ml-final-cta{padding:67px 20px;display:block}.ml-final-actions{margin-top:30px}.ml-footer{padding:23px 20px;flex-wrap:wrap;gap:12px}.ml-footer>span{order:3;width:100%}.ml-footer>div{gap:12px;margin-left:auto;font-size:9px}.ml-footer .ml-brand{font-size:14px}}
+
+/* =========================================================
+   Client Stories Section
+   ========================================================= */
+html {
+  scroll-behavior: smooth;
+}
+
+.ml-stories {
+  padding: 96px max(6.25vw, 28px);
+  background: #FDFBF7;
+  border-top: 1px solid var(--ml-line);
+  border-bottom: 1px solid var(--ml-line);
+}
+
+.ml-stories-head {
+  display: block;
+}
+
+.ml-stories-sub {
+  margin: 14px 0 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #6B4C33;
+}
+
+.ml-stories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.ml-story-card {
+  background: #ffffff;
+  border: 1px solid var(--ml-line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(42, 24, 16, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.ml-story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(42, 24, 16, 0.09);
+  border-color: #DFCDB8;
+}
+
+.ml-story-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1a0f0a;
+}
+
+.ml-story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.ml-story-card:hover .ml-story-media img {
+  transform: scale(1.03);
+}
+
+.ml-story-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(42, 24, 16, 0.86);
+  backdrop-filter: blur(6px);
+  color: #FAF8F5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ml-story-body {
+  padding: 24px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.ml-story-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ml-story-meta h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #2A1810;
+}
+
+.ml-story-metric {
+  font-size: 11px;
+  font-weight: 650;
+  color: #6B4C33;
+  background: #F7F2EB;
+  border: 1px solid #EFE5D8;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.ml-story-quote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #4E3624;
+  flex: 1;
+}
+
+.ml-story-author {
+  padding-top: 14px;
+  border-top: 1px solid var(--ml-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ml-story-author strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2A1810;
+}
+
+.ml-story-author span {
+  font-size: 11px;
+  color: #8C6747;
+}
+
+@media (max-width: 960px) {
+  .ml-nav-links {
+    margin-left: 28px;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 850px) {
+  .ml-stories {
+    padding: 72px 24px;
+  }
+  .ml-stories-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ml-stories {
+    padding: 56px 20px;
+  }
+  .ml-story-body {
+    padding: 20px;
+  }
+}
+
+/* =========================================================
+   Usecase Screen Mockups inside Each Card
+   ========================================================= */
+.ml-usecase-screen-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 18px;
+}
+
+.ml-usecase-bezel {
+  width: 100%;
+  background: #150F0B;
+  border: 2.5px solid #2A1810;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(42, 24, 16, 0.14);
+}
+
+.ml-usecase-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0D0907;
+  position: relative;
+  overflow: hidden;
+}
+
+.ml-usecase-screen iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  pointer-events: none;
+  background: #000;
+}
+
+.ml-usecase-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8C6747;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.ml-usecase-stand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.ml-usecase-neck {
+  width: 12px;
+  height: 8px;
+  background: linear-gradient(180deg, #1f120c 0%, #2A1810 100%);
+}
+
+.ml-usecase-base {
+  width: 64px;
+  height: 4px;
+  background: linear-gradient(180deg, #3d2419 0%, #1a0f0a 100%);
+  border-radius: 2px;
+  border: 1px solid #4E3624;
+  box-shadow: 0 3px 8px rgba(42, 24, 16, 0.22);
+}

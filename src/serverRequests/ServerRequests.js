@@ -55,6 +55,10 @@ function AUTH_REQUEST(payload, { quiet = false } = {}) {
     return request(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.status_text || 'Request failed'); return data; });
 }
+export const RENAME_MIRROR = (login_key, mirror_id, mirror_name) =>
+    AUTH_REQUEST({ service: 'RenameMirror', login_key, mirror_id, mirror_name }, { quiet: true });
+export const PAIR_MIRROR = (login_key, mirror_id, code) =>
+    AUTH_REQUEST({ service: 'PairMirror', login_key, mirror_id, code }, { quiet: true });
 export const LIST_QR_FOLDERS = login_key => AUTH_REQUEST({ service: 'ListQrFolders', login_key });
 export const SAVE_QR_FOLDER = (login_key, folder, create) =>
     AUTH_REQUEST({ service: 'SaveQrFolder', login_key, folder_id: folder._id, folder, create });

@@ -5,8 +5,8 @@ import "./LandingPage.css";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 
-const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
+const demoScreenUrl = `${viewerUrl}?mirror_id=demo_screen_mock_id`;
 
 const applications = [
   {
@@ -15,6 +15,7 @@ const applications = [
     title: "Bride & groom photos and videos",
     text: "Show brides and grooms high-definition photos, romantic reels, and celebration videos live for guests during weddings and receptions.",
     icon: "♡",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "02",
@@ -22,6 +23,7 @@ const applications = [
     title: "Showing ads and dynamic menus",
     text: "Display chef specials, combo discounts, real-time prices, and mouth-watering promo ads across counters and dining areas.",
     icon: "☷",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "03",
@@ -29,6 +31,7 @@ const applications = [
     title: "Public ad LED billboard screens",
     text: "Broadcast high-impact commercial campaigns, scheduled sponsor ads, and community notices on outdoor and indoor LED displays.",
     icon: "↗",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "04",
@@ -36,6 +39,7 @@ const applications = [
     title: "Annual day program bg displays",
     text: "Run captivating backdrop loops, event schedules, ceremony visual themes, and speaker intros for school or corporate annual day programs.",
     icon: "★",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "05",
@@ -43,6 +47,7 @@ const applications = [
     title: "Wireless presentations",
     text: "Stream keynote pitch decks, team slides, live briefings, and training materials cleanly to meeting room TVs without HDMI cables.",
     icon: "▶",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "06",
@@ -50,6 +55,7 @@ const applications = [
     title: "Manufacturing & logistics warnings",
     text: "Show real-time safety warnings, hazard alerts, shift dispatch quotas, forklift zone alerts, and factory floor KPI stats instantly.",
     icon: "⚠",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "07",
@@ -57,6 +63,7 @@ const applications = [
     title: "Healthcare for showing next ticket",
     text: "Display live queue numbers, next patient calling alerts, doctor room allocations, and waiting lounge guides in real time.",
     icon: "＋",
+    screenUrl: demoScreenUrl,
   },
   {
     number: "08",
@@ -64,6 +71,36 @@ const applications = [
     title: "In-store product promos & flash sales",
     text: "Highlight trending collections, limited-time discount banners, brand video lookbooks, and new arrivals directly at the point of sale.",
     icon: "✦",
+    screenUrl: demoScreenUrl,
+  },
+];
+
+const clientStories = [
+  {
+    id: "finland-pizzeria",
+    tag: "PIZZERIA · FINLAND",
+    name: "Pizzeria in Finland",
+    location: "Finland",
+    image: "/client-story-restaurant-1.jpg",
+    imageAlt: "Pizzeria in Finland with wall-mounted digital display showing loyalty promos and pizza offers",
+    quote:
+      "At our pizzeria in Finland, we use ScreenPilot's time slot feature to automatically show time-sensitive contents—like lunch offers, happy-hour slices, and evening loyalty promos—across every display in the shop.",
+    author: "Mikko Virtanen",
+    role: "Owner, Pizzeria Partner",
+    metric: "Time-slot scheduled displays",
+  },
+  {
+    id: "saffron-table-lounge",
+    tag: "DINING & LOUNGE",
+    name: "Saffron Table Lounge",
+    location: "Mumbai",
+    image: "/client-story-restaurant-2.jpg",
+    imageAlt: "Saffron Table Lounge dining room with widescreen display showing chef tasting promos",
+    quote:
+      "We schedule evening tasting menus and wine pairings automatically by time of day. Guests notice the screens the moment they walk in.",
+    author: "Meera Kapoor",
+    role: "Operations Lead, Saffron Table",
+    metric: "6 dining & bar screens",
   },
 ];
 
@@ -125,6 +162,7 @@ export default function LandingPage() {
         <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home"><img src="/logo.png" alt="ScreenPilot by Bigburry - Cloud Screen Management" className="h-12 sm:h-14 md:h-16 w-auto max-w-[280px] sm:max-w-[340px] md:max-w-[400px] object-contain" /></a>
         <nav className="ml-nav-links" aria-label="Main navigation">
           <Link to="/pricing">Subscription plans</Link>
+          <a href="#client-stories">Client stories</a>
         </nav>
         <PublicAccountActions className="ml-nav-cta" />
       </header>
@@ -278,12 +316,66 @@ export default function LandingPage() {
                   <span className="ml-card-number">{item.number}</span>
                   <span className="ml-card-icon">{item.icon}</span>
                 </div>
+                <div className="ml-usecase-screen-wrap">
+                  <div className="ml-usecase-bezel">
+                    <div className="ml-usecase-screen">
+                      {item.screenUrl ? (
+                        <iframe
+                          src={item.screenUrl}
+                          title={`${item.title} live screen preview`}
+                          className="w-full h-full border-0 pointer-events-none"
+                          allow="autoplay; fullscreen; encrypted-media"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="ml-usecase-placeholder">
+                          <span>Screen preview</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="ml-usecase-stand">
+                    <div className="ml-usecase-neck" />
+                    <div className="ml-usecase-base" />
+                  </div>
+                </div>
                 <div className="ml-card-tag">{item.tag}</div>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
                 <a href="#how-it-works" aria-label={`Learn how ${item.title.toLowerCase()} works`}>
                   See how it works <Arrow />
                 </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="ml-stories" id="client-stories" aria-label="Client stories">
+          <div className="ml-section-head ml-stories-head">
+            <div>
+              <div className="ml-eyebrow"><span /> CLIENT STORIES</div>
+              <h2>Trusted in real restaurants.</h2>
+              <p className="ml-stories-sub">See how cafés and dining rooms use ScreenPilot to keep daily menus, specials, and promos effortlessly in sync.</p>
+            </div>
+          </div>
+          <div className="ml-stories-grid">
+            {clientStories.map((story) => (
+              <article className="ml-story-card" key={story.id}>
+                <div className="ml-story-media">
+                  <img src={story.image} alt={story.imageAlt} loading="lazy" />
+                  <span className="ml-story-tag">{story.tag}</span>
+                </div>
+                <div className="ml-story-body">
+                  <div className="ml-story-meta">
+                    <h3>{story.name}</h3>
+                    <span className="ml-story-metric">{story.metric}</span>
+                  </div>
+                  <blockquote className="ml-story-quote">“{story.quote}”</blockquote>
+                  <div className="ml-story-author">
+                    <strong>{story.author}</strong>
+                    <span>{story.role} · {story.location}</span>
+                  </div>
+                </div>
               </article>
             ))}
           </div>

@@ -10,9 +10,11 @@ import {
 import { CookieContext } from "../../Contexts/CookieContext";
 import MirrorListingModal from "../../components/Modal/MirrorListingModal";
 import SelectMirror from "../SelectMirror/SelectMirror";
+import ScreenSetupDialog from "./ScreenSetupDialog";
 import AddMirrorModal from "../../components/AddMirrorModal/AddMirrorModal";
 
 export default function MirrorListing({ site_id, site_name = "Selected Site", onCountChange }) {
+  const [screenDialog, setScreenDialog] = useState(null);
   const [mirrorlist, setMirrorlist] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
@@ -80,6 +82,20 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
 
   return (
     <div className="space-y-4">
+      {screenDialog && (
+        <ScreenSetupDialog
+          mode={screenDialog.mode}
+          screen={screenDialog.screen}
+          loginKey={getCookie("login_key")}
+          onClose={() => setScreenDialog(null)}
+          onRenamed={({ mirror_id, mirror_name }) => {
+            setMirrorlist(previous => previous.map(screen => (
+              screen._id === mirror_id ? { ...screen, mirror_name } : screen
+            )));
+            setScreenDialog(null);
+          }}
+        />
+      )}
       {/* Toast Notification */}
       {statusMsg && (
         <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fadeIn">
@@ -200,7 +216,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
           <div className="divide-y divide-neutral-100">
             {mirrorlist.map((mirror, idx) => {
               const viewerBase = (process.env.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com').replace(/\/+$/, '');
-              const streamUrl = `${viewerBase}?mirror_name=${encodeURIComponent(mirror.mirror_name)}`;
+              const streamUrl = `${viewerBase}?mirror_id=${encodeURIComponent(mirror._id)}`;
               const isInactive = mirror.is_active === false || String(mirror.status).toLowerCase() === 'inactive';
               const isPaused = mirror.playback_state === 'paused';
 
@@ -208,7 +224,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
                 <div
                   key={mirror._id || idx}
                   onClick={() => handleConfigureMirror(mirror._id)}
-                  className="group w-full flex items-center justify-between py-3 px-3 sm:px-4 hover:bg-neutral-50/90 transition-colors cursor-pointer select-none"
+                  className="group w-full flex flex-wrap items-center justify-between gap-y-2 py-3 px-3 sm:px-4 hover:bg-neutral-50/90 transition-colors cursor-pointer select-none"
                   title="Configure this mirror's playlist and settings"
                 >
                   {/* Name / Display Icon */}
@@ -259,9 +275,19 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
 
                   {/* Stream URL copy & Action buttons */}
                   <div
-                    className="flex items-center justify-end gap-2 w-48 shrink-0"
+                    className="flex flex-wrap items-center gap-2 w-full sm:w-64 sm:justify-end shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   >
+                    <button
+                      type="button"
+                      className="rounded-lg border border-neutral-200 px-2.5 py-1 text-[10px] font-bold hover:bg-neutral-100"
+                      onClick={() => setScreenDialog({ mode: "pair", screen: mirror })}
+                    >Pair TV</button>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-neutral-200 px-2.5 py-1 text-[10px] font-bold hover:bg-neutral-100"
+                      onClick={() => setScreenDialog({ mode: "rename", screen: mirror })}
+                    >Rename</button>
                     <button
                       type="button"
                       onClick={(e) => {

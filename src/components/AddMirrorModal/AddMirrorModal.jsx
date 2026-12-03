@@ -154,19 +154,17 @@ export default function AddMirrorModal({
               <label className="block text-xs font-bold text-black">
                 Mirror Name <span className="text-red-500">*</span>
               </label>
-              <span className="text-[10px] text-neutral-400 font-medium">
-                Unique Stream Identifier
-              </span>
             </div>
             <input
               type="text"
               value={name}
+              maxLength={120}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Lobby Entrance Screen"
               className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-neutral-100/70 focus:bg-white border border-neutral-300 focus:border-black rounded-xl text-xs font-medium text-black outline-none transition-colors"
             />
             <p className="text-[11px] text-neutral-500 mt-1">
-              This name uniquely identifies the screen. Viewers connect directly using this mirror name without credentials.
+              This name appears in ScreenPilot. After adding the screen, use Pair TV to connect a display.
             </p>
           </div>
 

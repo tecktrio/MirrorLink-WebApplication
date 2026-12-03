@@ -76,8 +76,7 @@ export default function Contentlistingpage() {
 
   const mirror_id = params.get('screen') || getCookie('mirror_id')
   const viewerBase = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "")
-  const currentMirrorName = liveStatus?.mirror_name || 'Display Screen'
-  const mirrorViewerUrl = `${viewerBase}?mirror_name=${encodeURIComponent(currentMirrorName)}`
+  const mirrorViewerUrl = `${viewerBase}?mirror_id=${encodeURIComponent(mirror_id)}`
 
   const handleCopyUrl = async () => {
     try {
