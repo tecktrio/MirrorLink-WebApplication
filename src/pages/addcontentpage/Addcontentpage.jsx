@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import Inputtextbox from '../../components/inputtextbox/Inputtextbox'
 import Uploadbutton from '../../components/uploadbutton/Uploadbutton'
 import Submitbutton from '../../components/submitbutton/Submitbutton'
-import { CREATE_CONTENT } from '../../serverRequests/ServerRequests'
+import { uploadMedia } from '../../serverRequests/resumableMediaUpload'
 import { LoadingStateContext } from '../../Contexts/LoadingStateContext'
 import Loadinpage from '../loadingpage/Loadinpage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -18,6 +18,7 @@ export default function Addcontentpage() {
   const [duration, setDuration] = useState(5)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [canResume, setCanResume] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [statusText, setStatusText] = useState('')
   const navigate = useNavigate()
@@ -38,6 +39,7 @@ export default function Addcontentpage() {
     const file = event.target.files?.[0]
     if (!file) return
     setcontent(file)
+    setCanResume(false)
     setErrorMessage('')
     if (!contentTitle) setcontenttitle(file.name.replace(/\.[^/.]+$/, ''))
   }
@@ -59,27 +61,18 @@ export default function Addcontentpage() {
     setErrorMessage('')
 
     let login_key = getCookie('login_key') || 'adminpassword'
-    CREATE_CONTENT(
-      login_key,
-      contentTitle.trim(),
-      ContentDescription.trim(),
-      content,
+    uploadMedia({
+      loginKey: login_key,
+      title: contentTitle.trim(),
+      description: ContentDescription.trim(),
+      file: content,
       screenId,
-      duration,
-      null,
-      null,
-      (percent) => {
+      onProgress: (percent) => {
         setUploadProgress(percent)
-        if (percent < 15) {
-          setStatusText(`Reading media file (${percent}%)...`)
-        } else if (percent < 100) {
-          setStatusText(`Uploading media (${percent}%)...`)
-        } else {
-          setStatusText("Processing content...")
-        }
+        if (percent < 99) setStatusText(`Uploading media (${percent}%)…`)
+        else if (percent < 100) setStatusText('Processing upload…')
       },
-      Boolean(screenId)
-    )
+    })
       .then(() => {
         setUploadProgress(100)
         setStatusText("Upload complete! Redirecting to content library...")
@@ -91,6 +84,7 @@ export default function Addcontentpage() {
         console.error("Upload error:", err)
         const msg = err?.message || "Upload failed. Supported formats: MP4, JPG, PNG, WEBP."
         setErrorMessage(msg)
+        setCanResume(!err?.status || err.status >= 500 || err.status === 409)
         setStatusText('')
         setIsSubmitting(false)
         setUploadProgress(0)
@@ -108,6 +102,7 @@ export default function Addcontentpage() {
             <p className='text-xs text-slate-500 mt-1'>
               {screenId ? 'Uploads are saved to this screen library and the global library. Add the media to the timeline when you’re ready.'
                 : 'Add an image or video to your shared content library, then import it into any mirror.'}
+              {' '}Files up to 5,000 MB. To resume after a refresh, select the same file and use the same upload details.
             </p>
           </div>
 
@@ -249,7 +244,7 @@ export default function Addcontentpage() {
             </button>
             <div className='w-48'>
               <Submitbutton
-                text={isSubmitting ? (uploadProgress > 0 ? `Uploading (${uploadProgress}%)...` : 'Uploading...') : 'Save to Library'}
+                text={isSubmitting ? (uploadProgress > 0 ? `Uploading (${uploadProgress}%)...` : 'Uploading...') : canResume ? 'Resume upload' : 'Save to Library'}
                 disabled={!content || isSubmitting}
               />
             </div>

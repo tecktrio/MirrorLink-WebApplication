@@ -1,4 +1,4 @@
-import { fetchWithLoading, trackLoading } from './requestLoading';
+import { fetchWithLoading, trackUpload } from './requestLoading';
 // Request URL s and other Main urls for the application to communicate with server
 
 // Request URLs and communication endpoints for server
@@ -542,7 +542,7 @@ function CREATE_MIRROR(login_key, name, description, username, password, height,
 
 function CREATE_CONTENT(login_key, content_title, content_description, content, mirror_id = null, duration = null, width = null, height = null, onProgress = null, screenLibraryOnly = false) {
 
-    return trackLoading(() => new Promise((resolve, reject) => {
+    return trackUpload(reportUpload => new Promise((resolve, reject) => {
 
         const reader = new FileReader();
 
@@ -550,6 +550,7 @@ function CREATE_CONTENT(login_key, content_title, content_description, content, 
             console.error("FileReader error:", err);
             reject(new Error('Failed to read file for upload'));
         };
+        reader.onabort = () => reject(new Error('Upload aborted'));
 
         if (onProgress && typeof onProgress === 'function') {
             reader.onprogress = function (e) {
@@ -602,13 +603,19 @@ function CREATE_CONTENT(login_key, content_title, content_description, content, 
             xhr.open('POST', ADMINISTRATOR_ROOT_URL, true);
             xhr.setRequestHeader('Content-Type', 'application/json');
 
-            if (xhr.upload && onProgress && typeof onProgress === 'function') {
+            if (xhr.upload) {
                 xhr.upload.onprogress = function (e) {
                     if (e.lengthComputable) {
-                        // Network upload represents 15% -> 98%
-                        const uploadPercent = 15 + Math.round((e.loaded / e.total) * 83);
-                        onProgress(Math.min(uploadPercent, 99));
+                        const fraction = e.total > 0 ? e.loaded / e.total : 0;
+                        reportUpload('uploading', Math.min(100, Math.floor(fraction * 100)));
+                        if (typeof onProgress === 'function') {
+                            onProgress(15 + Math.round(fraction * 83));
+                        }
                     }
+                };
+                xhr.upload.onload = () => {
+                    reportUpload('processing', 100);
+                    if (typeof onProgress === 'function') onProgress(99);
                 };
             }
 
@@ -645,7 +652,13 @@ function CREATE_CONTENT(login_key, content_title, content_description, content, 
                 reject(new Error('Upload aborted'));
             };
 
-            xhr.send(JSON.stringify(request_data));
+            try {
+                const body = JSON.stringify(request_data);
+                reportUpload('uploading');
+                xhr.send(body);
+            } catch (error) {
+                reject(error);
+            }
         };
 
         reader.readAsDataURL(content);
