@@ -81,6 +81,9 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
         <div role="status" aria-live="polite" className="mt-3 space-y-2 text-sm">
           {submitting ? <p>Submitting timeline…</p> : notice && <p>{notice}</p>}
           {currentItem && job?.state === 'preparing' && <p className="truncate text-xs text-neutral-600">{currentItem.content_title}</p>}
+          {job?.state === 'ready' && job.skipped > 0 && (
+            <p className="text-xs text-amber-800">{job.skipped} unavailable {job.skipped === 1 ? 'item was' : 'items were'} skipped.</p>
+          )}
           {hasItemCount && <p className="text-xs text-neutral-600">{job.completed} of {job.total} items prepared</p>}
           {(submitting || pending) && (
             <progress aria-label="Timeline preparation progress" max={hasItemCount ? job.total : 1}
