@@ -15,6 +15,7 @@ import {
   UPDATE_MIRROR_TRANSITIONS
 } from '../../serverRequests/ServerRequests'
 import LiveVirtualScreen from '../../components/VirtualScreen/LiveVirtualScreen'
+import ScreenUpdate from '../../components/VirtualScreen/ScreenUpdate'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import AddContentModal from '../../components/AddContentModal/AddContentModal'
@@ -698,7 +699,7 @@ export default function Contentlistingpage() {
             </div>
 
             <p className="text-xs text-neutral-600">
-              Copy the link and paste it into the browser on your display. Use Launch to open the stream on this device.
+              Use Update Screen to publish timeline edits. Launch opens the current broadcast.
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
 
@@ -737,6 +738,8 @@ export default function Contentlistingpage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
               </a>
+              {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
+                loginKey={getCookie('login_key')} media={libraryContents} disabled={loading} />}
             </div>
           </div>
         </div>

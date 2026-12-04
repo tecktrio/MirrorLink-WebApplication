@@ -63,6 +63,10 @@ function AUTH_REQUEST(payload, { quiet = false } = {}) {
             return data;
         });
 }
+export const UPDATE_SCREEN = (login_key, mirror_id) =>
+    AUTH_REQUEST({ service: 'UpdateScreen', login_key, mirror_id }, { quiet: true });
+export const GET_SCREEN_UPDATE_STATUS = (login_key, mirror_id) =>
+    AUTH_REQUEST({ service: 'GetScreenUpdateStatus', login_key, mirror_id }, { quiet: true });
 export const RENAME_MIRROR = (login_key, mirror_id, mirror_name) =>
     AUTH_REQUEST({ service: 'RenameMirror', login_key, mirror_id, mirror_name }, { quiet: true });
 export const PAIR_MIRROR = (login_key, mirror_id, code) =>
