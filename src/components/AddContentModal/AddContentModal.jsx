@@ -104,7 +104,7 @@ export default function AddContentModal({
     setSaving(true); setError('')
     try {
       await ASSIGN_CONTENT_TO_MIRROR(loginKey, selected, mirrorId, targetTimeslotIds, insertIndex)
-      onContentAdded?.(selected.length === 1 ? items.find(x => x._id === selected[0])?.content_title : `${selected.length} items`, selected, insertIndex)
+      onContentAdded?.(selected.length === 1 ? items.find(x => x._id === selected[0])?.content_title : `${selected.length} items`, selected, insertIndex, targetTimeslotIds)
       onClose()
     } catch (e) { setError(e.message || 'Could not import selected content') } finally { setSaving(false) }
   }

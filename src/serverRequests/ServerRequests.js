@@ -53,7 +53,15 @@ function MAKE_LOGIN(username, password) {
 function AUTH_REQUEST(payload, { quiet = false } = {}) {
     const request = quiet ? fetch : fetchWithLoading;
     return request(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.status_text || 'Request failed'); return data; });
+        .then(async response => {
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an unexpected response. Please try again.');
+            }
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.status_text || 'Request failed');
+            return data;
+        });
 }
 export const RENAME_MIRROR = (login_key, mirror_id, mirror_name) =>
     AUTH_REQUEST({ service: 'RenameMirror', login_key, mirror_id, mirror_name }, { quiet: true });

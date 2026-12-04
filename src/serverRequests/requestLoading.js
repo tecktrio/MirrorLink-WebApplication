@@ -33,6 +33,7 @@ export async function fetchWithLoading(url, options) {
     return {
       ok: response.ok,
       status: response.status,
+      headers: response.headers,
       json: async () => {
         if ('error' in body) throw body.error
         return body.data

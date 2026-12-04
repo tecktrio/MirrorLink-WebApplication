@@ -16,12 +16,19 @@ import {
   UPDATE_MIRROR_TRANSITIONS
 } from '../../serverRequests/ServerRequests'
 import VirtualScreen from '../../components/VirtualScreen/VirtualScreen'
+import LiveVirtualScreen from '../../components/VirtualScreen/LiveVirtualScreen'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import AddContentModal from '../../components/AddContentModal/AddContentModal'
 import Time24Input from '../../components/Time24Input/Time24Input'
 import TimelineEditor from '../../components/TimelineEditor/TimelineEditor'
 import AvailableMediaLibrary from '../../components/AvailableMediaLibrary/AvailableMediaLibrary'
+
+function getTimeslotItems(contents, library, slot) {
+  if (!slot) return contents
+  const itemsById = new Map([...library, ...contents].map(item => [String(item._id), item]))
+  return (slot.contents || []).map(id => itemsById.get(String(id))).filter(Boolean)
+}
 
 export default function Contentlistingpage() {
   const [contentlist, setContentList] = useState([])
@@ -75,6 +82,9 @@ export default function Contentlistingpage() {
   ]
 
   const mirror_id = params.get('screen') || getCookie('mirror_id')
+  const streamsThisScreen = liveStatus.mirror_id === mirror_id && Boolean(
+    liveStatus.stream && liveStatus.stream.state !== 'disabled'
+  )
   const viewerBase = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "")
   const mirrorViewerUrl = `${viewerBase}?mirror_id=${encodeURIComponent(mirror_id)}`
 
@@ -98,7 +108,7 @@ export default function Contentlistingpage() {
     setTargetInsertIndex(null)
   }
 
-  const fetchContents = () => {
+  const fetchContents = (addedIds = [], targetSlotId = selectedTimeslotId) => {
     let login_key = getCookie('login_key') || 'adminpassword'
     if (mirror_id) {
       setLoading(true)
@@ -115,7 +125,8 @@ export default function Contentlistingpage() {
             setTransitions(res.transitions)
           }
           setContentList(data)
-          setLibraryContents(res?.screen_library || data)
+          const library = res?.screen_library || data
+          setLibraryContents(library)
           let loadedSlots = (res?.timeslots && Array.isArray(res.timeslots)) ? [...res.timeslots] : []
           // Ensure Default Timeslot is always present and first
           const hasDefault = loadedSlots.some(s => s.is_default || s.id === 'default')
@@ -129,6 +140,17 @@ export default function Contentlistingpage() {
             })
           }
           setTimeslots(loadedSlots)
+          if (addedIds.length) {
+            const targetSlot = loadedSlots.find(slot => String(slot.id) === String(targetSlotId))
+            const added = new Set(addedIds.map(String))
+            const index = getTimeslotItems(data, library, targetSlot).findIndex(
+              item => item.is_active !== false && added.has(String(item._id))
+            )
+            if (targetSlot && index >= 0) {
+              setSelectedTimeslotId(targetSlot.id)
+              setEditorIndex(index)
+            }
+          }
           setLoading(false)
         })
         .catch((error) => {
@@ -146,10 +168,8 @@ export default function Contentlistingpage() {
   // Derive contents belonging to currently selected timeslot
   const currentSlotContents = useMemo(() => {
     const activeSlot = timeslots.find(s => String(s.id) === String(selectedTimeslotId))
-    if (!activeSlot) return contentlist
-    const slotCids = new Set((activeSlot.contents || []).map(String))
-    return contentlist.filter(item => slotCids.has(String(item._id)))
-  }, [contentlist, timeslots, selectedTimeslotId])
+    return getTimeslotItems(contentlist, libraryContents, activeSlot)
+  }, [contentlist, libraryContents, timeslots, selectedTimeslotId])
 
   // Sync filtered list with currentSlotContents
   useEffect(() => {
@@ -216,7 +236,7 @@ export default function Contentlistingpage() {
 
   // Subscribe the web virtual screen to the MQTT topic only when Live Sync is explicitly enabled
   useEffect(() => {
-    if (!isMqttLive || !mirror_id || !window.mqtt) return
+    if (streamsThisScreen || !isMqttLive || !mirror_id || !window.mqtt) return
     const brokerUrl = process.env.REACT_APP_MQTT_URL || window.MIRRORLINK_MQTT_URL || "wss://screenpilot.bigburry.com/mqtt"
     let client = null
     try {
@@ -281,19 +301,38 @@ export default function Contentlistingpage() {
         console.warn("[Virtual Screen MQTT] Cleanup error:", err)
       }
     }
-  }, [isMqttLive, mirror_id])
+  }, [isMqttLive, mirror_id, streamsThisScreen])
 
-  // Fetch dimensions and current playback state once; MQTT carries live changes.
   useEffect(() => {
-    const login_key = getCookie('login_key') || 'adminpassword'
+    const loginKey = getCookie('login_key') || 'adminpassword'
     if (!mirror_id) return
-    GET_MIRROR_LIVE_STATUS(login_key, mirror_id).then((res) => {
-      if (res?.data) {
-        setLiveStatus(prev => ({ ...prev, ...res.data, playback_state: res.data.playback_state || 'playing' }))
-        if (res.data.photo_duration) setPhotoSpeed(res.data.photo_duration)
+    let disposed = false
+    let timer
+    const refresh = async (initial) => {
+      let pollAgain = true
+      try {
+        const res = await GET_MIRROR_LIVE_STATUS(loginKey, mirror_id)
+        if (disposed) return
+        if (res?.data) {
+          const data = res.data
+          setLiveStatus(prev => initial
+            ? { ...prev, ...data, playback_state: data.playback_state || 'playing' }
+            : { ...prev, stream: data.stream })
+          if (initial && data.photo_duration) setPhotoSpeed(data.photo_duration)
+          pollAgain = Boolean(data.stream && data.stream.state !== 'disabled')
+        }
+      } catch (err) {
+        if (initial) console.warn("[Live stream] Status unavailable:", err)
+      } finally {
+        if (!disposed && pollAgain) timer = setTimeout(() => refresh(false), 5000)
       }
-    }).catch(() => { })
-  }, [mirror_id])
+    }
+    refresh(true)
+    return () => {
+      disposed = true
+      clearTimeout(timer)
+    }
+  }, [mirror_id, getCookie])
 
   const handleTogglePlayPause = () => {
     setEditorPlaying(prev => !prev)
@@ -424,9 +463,10 @@ export default function Contentlistingpage() {
     let login_key = getCookie('login_key') || 'adminpassword'
 
     if (selectedTimeslotId === 'default') {
-      setContentList(newItems)
+      setTimeslots(prev => prev.map(slot => slot.id === 'default' ? { ...slot, contents: orderedIds } : slot))
       UPDATE_MIRROR_PLAYLIST_ORDER(login_key, mirror_id, orderedIds)
-        .then(() => {
+        .then((res) => {
+          if (res?.timeslots) setTimeslots(res.timeslots)
           setMessage('Playlist sequence updated.')
           setTimeout(() => setMessage(''), 3500)
         })
@@ -450,7 +490,7 @@ export default function Contentlistingpage() {
 
   const handleSelectVirtualSlide = (index, contentId) => {
     setEditorIndex(index)
-    if (isMqttLive && mirror_id) {
+    if (!streamsThisScreen && isMqttLive && mirror_id) {
       let login_key = getCookie('login_key') || 'adminpassword'
       const targetId = contentId || filteredList[index]?._id
       if (targetId) {
@@ -489,7 +529,7 @@ export default function Contentlistingpage() {
 
     ASSIGN_CONTENT_TO_MIRROR(login_key, [item._id], mirror_id, targetSlotIds, targetPos)
       .then(() => {
-        fetchContents()
+        fetchContents([item._id], targetSlotIds[0])
         setMessage(`Added "${item.content_title || 'Media'}" to timeline.`)
         setTimeout(() => setMessage(''), 3500)
       })
@@ -513,7 +553,7 @@ export default function Contentlistingpage() {
     const timer = setTimeout(() => {
       const nextIndex = (editorIndex + 1) % filteredList.length
       setEditorIndex(nextIndex)
-      if (isMqttLive && mirror_id) {
+      if (!streamsThisScreen && isMqttLive && mirror_id) {
         let login_key = getCookie('login_key') || 'adminpassword'
         const nextSlide = filteredList[nextIndex]
         if (nextSlide?._id) {
@@ -523,7 +563,7 @@ export default function Contentlistingpage() {
     }, Math.max(1000, slideDuration))
 
     return () => clearTimeout(timer)
-  }, [editorPlaying, editorIndex, filteredList, photoSpeed, isMqttLive, mirror_id])
+  }, [editorPlaying, editorIndex, filteredList, photoSpeed, isMqttLive, mirror_id, streamsThisScreen])
 
   // Open modal to create or edit timeslot
   const openCreateSlotModal = () => {
@@ -722,7 +762,10 @@ export default function Contentlistingpage() {
                 return (
                   <div
                     key={slot.id}
-                    onClick={() => setSelectedTimeslotId(slot.id)}
+                    onClick={() => {
+                      setSelectedTimeslotId(slot.id)
+                      setEditorIndex(0)
+                    }}
                     className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-black text-white border-black'
@@ -865,7 +908,9 @@ export default function Contentlistingpage() {
 
         {/* Right: Virtual Screen Player */}
         <div className="lg:col-span-5 xl:col-span-5">
-          <VirtualScreen
+          {streamsThisScreen ? (
+            <LiveVirtualScreen key={mirror_id} mirrorId={mirror_id} mirror={liveStatus} />
+          ) : <VirtualScreen
             mirror={liveStatus}
             activeContent={activeContent}
             contentList={filteredList}
@@ -878,7 +923,7 @@ export default function Contentlistingpage() {
             onSelectSlide={handleSelectVirtualSlide}
             onTogglePlayPause={handleTogglePlayPause}
             onStartPresentation={() => setEditorPlaying(true)}
-          />
+          />}
         </div>
       </div>
 
@@ -917,8 +962,9 @@ export default function Contentlistingpage() {
         activeTimeslotId={selectedTimeslotId}
         insertIndex={targetInsertIndex}
         onTimeslotsUpdated={(updatedSlots) => setTimeslots(updatedSlots)}
-        onContentAdded={(newTitle, addedIds, insertedPos) => {
-          fetchContents()
+        onContentAdded={(newTitle, addedIds, insertedPos, targetSlotIds) => {
+          const targetSlot = targetSlotIds?.includes(selectedTimeslotId) ? selectedTimeslotId : targetSlotIds?.[0]
+          fetchContents(addedIds, targetSlot)
           setMessage(typeof insertedPos === 'number'
             ? `Inserted "${newTitle || 'Content'}" into timeline at position #${insertedPos + 1}.`
             : `Imported "${newTitle || 'Content'}" successfully.`)

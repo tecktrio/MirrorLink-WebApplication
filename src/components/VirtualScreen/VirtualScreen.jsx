@@ -16,7 +16,6 @@ export default function VirtualScreen({
   onStartPresentation,
 }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [internalIndex, setInternalIndex] = useState(currentIndex);
   const [activeTransitionClass, setActiveTransitionClass] = useState("");
   const prevContentIdRef = useRef(null);
   const videoRef = useRef(null);
@@ -41,15 +40,10 @@ export default function VirtualScreen({
       /\.(mp4|m4v|mov|webm|ogg|mkv|avi)$/.test(url);
   };
 
-  // Sync internal index when parent currentIndex changes externally
-  useEffect(() => {
-    setInternalIndex(currentIndex);
-  }, [currentIndex]);
-
-  // Ensure current display content is an active content
-  const resolvedContent = (playableList && playableList.length > 0)
-    ? (playableList[internalIndex] || playableList[0])
-    : null;
+  const selectedContent = activeContent || contentList[currentIndex];
+  const selectedIndex = playableList.findIndex(item => String(item._id) === String(selectedContent?._id));
+  const previewIndex = Math.max(0, selectedIndex);
+  const resolvedContent = playableList[previewIndex] || null;
 
   // Trigger transition effect when slide advances if a transition rule exists
   useEffect(() => {
@@ -366,7 +360,7 @@ export default function VirtualScreen({
                 {/* Bottom Overlay Resolution Tag */}
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2.5 pt-5 flex items-end justify-between gap-3 text-white z-20 pointer-events-none">
                   <span className="text-[10px] font-mono font-bold text-neutral-300 truncate">
-                    {resolvedContent?.content_title || `Slide #${internalIndex + 1}`}
+                    {resolvedContent?.content_title || `Slide #${previewIndex + 1}`}
                   </span>
                   <span className="text-[10px] font-mono text-neutral-400 shrink-0 font-medium">
                     {displayResolution}
@@ -394,7 +388,7 @@ export default function VirtualScreen({
 
             <div className="flex items-center gap-3">
               <span className="text-xs font-mono text-neutral-400">
-                Slide {internalIndex + 1} of {totalCount}
+                Slide {previewIndex + 1} of {totalCount}
               </span>
               <button
                 type="button"
