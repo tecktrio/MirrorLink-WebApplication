@@ -5,8 +5,8 @@ import "./LandingPage.css";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 
+const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
-const demoScreenUrl = `${viewerUrl}?mirror_id=demo_screen_mock_id`;
 
 const applications = [
   {
@@ -15,7 +15,7 @@ const applications = [
     title: "Bride & groom photos and videos",
     text: "Show brides and grooms high-definition photos, romantic reels, and celebration videos live for guests during weddings and receptions.",
     icon: "♡",
-    screenUrl: demoScreenUrl,
+    screenUrl: "https://screen.bigburry.com?mirror_name=Bride%20Groom",
   },
   {
     number: "02",
