@@ -7,7 +7,8 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
   const [submitting, setSubmitting] = useState(false)
   const [job, setJob] = useState(null)
   const [error, setError] = useState('')
-  const pending = job?.state === 'queued' || job?.state === 'preparing'
+  const preparing = job?.state === 'queued' || job?.state === 'preparing'
+  const pending = preparing || ['switching', 'waiting', 'paused'].includes(job?.delivery)
 
   const publish = async () => {
     if (submitting) return
@@ -52,10 +53,20 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
     }
   }, [open, pending, submitting, loginKey, mirrorId])
 
+  const deliveryNotice = {
+    switching: 'Media is ready. The updated feed will start at a clip boundary.',
+    waiting: 'Media is ready. Waiting for the streaming worker to publish it.',
+    paused: 'Media is ready. Resume playback to switch to the updated feed.',
+    live: 'The updated timeline is live.',
+    unchanged: 'Timeline published. This update did not change the currently active timeslot.',
+    empty: 'Timeline published. No items are scheduled to play right now.',
+    inactive: 'Timeline published. Activate this screen to start playback.',
+    error: 'Media is ready, but the worker could not start the updated feed.',
+  }[job?.delivery]
   const notice = {
     queued: 'Waiting for the streaming worker.',
-    preparing: 'Preparing your timeline for HLS.',
-    ready: 'Timeline published. The live feed switches when the current clip ends.',
+    preparing: job?.currentItemId ? 'Converting media to HLS.' : 'Checking for reusable HLS media.',
+    ready: deliveryNotice || 'Timeline published. The live feed switches when the current clip ends.',
     error: job?.error || 'The screen update failed.',
   }[job?.state]
   const hasItemCount = Number.isInteger(job?.total) && job.total > 0
@@ -85,7 +96,10 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
             <p className="text-xs text-amber-800">{job.skipped} unavailable {job.skipped === 1 ? 'item was' : 'items were'} skipped.</p>
           )}
           {hasItemCount && <p className="text-xs text-neutral-600">{job.completed} of {job.total} items prepared</p>}
-          {(submitting || pending) && (
+          {(job?.reused > 0 || job?.converted > 0) && (
+            <p className="text-xs text-neutral-600">{job.reused} reused · {job.converted} converted</p>
+          )}
+          {(submitting || preparing) && (
             <progress aria-label="Timeline preparation progress" max={hasItemCount ? job.total : 1}
               value={hasItemCount ? job.completed : undefined} className="h-2 w-full accent-emerald-600" />
           )}
