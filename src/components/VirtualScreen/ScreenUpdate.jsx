@@ -92,8 +92,17 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
         <div role="status" aria-live="polite" className="mt-3 space-y-2 text-sm">
           {submitting ? <p>Submitting timeline…</p> : notice && <p>{notice}</p>}
           {currentItem && job?.state === 'preparing' && <p className="truncate text-xs text-neutral-600">{currentItem.content_title}</p>}
-          {job?.state === 'ready' && job.skipped > 0 && (
-            <p className="text-xs text-amber-800">{job.skipped} unavailable {job.skipped === 1 ? 'item was' : 'items were'} skipped.</p>
+          {['ready', 'error'].includes(job?.state) && job.skipped > 0 && (
+            <div className="space-y-1 text-xs text-amber-800">
+              <p>{job.skipped} unavailable {job.skipped === 1 ? 'item' : 'items'} in the schedule{job.state === 'ready' ? ' skipped' : ''}.</p>
+              {job.skippedItems?.length > 0 && (
+                <ul className="space-y-1">
+                  {job.skippedItems.map(item => (
+                    <li key={item.id}>{item.timeslots.join(', ')} · Media ID <code className="break-all">{item.id}</code></li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
           {hasItemCount && <p className="text-xs text-neutral-600">{job.completed} of {job.total} items prepared</p>}
           {(job?.reused > 0 || job?.converted > 0) && (
