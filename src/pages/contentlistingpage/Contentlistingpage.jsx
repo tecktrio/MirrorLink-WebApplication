@@ -12,10 +12,8 @@ import {
   UPDATE_TIMESLOT_ORDER,
   UPDATE_MIRROR_TIMEZONE,
   ASSIGN_CONTENT_TO_MIRROR,
-  SYNC_CONNECTED_MIRRORS,
   UPDATE_MIRROR_TRANSITIONS
 } from '../../serverRequests/ServerRequests'
-import VirtualScreen from '../../components/VirtualScreen/VirtualScreen'
 import LiveVirtualScreen from '../../components/VirtualScreen/LiveVirtualScreen'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
@@ -42,9 +40,7 @@ export default function Contentlistingpage() {
   const [photoSpeed, setPhotoSpeed] = useState(5)
   const [targetInsertIndex, setTargetInsertIndex] = useState(null)
   const [libraryContents, setLibraryContents] = useState([])
-  const [editorPlaying, setEditorPlaying] = useState(false)
   const [editorIndex, setEditorIndex] = useState(0)
-  const [isMqttLive, setIsMqttLive] = useState(false)
   const [liveStatus, setLiveStatus] = useState({
     active_content_id: null,
     active_content_index: 0,
@@ -82,9 +78,6 @@ export default function Contentlistingpage() {
   ]
 
   const mirror_id = params.get('screen') || getCookie('mirror_id')
-  const streamsThisScreen = liveStatus.mirror_id === mirror_id && Boolean(
-    liveStatus.stream && liveStatus.stream.state !== 'disabled'
-  )
   const viewerBase = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "")
   const mirrorViewerUrl = `${viewerBase}?mirror_id=${encodeURIComponent(mirror_id)}`
 
@@ -234,109 +227,21 @@ export default function Contentlistingpage() {
     return 'default'
   }, [timeslots, mirrorTimezone])
 
-  // Subscribe the web virtual screen to the MQTT topic only when Live Sync is explicitly enabled
-  useEffect(() => {
-    if (streamsThisScreen || !isMqttLive || !mirror_id || !window.mqtt) return
-    const brokerUrl = process.env.REACT_APP_MQTT_URL || window.MIRRORLINK_MQTT_URL || "wss://screenpilot.bigburry.com/mqtt"
-    let client = null
-    try {
-      client = window.mqtt.connect(brokerUrl, {
-        ...(window.MIRRORLINK_MQTT_OPTIONS || {}),
-        reconnectPeriod: 3000,
-        connectTimeout: 10000
-      })
-      client.on("connect", () => {
-        client.subscribe(`mirror/${mirror_id}`, { qos: 1 })
-      })
-      client.on("message", (_topic, payload) => {
-        try {
-          const message = JSON.parse(payload.toString())
-          const data = message.data || {}
-          if (message.event === "slide_change") {
-            const incomingContent = data.content
-              ? { ...data.content, _id: data.content._id || data.content_id }
-              : null
-            if (incomingContent?._id && incomingContent.content_url) {
-              setContentList(prev => {
-                const existingIndex = prev.findIndex(item => String(item._id) === String(incomingContent._id))
-                if (existingIndex >= 0) {
-                  const next = [...prev]
-                  next[existingIndex] = { ...next[existingIndex], ...incomingContent }
-                  return next
-                }
-                return [...prev, incomingContent]
-              })
-            }
-            const incomingIndex = Number(data.index)
-            if (!isNaN(incomingIndex) && incomingIndex >= 0) {
-              setEditorIndex(incomingIndex)
-            }
-            setLiveStatus(prev => ({ ...prev, active_content_index: Number(data.index) || 0, active_content_id: data.content_id || null }))
-          } else if (message.event === "playback_control") {
-            const isPaused = data.action === "paused"
-            setEditorPlaying(!isPaused)
-            setLiveStatus(prev => ({ ...prev, playback_state: isPaused ? "paused" : "playing" }))
-          } else if (message.event === "update_playlist") {
-            fetchContents()
-          } else if (message.event === "standby") {
-            setLiveStatus(prev => ({ ...prev, active_content_id: null, active_content_index: 0 }))
-          } else if (message.event === "eligibility_status" && Number(data.status_code) === 600) {
-            setLiveStatus(prev => ({ ...prev, is_active: false }))
-          }
-        } catch (err) { console.warn("[Virtual Screen MQTT] Invalid event:", err) }
-      })
-      client.on("error", err => console.warn("[Virtual Screen MQTT] Connection error:", err))
-    } catch (err) {
-      console.warn("[Virtual Screen MQTT] Initialization error:", err)
-    }
-
-    return () => {
-      try {
-        if (client) {
-          client.unsubscribe(`mirror/${mirror_id}`)
-          client.removeAllListeners()
-          client.end(true)
-        }
-      } catch (err) {
-        console.warn("[Virtual Screen MQTT] Cleanup error:", err)
-      }
-    }
-  }, [isMqttLive, mirror_id, streamsThisScreen])
-
   useEffect(() => {
     const loginKey = getCookie('login_key') || 'adminpassword'
     if (!mirror_id) return
     let disposed = false
-    let timer
-    const refresh = async (initial) => {
-      let pollAgain = true
-      try {
-        const res = await GET_MIRROR_LIVE_STATUS(loginKey, mirror_id)
-        if (disposed) return
-        if (res?.data) {
-          const data = res.data
-          setLiveStatus(prev => initial
-            ? { ...prev, ...data, playback_state: data.playback_state || 'playing' }
-            : { ...prev, stream: data.stream })
-          if (initial && data.photo_duration) setPhotoSpeed(data.photo_duration)
-          pollAgain = Boolean(data.stream && data.stream.state !== 'disabled')
-        }
-      } catch (err) {
-        if (initial) console.warn("[Live stream] Status unavailable:", err)
-      } finally {
-        if (!disposed && pollAgain) timer = setTimeout(() => refresh(false), 5000)
-      }
-    }
-    refresh(true)
-    return () => {
-      disposed = true
-      clearTimeout(timer)
-    }
+    GET_MIRROR_LIVE_STATUS(loginKey, mirror_id)
+      .then(res => {
+        if (disposed || !res?.data) return
+        setLiveStatus(res.data)
+        if (res.data.photo_duration) setPhotoSpeed(res.data.photo_duration)
+      })
+      .catch(err => {
+        if (!disposed) console.warn('Screen status unavailable:', err)
+      })
+    return () => { disposed = true }
   }, [mirror_id, getCookie])
-
-  const handleTogglePlayPause = () => {
-    setEditorPlaying(prev => !prev)
-  }
 
   const handleToggleMirrorStatus = async () => {
     if (!mirror_id || updatingMirrorStatus) return
@@ -488,38 +393,6 @@ export default function Contentlistingpage() {
     }
   }
 
-  const handleSelectVirtualSlide = (index, contentId) => {
-    setEditorIndex(index)
-    if (!streamsThisScreen && isMqttLive && mirror_id) {
-      let login_key = getCookie('login_key') || 'adminpassword'
-      const targetId = contentId || filteredList[index]?._id
-      if (targetId) {
-        SYNC_CONNECTED_MIRRORS(login_key, mirror_id, index, targetId).catch((err) => {
-          console.warn("[Live Sync] Failed to sync mirror via MQTT:", err)
-        })
-      }
-    }
-  }
-
-  const handleToggleLiveSync = () => {
-    const nextLive = !isMqttLive
-    setIsMqttLive(nextLive)
-    if (nextLive) {
-      setEditorPlaying(true)
-      const currentSlide = filteredList[editorIndex] || filteredList[0]
-      if (currentSlide && mirror_id) {
-        let login_key = getCookie('login_key') || 'adminpassword'
-        SYNC_CONNECTED_MIRRORS(login_key, mirror_id, editorIndex, currentSlide._id).catch(() => {})
-      }
-      setMessage("Live MQTT Sync Connected. Connected physical screens will now follow your timeline playback.")
-      setTimeout(() => setMessage(''), 4500)
-    } else {
-      setEditorPlaying(false)
-      setMessage("Disconnected from Live MQTT. Timeline and preview are now paused in local editor mode.")
-      setTimeout(() => setMessage(''), 4500)
-    }
-  }
-
   const handleQuickAddFromLibrary = (item, insertAt = null) => {
     let login_key = getCookie('login_key') || 'adminpassword'
     if (!mirror_id || !item?._id || !libraryContents.some(entry => String(entry._id) === String(item._id))) return
@@ -542,28 +415,6 @@ export default function Contentlistingpage() {
   const assignedContentIds = useMemo(() => {
     return new Set((currentSlotContents || []).map(c => String(c._id)))
   }, [currentSlotContents])
-
-  // Synchronized playback sequencer between VirtualScreen and Timeline Editor
-  useEffect(() => {
-    if (!editorPlaying || filteredList.length <= 1) return
-
-    const currentSlide = filteredList[editorIndex] || filteredList[0]
-    const slideDuration = (Number(currentSlide?.duration) || Number(photoSpeed) || 5) * 1000
-
-    const timer = setTimeout(() => {
-      const nextIndex = (editorIndex + 1) % filteredList.length
-      setEditorIndex(nextIndex)
-      if (!streamsThisScreen && isMqttLive && mirror_id) {
-        let login_key = getCookie('login_key') || 'adminpassword'
-        const nextSlide = filteredList[nextIndex]
-        if (nextSlide?._id) {
-          SYNC_CONNECTED_MIRRORS(login_key, mirror_id, nextIndex, nextSlide._id).catch(() => {})
-        }
-      }
-    }, Math.max(1000, slideDuration))
-
-    return () => clearTimeout(timer)
-  }, [editorPlaying, editorIndex, filteredList, photoSpeed, isMqttLive, mirror_id, streamsThisScreen])
 
   // Open modal to create or edit timeslot
   const openCreateSlotModal = () => {
@@ -671,7 +522,6 @@ export default function Contentlistingpage() {
   }, [mirror_id])
 
   const resolvedIndex = editorIndex >= 0 && editorIndex < filteredList.length ? editorIndex : 0
-  const activeContent = filteredList.length > 0 ? filteredList[resolvedIndex] : null
 
   return (
     <div className="space-y-3 font-['Uber_Move_Text']">
@@ -908,22 +758,7 @@ export default function Contentlistingpage() {
 
         {/* Right: Virtual Screen Player */}
         <div className="lg:col-span-5 xl:col-span-5">
-          {streamsThisScreen ? (
-            <LiveVirtualScreen key={mirror_id} mirrorId={mirror_id} mirror={liveStatus} />
-          ) : <VirtualScreen
-            mirror={liveStatus}
-            activeContent={activeContent}
-            contentList={filteredList}
-            currentIndex={resolvedIndex}
-            playbackState={editorPlaying ? 'playing' : 'paused'}
-            isOnline={true}
-            isLiveSyncEnabled={isMqttLive}
-            transitions={transitions}
-            onToggleLiveSync={handleToggleLiveSync}
-            onSelectSlide={handleSelectVirtualSlide}
-            onTogglePlayPause={handleTogglePlayPause}
-            onStartPresentation={() => setEditorPlaying(true)}
-          />}
+          {mirror_id && <LiveVirtualScreen key={mirror_id} mirrorId={mirror_id} mirror={liveStatus} />}
         </div>
       </div>
 
@@ -933,15 +768,10 @@ export default function Contentlistingpage() {
           <TimelineEditor
             items={filteredList}
             defaultDuration={photoSpeed}
-            liveIndex={resolvedIndex}
             resolvedIndex={resolvedIndex}
-            playbackState={editorPlaying ? 'playing' : 'paused'}
-            isPlaying={editorPlaying}
             transitions={transitions}
             onUpdateTransition={handleUpdateTransition}
-            onTogglePlayPause={handleTogglePlayPause}
-            onRewind={() => setEditorIndex(0)}
-            onSelectSlide={handleSelectVirtualSlide}
+            onSelectSlide={setEditorIndex}
             onInsertAt={(index) => openModal(index)}
             onUpdateDuration={handleUpdateItemDuration}
             onRemoveItem={handleRemoveFromMirror}

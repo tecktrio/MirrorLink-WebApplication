@@ -19,12 +19,18 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
           body: JSON.stringify({ service: "GetLiveStream", mirror_id: mirrorId }),
           signal: controller.signal,
         });
-        if (response.ok) setFeed(await response.json());
-        else if ([402, 404, 423].includes(response.status)) {
-          setFeed({ stream: { state: "unavailable" } });
+        if (response.ok) {
+          const data = await response.json();
+          if (!controller.signal.aborted) setFeed(data);
+        } else if ([402, 404, 410, 423].includes(response.status)) {
+          if (!controller.signal.aborted) setFeed({ stream: { state: "unavailable" } });
+        } else {
+          throw new Error("Stream status request failed");
         }
       } catch {
-        // Keep the attached feed during a temporary status-request failure.
+        if (!controller.signal.aborted) {
+          setFeed(current => current?.stream?.url ? current : { stream: { state: "unavailable" } });
+        }
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
       }
@@ -112,7 +118,7 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
   if (state === "preparing" && !streamUrl) status = "Preparing the live stream…";
   if (state === "empty") status = "No media is scheduled to play.";
   if (state === "waiting") status = "Waiting for the streaming worker…";
-  if (state === "unavailable" || (state === "error" && !streamUrl)) status = "Live stream unavailable.";
+  if (state === "unavailable" || state === "disabled" || (state === "error" && !streamUrl)) status = "Live stream unavailable.";
   if (isPaused && streamUrl) status = "Live stream paused";
   else if (playerState === "reconnecting" && streamUrl) status = "Reconnecting to live stream…";
   else if (playerState === "unsupported") status = "This browser cannot play the live stream.";
