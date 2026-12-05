@@ -117,7 +117,7 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
   let status = "Connecting to live stream…";
   if (state === "preparing" && !streamUrl) status = "Preparing the live stream…";
   if (state === "empty") status = "No media is scheduled to play.";
-  if (state === "waiting") status = "Waiting for the streaming worker…";
+  if (state === "waiting") status = "Getting your screen ready…";
   if (state === "unavailable" || state === "disabled" || (state === "error" && !streamUrl)) status = "Live stream unavailable.";
   if (isPaused && streamUrl) status = "Live stream paused";
   else if (playerState === "reconnecting" && streamUrl) status = "Reconnecting to live stream…";

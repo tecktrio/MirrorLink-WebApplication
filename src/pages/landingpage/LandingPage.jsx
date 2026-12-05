@@ -6,6 +6,7 @@ import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
+const liveScreenUrl = "https://screen.bigburry.com?mirror_id=6b015e6b4a848008d26ee739";
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
 
 const applications = [
@@ -15,7 +16,6 @@ const applications = [
     title: "Bride & groom photos and videos",
     text: "Show brides and grooms high-definition photos, romantic reels, and celebration videos live for guests during weddings and receptions.",
     icon: "♡",
-    screenUrl: "https://screen.bigburry.com?mirror_name=Bride%20Groom",
   },
   {
     number: "02",
@@ -23,7 +23,6 @@ const applications = [
     title: "Showing ads and dynamic menus",
     text: "Display chef specials, combo discounts, real-time prices, and mouth-watering promo ads across counters and dining areas.",
     icon: "☷",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "03",
@@ -31,7 +30,6 @@ const applications = [
     title: "Public ad LED billboard screens",
     text: "Broadcast high-impact commercial campaigns, scheduled sponsor ads, and community notices on outdoor and indoor LED displays.",
     icon: "↗",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "04",
@@ -39,7 +37,6 @@ const applications = [
     title: "Annual day program bg displays",
     text: "Run captivating backdrop loops, event schedules, ceremony visual themes, and speaker intros for school or corporate annual day programs.",
     icon: "★",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "05",
@@ -47,7 +44,6 @@ const applications = [
     title: "Wireless presentations",
     text: "Stream keynote pitch decks, team slides, live briefings, and training materials cleanly to meeting room TVs without HDMI cables.",
     icon: "▶",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "06",
@@ -55,7 +51,6 @@ const applications = [
     title: "Manufacturing & logistics warnings",
     text: "Show real-time safety warnings, hazard alerts, shift dispatch quotas, forklift zone alerts, and factory floor KPI stats instantly.",
     icon: "⚠",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "07",
@@ -63,7 +58,6 @@ const applications = [
     title: "Healthcare for showing next ticket",
     text: "Display live queue numbers, next patient calling alerts, doctor room allocations, and waiting lounge guides in real time.",
     icon: "＋",
-    screenUrl: demoScreenUrl,
   },
   {
     number: "08",
@@ -71,7 +65,6 @@ const applications = [
     title: "In-store product promos & flash sales",
     text: "Highlight trending collections, limited-time discount banners, brand video lookbooks, and new arrivals directly at the point of sale.",
     icon: "✦",
-    screenUrl: demoScreenUrl,
   },
 ];
 
@@ -123,25 +116,15 @@ function Arrow({ diagonal = false }) {
   );
 }
 
-function ScreenVisual() {
+function HeroScreen() {
   return (
-    <div className="ml-visual-wrapper">
-      <div className="ml-visual" aria-label="Preview of content playing on a MirrorLink display">
-        <div className="ml-screen p-0 bg-black overflow-hidden relative aspect-video">
-          <iframe
-            src={demoScreenUrl}
-            title="ScreenPilot Live Display Demo"
-            className="w-full h-full border-0 pointer-events-none"
-            allow="autoplay; fullscreen; encrypted-media"
-            loading="eager"
-          />
-        </div>
-      </div>
-      {/* Hardware Pedestal Stand for Hero Screen */}
-      <div className="ml-tv-mount ml-hero-stand">
-        <div className="ml-tv-neck ml-hero-neck" />
-        <div className="ml-tv-base ml-hero-base" />
-      </div>
+    <div className="ml-hero-screen" aria-hidden="true">
+      <iframe
+        src={liveScreenUrl}
+        title="Live ScreenPilot display"
+        tabIndex={-1}
+        allow="autoplay"
+      />
     </div>
   );
 }
@@ -158,8 +141,8 @@ export default function LandingPage() {
 
   return (
     <div className="ml-landing">
-      <header className="ml-nav">
-        <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home"><img src="/logo.png" alt="ScreenPilot by Bigburry - Cloud Screen Management" className="h-12 sm:h-14 md:h-16 w-auto max-w-[280px] sm:max-w-[340px] md:max-w-[400px] object-contain" /></a>
+      <header className="ml-nav ml-landing-header">
+        <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home"><img src="/logo.png" alt="ScreenPilot by Bigburry - Cloud Screen Management" className="ml-landing-logo" /></a>
         <nav className="ml-nav-links" aria-label="Main navigation">
           <Link to="/pricing">Subscription plans</Link>
           <a href="#client-stories">Client stories</a>
@@ -169,8 +152,8 @@ export default function LandingPage() {
 
       <main id="top">
         <section className="ml-hero">
+          <HeroScreen />
           <div className="ml-hero-copy">
-            <div className="ml-eyebrow"><span /> WIRELESS DISPLAY MANAGEMENT</div>
             <h1>Your screens.<br /><span>In sync.</span></h1>
             <p className="ml-hero-description">Put the right content on every screen, wherever your business happens. Manage it all from one simple control panel.</p>
             <div className="ml-hero-actions">
@@ -183,9 +166,7 @@ export default function LandingPage() {
                 <Arrow diagonal />
               </a>
             </div>
-            <div className="ml-hero-note"><span className="ml-note-line" /> One place to manage. Any screen to share.</div>
           </div>
-          <div className="ml-hero-art"><ScreenVisual /><div className="ml-float-card"><span className="ml-float-icon">↗</span><span><strong>Updated everywhere</strong><small>Your screens stay in sync</small></span><span className="ml-float-check">✓</span></div><div className="ml-hero-index">01 / 04</div></div>
         </section>
 
         <section className="ml-proof" aria-label="ScreenPilot benefits">
@@ -207,7 +188,7 @@ export default function LandingPage() {
               <div className="ml-mock-bezel">
                 <div className="ml-mock-screen">
                   <iframe
-                    src={demoScreenUrl}
+                    src={liveScreenUrl}
                     title="Large TV Live Display"
                     className="w-full h-full border-0 pointer-events-none"
                     allow="autoplay; fullscreen; encrypted-media"
@@ -231,7 +212,7 @@ export default function LandingPage() {
               <div className="ml-mock-bezel">
                 <div className="ml-mock-screen">
                   <iframe
-                    src={demoScreenUrl}
+                    src={liveScreenUrl}
                     title="Small TV Live Display"
                     className="w-full h-full border-0 pointer-events-none"
                     allow="autoplay; fullscreen; encrypted-media"
@@ -256,7 +237,7 @@ export default function LandingPage() {
                 <div className="ml-mobile-camera-notch" />
                 <div className="ml-mock-screen">
                   <iframe
-                    src={demoScreenUrl}
+                    src={liveScreenUrl}
                     title="Mobile Live Display"
                     className="w-full h-full border-0 pointer-events-none"
                     allow="autoplay; fullscreen; encrypted-media"
@@ -315,29 +296,6 @@ export default function LandingPage() {
                 <div className="ml-card-top">
                   <span className="ml-card-number">{item.number}</span>
                   <span className="ml-card-icon">{item.icon}</span>
-                </div>
-                <div className="ml-usecase-screen-wrap">
-                  <div className="ml-usecase-bezel">
-                    <div className="ml-usecase-screen">
-                      {item.screenUrl ? (
-                        <iframe
-                          src={item.screenUrl}
-                          title={`${item.title} live screen preview`}
-                          className="w-full h-full border-0 pointer-events-none"
-                          allow="autoplay; fullscreen; encrypted-media"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="ml-usecase-placeholder">
-                          <span>Screen preview</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="ml-usecase-stand">
-                    <div className="ml-usecase-neck" />
-                    <div className="ml-usecase-base" />
-                  </div>
                 </div>
                 <div className="ml-card-tag">{item.tag}</div>
                 <h3>{item.title}</h3>

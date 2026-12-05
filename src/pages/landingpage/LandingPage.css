@@ -682,73 +682,211 @@ html {
   }
 }
 
-/* =========================================================
-   Usecase Screen Mockups inside Each Card
-   ========================================================= */
-.ml-usecase-screen-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  margin: 0 0 18px;
-}
-
-.ml-usecase-bezel {
-  width: 100%;
-  background: #150F0B;
-  border: 2.5px solid #2A1810;
-  border-radius: 7px;
-  overflow: hidden;
-  box-shadow: 0 10px 24px rgba(42, 24, 16, 0.14);
-}
-
-.ml-usecase-screen {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #0D0907;
+/* Landing header and live screen backdrop */
+.ml-landing {
+  --ml-hero-gutter: clamp(24px, 4vw, 72px);
   position: relative;
+}
+
+.ml-landing .ml-landing-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 26px;
+  min-height: 108px;
+  height: auto;
+  padding: 24px var(--ml-hero-gutter);
+  color: white;
+  border-bottom: 1px solid rgb(255 255 255 / 19%);
+  background: linear-gradient(180deg, rgb(4 9 14 / 68%), rgb(4 9 14 / 15%));
+}
+
+.ml-landing-header .ml-brand { justify-self: start; }
+.ml-landing-logo { width: clamp(124px, 11vw, 172px); height: auto; filter: brightness(0) invert(1); }
+.ml-landing-header .ml-nav-links { display: flex; gap: clamp(18px, 3vw, 40px); margin: 0; }
+.ml-landing-header .ml-nav-links a { color: #f2f2f2; font-size: 15px; font-weight: 700; }
+.ml-landing-header .ml-nav-links a:hover { color: #fff; text-decoration: underline; }
+.ml-landing-header > .ml-nav-cta { justify-self: end; }
+.ml-landing-header a.ml-nav-cta,
+.ml-landing-header .ml-account-signout {
+  background: rgb(10 14 18 / 65%);
+  color: white;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 999px;
+  padding: 10px 17px;
+  font-size: 13px;
+}
+.ml-landing-header .ml-account-name { color: white; max-width: clamp(85px, 14vw, 208px); font-size: 13px; }
+.ml-landing-header .ml-account-avatar { width: 35px; height: 35px; background: white; color: #161a1e; }
+.ml-landing-header .ml-account-signout:hover { background: white; color: #161a1e; }
+
+.ml-landing .ml-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(620px, 50vw, 780px);
+  padding: 177px var(--ml-hero-gutter) 45px;
   overflow: hidden;
+  color: white;
+  background: #0c1720;
+}
+.ml-hero-screen,
+.ml-hero-screen::after,
+.ml-hero-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ml-hero-screen { z-index: -1; pointer-events: none; }
+.ml-hero-screen iframe { border: 0; }
+.ml-hero-screen::after {
+  content: "";
+  background: linear-gradient(90deg, rgb(3 8 12 / 87%), rgb(3 8 12 / 40%) 68%, rgb(3 8 12 / 25%)),
+    linear-gradient(0deg, rgb(3 8 12 / 50%), transparent 60%);
+}
+.ml-landing .ml-hero-copy { max-width: min(670px, 70%); }
+.ml-landing .ml-hero .ml-eyebrow { color: #f2f2f2; font-size: 12px; }
+.ml-landing .ml-hero .ml-eyebrow > span { background: white; }
+.ml-landing .ml-hero h1 {
+  color: white;
+  font-size: clamp(52px, 5.25vw, 86px);
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  margin: 33px 0 28px;
+}
+.ml-landing .ml-hero h1 span { color: #d5c9c2; }
+.ml-landing .ml-hero-description {
+  max-width: 660px;
+  margin: 0;
+  color: #f1f2f4;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.5;
+}
+.ml-landing .ml-hero-actions { margin-top: 30px; gap: 16px; }
+.ml-landing .ml-hero-actions .ml-button { min-height: 57px; border-radius: 2px; padding: 0 22px; font-size: 14px; }
+.ml-landing .ml-hero-actions .ml-button-dark { background: white; color: #171b1e !important; border-color: white; }
+.ml-landing .ml-hero-actions .ml-button-light { background: rgb(0 0 0 / 28%); color: white !important; border-color: rgb(255 255 255 / 38%); }
+.ml-landing .ml-hero-actions .ml-button-light:hover { background: rgb(255 255 255 / 14%); }
+.ml-landing .ml-hero-btn-title { color: inherit; }
+.ml-landing .ml-hero-btn-free { color: #ddd4ce; }
+.ml-landing .ml-hero .ml-float-card {
+  bottom: 36px;
+  right: var(--ml-hero-gutter);
+  left: auto;
+  min-width: 280px;
+  color: #1a1d20;
+}
+.ml-landing .ml-hero .ml-float-card strong { font-size: 13px; }
+.ml-landing .ml-hero .ml-float-card small { font-size: 12px; }
+
+@media (max-width: 960px) {
+  .ml-landing .ml-hero-copy { max-width: 640px; }
+  .ml-landing .ml-hero .ml-float-card { display: none; }
 }
 
-.ml-usecase-screen iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-  pointer-events: none;
-  background: #000;
+@media (max-width: 650px) {
+  .ml-landing .ml-landing-header { grid-template-columns: 1fr auto; gap: 16px 12px; padding-block: 16px; }
+  .ml-landing-header .ml-nav-links { grid-row: 2; grid-column: 1 / -1; }
+  .ml-landing-header .ml-nav-links a { font-size: 13px; }
+  .ml-landing-header .ml-account-name { display: none; }
+  .ml-landing-header .ml-account-avatar { width: 29px; height: 29px; }
+  .ml-landing .ml-hero { min-height: 620px; padding-top: 166px; }
 }
 
-.ml-usecase-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #8C6747;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
+@media (max-width: 560px) {
+  .ml-landing .ml-hero h1 { margin: 28px 0 22px; }
+  .ml-landing .ml-hero-actions { max-width: none; flex-wrap: wrap; flex-direction: row; gap: 10px; }
+  .ml-landing .ml-hero-actions .ml-button { min-height: 48px; padding: 0 14px; gap: 7px; font-size: 12px; }
 }
 
-.ml-usecase-stand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .ml-hero-screen iframe { visibility: hidden; }
 }
 
-.ml-usecase-neck {
-  width: 12px;
-  height: 8px;
-  background: linear-gradient(180deg, #1f120c 0%, #2A1810 100%);
+/* Frosted surfaces for landing-page controls and cards. */
+.ml-landing {
+  --ml-glass-fill: linear-gradient(155deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 55%));
+  --ml-glass-edge: rgb(73 85 103 / 20%);
+  --ml-glass-shadow: inset 0 1px 1px rgb(255 255 255 / 95%), 0 6px 16px rgb(24 36 52 / 11%);
+  --ml-dark-glass-fill: linear-gradient(155deg, rgb(255 255 255 / 25%), rgb(255 255 255 / 10%)),
+    rgb(12 19 28 / 52%);
+  --ml-dark-glass-shadow: inset 0 1px 1px rgb(255 255 255 / 53%), 0 6px 18px rgb(0 0 0 / 22%);
 }
 
-.ml-usecase-base {
-  width: 64px;
-  height: 4px;
-  background: linear-gradient(180deg, #3d2419 0%, #1a0f0a 100%);
-  border-radius: 2px;
-  border: 1px solid #4E3624;
-  box-shadow: 0 3px 8px rgba(42, 24, 16, 0.22);
+.ml-landing :is(.ml-button, .ml-demo-copy-btn, .ml-demo-launch-btn,
+  .ml-step-copy-link-btn, .ml-text-link, .ml-account-signout, a.ml-nav-cta, .ml-app-card > a) {
+  border: 1px solid var(--ml-glass-edge);
+  border-radius: 999px;
+  background: var(--ml-glass-fill);
+  color: #202c39 !important;
+  box-shadow: var(--ml-glass-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.ml-landing .ml-hero-actions .ml-button,
+.ml-landing .ml-landing-header :is(.ml-account-signout, a.ml-nav-cta),
+.ml-landing .ml-how :is(.ml-button, .ml-step-copy-link-btn) {
+  border-radius: 999px;
+  border-color: rgb(255 255 255 / 42%);
+  background: var(--ml-dark-glass-fill);
+  color: white !important;
+  box-shadow: var(--ml-dark-glass-shadow);
+}
+
+.ml-landing .ml-hero-actions .ml-button-dark {
+  background: linear-gradient(155deg, rgb(255 255 255 / 98%), rgb(230 244 255 / 80%));
+  border-color: rgb(255 255 255 / 87%);
+  color: #17232f !important;
+}
+
+.ml-landing :is(.ml-button, .ml-demo-copy-btn, .ml-demo-launch-btn,
+  .ml-step-copy-link-btn, .ml-text-link, .ml-account-signout, a.ml-nav-cta, .ml-app-card > a):hover {
+  transform: translateY(-2px);
+  border-color: #93a9bd;
+}
+
+.ml-landing :is(a, button):focus-visible { outline: 3px solid #52a7eb; outline-offset: 4px; }
+.ml-landing .ml-launch-free { color: #405168; }
+.ml-landing .ml-text-link { padding: 10px 16px; }
+.ml-landing .ml-app-card > a { align-self: flex-start; padding: 8px 12px; gap: 9px; }
+
+.ml-landing :is(.ml-applications, .ml-stories, .ml-plan, .ml-final-cta, .ml-simulation-section) {
+  background: radial-gradient(ellipse at 10% 5%, #e7f0fb, transparent 65%),
+    radial-gradient(ellipse at 90% 95%, #f4e9e1, transparent 65%), #f6f8fb;
+}
+.ml-landing .ml-app-grid { gap: 16px; border: 0; }
+.ml-landing .ml-app-grid > .ml-app-card,
+.ml-landing .ml-story-card {
+  padding: 22px;
+  border: 1px solid var(--ml-glass-edge);
+  border-radius: 22px;
+  background: var(--ml-glass-fill);
+  box-shadow: var(--ml-glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.ml-landing .ml-story-card { padding: 0; overflow: hidden; }
+.ml-landing .ml-story-tag { background: rgb(255 255 255 / 88%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ml-landing .ml-steps { display: grid; gap: 12px; border: 0; }
+.ml-landing .ml-step {
+  padding: 20px clamp(14px, 2vw, 24px);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 19px;
+  background: linear-gradient(145deg, rgb(255 255 255 / 13%), rgb(255 255 255 / 5%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ml-landing .ml-step-copy-link-btn { padding: 6px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-landing :is(.ml-button, .ml-demo-copy-btn, .ml-demo-launch-btn,
+    .ml-step-copy-link-btn, .ml-text-link, .ml-account-signout, a.ml-nav-cta, .ml-app-card > a) {
+    transition: none;
+  }
+  .ml-landing :is(.ml-button, .ml-demo-copy-btn, .ml-demo-launch-btn,
+    .ml-step-copy-link-btn, .ml-text-link, .ml-account-signout, a.ml-nav-cta, .ml-app-card > a):hover {
+    transform: none;
+  }
 }

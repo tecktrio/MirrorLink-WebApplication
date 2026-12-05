@@ -55,7 +55,7 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
 
   const deliveryNotice = {
     switching: 'Media is ready. The updated feed will start at a clip boundary.',
-    waiting: 'Media is ready. Waiting for the streaming worker to publish it.',
+    waiting: 'Your media is ready. We’ll publish it as soon as we can.',
     paused: 'Media is ready. Resume playback to switch to the updated feed.',
     live: 'The updated timeline is live.',
     unchanged: 'Timeline published. This update did not change the currently active timeslot.',
@@ -64,7 +64,7 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
     error: 'Media is ready, but the worker could not start the updated feed.',
   }[job?.delivery]
   const notice = {
-    queued: 'Waiting for the streaming worker.',
+    queued: 'Your screen update is in line.',
     preparing: job?.stage === 'saving' ? 'Saving HLS segments…'
       : job?.stage === 'encoding' ? 'Converting media to HLS…' : 'Checking for reusable HLS media…',
     ready: deliveryNotice || 'Timeline published. The live feed switches when the current clip ends.',
