@@ -254,7 +254,7 @@ export default function TimelineEditor({
                   {selectedClip.content_format?.toLowerCase() === 'mp4' ? (
                     <div className="w-full h-full flex items-center justify-center text-white text-[10px] bg-black">▶</div>
                   ) : (
-                    <img src={selectedClip.content_url} alt="" className="w-full h-full object-cover" />
+                    <img src={selectedClip.preview_url || selectedClip.content_url} alt="" className="w-full h-full object-cover" />
                   )}
                 </div>
                 <div className="min-w-0">
@@ -527,7 +527,7 @@ export default function TimelineEditor({
                         {isMp4 ? (
                           <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
                             <video
-                              src={clip.content_url}
+                              src={clip.preview_url || clip.content_url}
                               className="w-full h-full object-cover pointer-events-none"
                               muted
                               playsInline
@@ -541,7 +541,7 @@ export default function TimelineEditor({
                           </div>
                         ) : (
                           <img
-                            src={clip.content_url}
+                            src={clip.preview_url || clip.content_url}
                             alt=""
                             className="w-full h-full object-cover pointer-events-none"
                             draggable={false}

@@ -113,7 +113,7 @@ export default function ManageContents() {
                     key={data._id || key}
                     title={data.content_title}
                     description={data.content_description || 'Shared library media'}
-                    imageUrl={data.content_url}
+                    imageUrl={data.preview_url || data.content_url}
                     contentFormat={data.content_format}
                     owner="me"
                     dateModified={data.content_format?.toUpperCase() || '—'}

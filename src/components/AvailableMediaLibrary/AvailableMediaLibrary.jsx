@@ -168,7 +168,7 @@ export default function AvailableMediaLibrary({
                   {/* Media Content */}
                   {video ? (
                     <div className="w-full h-full relative flex items-center justify-center bg-black">
-                      <video src={item.content_url} className="w-full h-full object-cover pointer-events-none select-none" muted playsInline draggable={false} />
+                      <video src={item.preview_url || item.content_url} className="w-full h-full object-cover pointer-events-none select-none" muted playsInline draggable={false} />
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">
                         <div className="w-5 h-5 rounded-full bg-white/80 text-black flex items-center justify-center text-[8px] font-bold">
                           ▶
@@ -177,7 +177,7 @@ export default function AvailableMediaLibrary({
                     </div>
                   ) : (
                     <img
-                      src={item.content_url}
+                      src={item.preview_url || item.content_url}
                       alt={item.content_title || 'Media'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 pointer-events-none select-none"
                       draggable={false}

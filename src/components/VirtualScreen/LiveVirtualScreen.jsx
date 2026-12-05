@@ -66,16 +66,16 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
 
     function connect() {
       if (player) player.destroy();
-      if (video.canPlayType("application/vnd.apple.mpegurl") ||
-          video.canPlayType("application/x-mpegURL")) {
-        video.src = streamUrl;
-      } else if (Hls.isSupported()) {
+      if (Hls.isSupported()) {
         player = new Hls();
         player.on(Hls.Events.ERROR, (_event, data) => {
           if (data.fatal) retry();
         });
-        player.loadSource(streamUrl);
+        player.on(Hls.Events.MEDIA_ATTACHED, () => player.loadSource(streamUrl));
         player.attachMedia(video);
+      } else if (video.canPlayType("application/vnd.apple.mpegurl") ||
+                 video.canPlayType("application/x-mpegURL")) {
+        video.src = streamUrl;
       } else {
         setPlayerState("unsupported");
       }
