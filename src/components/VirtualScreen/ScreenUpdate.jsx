@@ -65,11 +65,14 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
   }[job?.delivery]
   const notice = {
     queued: 'Waiting for the streaming worker.',
-    preparing: job?.currentItemId ? 'Converting media to HLS.' : 'Checking for reusable HLS media.',
+    preparing: job?.stage === 'saving' ? 'Saving HLS segments…'
+      : job?.stage === 'encoding' ? 'Converting media to HLS…' : 'Checking for reusable HLS media…',
     ready: deliveryNotice || 'Timeline published. The live feed switches when the current clip ends.',
     error: job?.error || 'The screen update failed.',
   }[job?.state]
   const hasItemCount = Number.isInteger(job?.total) && job.total > 0
+  const percent = job?.state === 'ready' ? 100 : hasItemCount
+    ? (job.percent ?? Math.floor(job.completed * 100 / job.total)) : undefined
   const currentItem = media.find(item => String(item._id) === job?.currentItemId)
   const failedItem = media.find(item => String(item._id) === job?.failedItemId)
 
@@ -91,7 +94,11 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
         </div>
         <div role="status" aria-live="polite" className="mt-3 space-y-2 text-sm">
           {submitting ? <p>Submitting timeline…</p> : notice && <p>{notice}</p>}
-          {currentItem && job?.state === 'preparing' && <p className="truncate text-xs text-neutral-600">{currentItem.content_title}</p>}
+          {currentItem && job?.state === 'preparing' && (
+            <p className="truncate text-xs text-neutral-600">
+              {currentItem.content_title}{job.quality ? ` · ${job.quality}` : ''}
+            </p>
+          )}
           {['ready', 'error'].includes(job?.state) && job.skipped > 0 && (
             <div className="space-y-1 text-xs text-amber-800">
               <p>{job.skipped} unavailable {job.skipped === 1 ? 'item' : 'items'} in the schedule{job.state === 'ready' ? ' skipped' : ''}.</p>
@@ -108,9 +115,12 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
           {(job?.reused > 0 || job?.converted > 0) && (
             <p className="text-xs text-neutral-600">{job.reused} reused · {job.converted} converted</p>
           )}
-          {(submitting || preparing) && (
-            <progress aria-label="Timeline preparation progress" max={hasItemCount ? job.total : 1}
-              value={hasItemCount ? job.completed : undefined} className="h-2 w-full accent-emerald-600" />
+          {(submitting || preparing || job?.state === 'ready') && (
+            <div className="flex items-center gap-2">
+              <progress aria-label="Timeline preparation progress" max={100}
+                value={submitting ? undefined : percent} className="h-2 min-w-0 flex-1 accent-emerald-600" />
+              {!submitting && percent !== undefined && <span className="tabular-nums text-xs">{percent}%</span>}
+            </div>
           )}
           {failedItem && job?.state === 'error' && <p className="text-sm text-red-700">{failedItem.content_title}</p>}
           {error && <p className="text-sm text-red-700">{error}</p>}
