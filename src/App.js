@@ -4,6 +4,7 @@ import {
   BrowserRouter as Router,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 import Loginpage from "./pages/loginpage/Loginpage";
@@ -45,11 +46,14 @@ import SelectMirror from "./pages/SelectMirror/SelectMirror";
 import SelectContent from "./pages/SelectContent/SelectContent";
 import ResetPassword from "./pages/loginpage/ResetPassword";
 import SubscriptionPage from "./pages/subscription/SubscriptionPage";
+import PrivacyPolicyPage from "./pages/privacypolicy/PrivacyPolicyPage";
 import Cookies from "js-cookie";
 import { Navigate } from "react-router-dom";
 
 function AccountRequired({ children }) {
-  return Cookies.get("login_key") ? children : <Navigate to="/login" replace />;
+  const { pathname, search, hash } = useLocation();
+  const next = new URLSearchParams({ next: pathname + search + hash });
+  return Cookies.get("login_key") ? children : <Navigate to={`/login?${next}`} replace />;
 }
 
 function App() {
@@ -88,6 +92,8 @@ function App() {
 
                                 <Route index element={<LandingPage />} />
                                 <Route path="/pricing" element={<PricingPage />} />
+                                <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                                <Route path="/privacy" element={<PrivacyPolicyPage />} />
                                 <Route path="/subscription" element={<AccountRequired><SubscriptionPage /></AccountRequired>} />
                                 <Route
                                   path="/contact"

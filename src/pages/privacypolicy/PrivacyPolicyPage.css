@@ -1,0 +1,80 @@
+.ml-privacy-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-privacy-main {
+  flex: 1;
+  width: min(920px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0 72px;
+}
+
+.ml-privacy-hero {
+  margin-bottom: 32px;
+}
+
+.ml-privacy-hero h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #111111;
+}
+
+.ml-privacy-meta {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #555555;
+}
+
+.ml-privacy-card {
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  border-radius: 20px;
+  padding: clamp(24px, 4vw, 44px);
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.04);
+}
+
+.ml-privacy-section + .ml-privacy-section {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+.ml-privacy-section h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.ml-privacy-section p {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #333333;
+}
+
+.ml-privacy-section p:last-child {
+  margin-bottom: 0;
+}
+
+.ml-privacy-section ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.ml-privacy-section li {
+  font-size: 0.97rem;
+  line-height: 1.65;
+  color: #333333;
+}
+
+.ml-privacy-section li strong {
+  color: #111111;
+}
