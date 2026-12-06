@@ -32,7 +32,7 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
           setFeed(current => current?.stream?.url ? current : { stream: { state: "unavailable" } });
         }
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 5000 + Math.random() * 1000);
       }
     };
     refresh();

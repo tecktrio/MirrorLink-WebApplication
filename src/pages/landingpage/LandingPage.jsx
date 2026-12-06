@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./LandingPage.css";
@@ -8,6 +8,7 @@ import PublicAccountActions from "../../components/PublicAccountActions";
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const liveScreenUrl = "https://screen.bigburry.com?mirror_id=6b015e6b4a848008d26ee739";
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
+const servunioWidgetToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZ2VudF9pZCI6IjJkMTQzY2Q5LTExMmYtNGEzNC04MzVlLTYxMGNjMGMwNTgwYyIsIm9yZ19pZCI6IjZlZDIwMTNlLTU5ZDItNGE1MS1iYjk5LTkwNjY4NzdhNTExYiIsInJldmlzaW9uX2lkIjoiNjkwZjMxZjUtYzkyZS00ODRiLThiNDgtODEzOWZhYzhjMTBjIiwic2NvcGUiOiJXSURHRVRfRU1CRUQiLCJpYXQiOjE3OTY1NDQ4MjksImV4cCI6MTgyODA4MDgyOX0.gZ761C7r5ud_2dcIhl53i13yjPIO7LFIc-oodDmS6TQ";
 
 const applications = [
   {
@@ -132,6 +133,16 @@ function HeroScreen() {
 export default function LandingPage() {
   const controlPanelPath = Cookies.get("login_key") ? "/setup" : "/login";
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://servunio.com/widget/servunio-widget.js";
+    script.dataset.token = servunioWidgetToken;
+    script.defer = true;
+    document.body.appendChild(script);
+
+    return () => script.remove();
+  }, []);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(demoScreenUrl);
