@@ -7,12 +7,14 @@ export const itemKey = ({ kind, id }) => `${kind}:${id}`
 
 export function FolderItemPreview({ entry, playable = false }) {
   const [failedUrl, setFailedUrl] = useState(null)
-  const url = entry?.url
+  const mediaUrl = entry?.url
+  const url = entry?.thumbnail || mediaUrl
   const video = /^(mp4|mov|webm|m4v|avi|mkv|ogv|video)/i.test(entry?.type || '') ||
-    /\.(mp4|mov|webm|m4v|avi|mkv|ogv)(?:[?#]|$)/i.test(url || '')
+    /\.(mp4|mov|webm|m4v|avi|mkv|ogv)(?:[?#]|$)/i.test(mediaUrl || '')
 
-  if (playable && video && url) {
-    return <video className="qr-library-media" src={url} controls playsInline preload="none" aria-label={entry.title} />
+  if (playable && video && mediaUrl) {
+    return <video className="qr-library-media" src={mediaUrl} poster={entry?.thumbnail || undefined}
+      controls playsInline preload="none" aria-label={entry.title} />
   }
 
   return <span className="qr-file-preview" aria-hidden="true">
@@ -37,7 +39,8 @@ export function useContentLibrary(loginKey) {
           id: item._id,
           title: item.content_title || 'Untitled content',
           type: item.content_format || 'Media',
-          url: item.thumbnail_url || item.preview_url || item.content_url,
+          url: item.preview_url || item.content_url,
+          thumbnail: item.thumbnail_url || item.preview_url || item.content_url,
         })))
       })
       .catch(err => { if (active) setError(err.message || 'Could not load the library.') })
