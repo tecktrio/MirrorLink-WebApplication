@@ -37,7 +37,7 @@ export function useContentLibrary(loginKey) {
           id: item._id,
           title: item.content_title || 'Untitled content',
           type: item.content_format || 'Media',
-          url: item.preview_url || item.content_url,
+          url: item.thumbnail_url || item.preview_url || item.content_url,
         })))
       })
       .catch(err => { if (active) setError(err.message || 'Could not load the library.') })

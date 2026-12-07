@@ -180,9 +180,16 @@ export default function AddContentModal({
                           }}
                         />
                         {['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'].includes((item.content_format || '').toLowerCase()) || (item.content_url || '').match(/\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/i) ? (
-                          <div className="w-14 h-10 bg-neutral-900 text-white rounded-lg flex items-center justify-center text-xs shrink-0">▶</div>
+                          item.thumbnail_url ? (
+                            <div className="relative w-14 h-10 rounded-lg overflow-hidden bg-neutral-900 shrink-0">
+                              <img src={item.thumbnail_url} alt="" loading="eager" decoding="async" className="w-full h-full object-cover" />
+                              <span className="absolute inset-0 bg-black/25 flex items-center justify-center text-white text-[10px]">▶</span>
+                            </div>
+                          ) : (
+                            <div className="w-14 h-10 bg-neutral-900 text-white rounded-lg flex items-center justify-center text-xs shrink-0">▶</div>
+                          )
                         ) : (
-                          <img src={item.preview_url || item.content_url} alt="" className="w-14 h-10 rounded-lg object-cover bg-neutral-100 shrink-0"/>
+                          <img src={item.thumbnail_url || item.preview_url || item.content_url} alt="" loading="eager" decoding="async" className="w-14 h-10 rounded-lg object-cover bg-neutral-100 shrink-0"/>
                         )}
                         <span className="min-w-0">
                           <b className="block text-xs font-bold text-neutral-900 truncate font-['Uber_Move']">{item.content_title}</b>

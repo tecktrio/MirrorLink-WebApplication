@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { isVideoMedia } from '../../utils/mediaThumbnail'
 
 /**
  * AvailableMediaLibrary
@@ -34,10 +35,7 @@ export default function AvailableMediaLibrary({
     return true
   })
 
-  const isVideo = (item) => {
-    const fmt = String(item.content_format || '').toLowerCase()
-    return fmt.includes('mp4') || fmt.includes('mov') || fmt.includes('webm') || fmt.includes('video')
-  }
+  const isVideo = (item) => isVideoMedia(item)
 
   const handleDragStart = (e, item) => {
     try {
@@ -166,9 +164,16 @@ export default function AvailableMediaLibrary({
                   title={`${item.content_title || 'Media'} (Click or drag to place on timeline)`}
                 >
                   {/* Media Content */}
-                  {video ? (
+                  {video && !item.thumbnail_url ? (
                     <div className="w-full h-full relative flex items-center justify-center bg-black">
-                      <video src={item.preview_url || item.content_url} className="w-full h-full object-cover pointer-events-none select-none" muted playsInline draggable={false} />
+                      <video
+                        src={item.preview_url || item.content_url}
+                        className="w-full h-full object-cover pointer-events-none select-none"
+                        preload="metadata"
+                        muted
+                        playsInline
+                        draggable={false}
+                      />
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">
                         <div className="w-5 h-5 rounded-full bg-white/80 text-black flex items-center justify-center text-[8px] font-bold">
                           ▶
@@ -176,13 +181,24 @@ export default function AvailableMediaLibrary({
                       </div>
                     </div>
                   ) : (
-                    <img
-                      src={item.preview_url || item.content_url}
-                      alt={item.content_title || 'Media'}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 pointer-events-none select-none"
-                      draggable={false}
-                      onError={(e) => { e.target.style.display = 'none' }}
-                    />
+                    <div className="w-full h-full relative flex items-center justify-center bg-neutral-900">
+                      <img
+                        src={item.thumbnail_url || item.preview_url || item.content_url}
+                        alt={item.content_title || 'Media'}
+                        loading="eager"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 pointer-events-none select-none"
+                        draggable={false}
+                        onError={(e) => { e.target.style.display = 'none' }}
+                      />
+                      {video && (
+                        <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
+                          <div className="w-5 h-5 rounded-full bg-white/85 text-black flex items-center justify-center text-[8px] font-bold shadow-xs">
+                            ▶
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {/* Format Badge */}
