@@ -11,7 +11,7 @@ const BUSINESS_ID = "mirrorlink-business-monthly";
 const paidTiers = [
   { plan_id: "mirrorlink-starter-monthly", name: "ScreenPilot Starter", amount: 1, benefits: ["1 site", "1 screen", ...commonBenefits] },
   { plan_id: "mirrorlink-standard-monthly", name: "ScreenPilot Standard", amount: 499, benefits: ["1 site", "2 screens", ...commonBenefits] },
-  { plan_id: BUSINESS_ID, name: "ScreenPilot Business", amount: 18900, benefits: ["Unlimited sites", "Unlimited screens", ...commonBenefits] },
+  { plan_id: BUSINESS_ID, name: "ScreenPilot Business", amount: 12000, benefits: ["Unlimited sites", "Unlimited screens", ...commonBenefits] },
 ];
 
 export default function PricingPage() {
