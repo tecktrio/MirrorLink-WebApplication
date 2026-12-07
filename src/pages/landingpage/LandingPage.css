@@ -703,8 +703,8 @@ html {
   background: linear-gradient(180deg, rgb(4 9 14 / 68%), rgb(4 9 14 / 15%));
 }
 
-.ml-landing-header .ml-brand { justify-self: start; }
-.ml-landing-logo { width: clamp(124px, 11vw, 172px); height: auto; filter: brightness(0) invert(1); }
+.ml-landing-header .ml-brand { justify-self: start; color: #fff; white-space: nowrap; }
+.ml-landing-logo { display: block; width: clamp(36px, 4vw, 52px); height: auto; flex: none; }
 .ml-landing-header .ml-nav-links { display: flex; gap: clamp(18px, 3vw, 40px); margin: 0; }
 .ml-landing-header .ml-nav-links a { color: #f2f2f2; font-size: 15px; font-weight: 700; }
 .ml-landing-header .ml-nav-links a:hover { color: #fff; text-decoration: underline; }

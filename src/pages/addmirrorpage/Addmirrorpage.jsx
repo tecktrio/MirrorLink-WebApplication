@@ -29,7 +29,7 @@ export default function Addmirrorpage() {
         const max = res?.max_mirrors || res?.limits?.max_mirrors || 1
         setCurrentMirrorsCount(data.length)
         setMaxMirrors(max)
-        setIsLimitReached(Boolean(res?.limit_reached || data.length >= max))
+        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
       })
       .catch((err) => {
         console.error("Error checking mirror limits:", err)

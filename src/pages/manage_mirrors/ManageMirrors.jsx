@@ -25,7 +25,7 @@ export default function ManageMirrors() {
         setMirrorlist(data)
         setFilteredList(data)
         setMaxMirrors(max)
-        setIsLimitReached(Boolean(res?.limit_reached || data.length >= max))
+        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
         setLoading(false)
       })
       .catch((err) => {

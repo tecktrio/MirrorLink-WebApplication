@@ -153,7 +153,17 @@ export default function LandingPage() {
   return (
     <div className="ml-landing">
       <header className="ml-nav ml-landing-header">
-        <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home"><img src="/logo.png" alt="ScreenPilot by Bigburry - Cloud Screen Management" className="ml-landing-logo" /></a>
+        <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home">
+          <svg className="ml-landing-logo" viewBox="100 160 610 480" aria-hidden="true">
+            <defs>
+              <filter id="ml-landing-logo-white" colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.2126 -.7152 -.0722 0 1" />
+              </filter>
+            </defs>
+            <image href="/logo.png" width="768" height="768" filter="url(#ml-landing-logo-white)" />
+          </svg>
+          <span>ScreenPilot</span>
+        </a>
         <nav className="ml-nav-links" aria-label="Main navigation">
           <Link to="/pricing">Subscription plans</Link>
           <a href="#client-stories">Client stories</a>
@@ -172,7 +182,7 @@ export default function LandingPage() {
               <a className="ml-button ml-button-light" href={demoScreenUrl} target="_blank" rel="noreferrer">
                 <div className="ml-hero-btn-col">
                   <span className="ml-hero-btn-title">Try in your screen</span>
-                  <span className="ml-hero-btn-free">Free</span>
+                  <span className="ml-hero-btn-free">₹1/mo</span>
                 </div>
                 <Arrow diagonal />
               </a>
@@ -287,7 +297,7 @@ export default function LandingPage() {
             >
               <div className="ml-launch-text-col">
                 <span className="ml-launch-title">Try it now</span>
-                <span className="ml-launch-free">Free</span>
+                <span className="ml-launch-free">₹1/mo</span>
               </div>
               <Arrow diagonal />
             </a>
@@ -354,7 +364,7 @@ export default function LandingPage() {
           <div className="ml-plan-intro">
             <div className="ml-eyebrow"><span /> TRANSPARENT PLANS. EVERYTHING INCLUDED.</div>
             <h2>Room to grow,<br />built right in.</h2>
-            <p>Start free with 1 site, 1 mirror, and unlimited content, or choose Business for your entire display network.</p>
+            <p>Start at ₹1 per month for one site and one screen, choose Standard for two screens, or manage unlimited sites and screens with Business.</p>
           </div>
           <div className="ml-plan-label">
             <Link className="ml-button ml-button-dark" to="/pricing">

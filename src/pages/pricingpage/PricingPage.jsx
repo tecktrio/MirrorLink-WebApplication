@@ -6,27 +6,12 @@ import { SERVER_URL, GET_PLAN_DETAILS, GET_SUBSCRIPTION_DETAILS, CONVERT_CURRENC
 import "./PricingPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 
-const freeBenefits = [
-  "1 site",
-  "1 mirror",
-  "Unlimited content on mirror",
-  "Unlimited logins for mirror",
-  "Menus, streaming, queue displays and ad management",
-  "All core features included",
-];
-
-const businessBenefits = [
-  "Up to 10 sites",
-  "Up to 50 mirrors at each site",
-  "Unlimited content on every mirror",
-  "Unlimited logins for every mirror",
-  "Menus, streaming, queue displays and ad management",
-  "All core features included",
-];
-
-const ALLOWED_ORIGINS = [
-  "https://payments.bigburry.com",
-  "http://localhost:5173",
+const commonBenefits = ["Unlimited content", "Menus, streaming, queue displays and ad management", "All core features included"];
+const BUSINESS_ID = "mirrorlink-business-monthly";
+const paidTiers = [
+  { plan_id: "mirrorlink-starter-monthly", name: "ScreenPilot Starter", amount: 1, benefits: ["1 site", "1 screen", ...commonBenefits] },
+  { plan_id: "mirrorlink-standard-monthly", name: "ScreenPilot Standard", amount: 499, benefits: ["1 site", "2 screens", ...commonBenefits] },
+  { plan_id: BUSINESS_ID, name: "ScreenPilot Business", amount: 18900, benefits: ["Unlimited sites", "Unlimited screens", ...commonBenefits] },
 ];
 
 export default function PricingPage() {
@@ -34,7 +19,7 @@ export default function PricingPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
-  const [plan, setPlan] = useState(null);
+  const [plans, setPlans] = useState([]);
   const [currentSubscription, setCurrentSubscription] = useState(null);
   const [conversion, setConversion] = useState(null);
   const [countries, setCountries] = useState([]);
@@ -51,7 +36,7 @@ export default function PricingPage() {
     GET_PLAN_DETAILS()
       .then((res) => {
         if (res) {
-          if (res.plan) setPlan(res.plan);
+          if (Array.isArray(res.plans)) setPlans(res.plans);
           if (res.conversion) {
             setConversion(res.conversion);
             setSearchQuery(res.conversion.country || "");
@@ -97,6 +82,7 @@ export default function PricingPage() {
       const res = await CONVERT_CURRENCY(selectedCountry.code, selectedCountry.name);
       if (res && res.conversion) {
         setConversion(res.conversion);
+        if (Array.isArray(res.plans)) setPlans(res.plans);
       }
     } catch (err) {
       console.warn("Currency conversion request failed:", err);
@@ -126,170 +112,85 @@ export default function PricingPage() {
     popupRef.current = null;
   };
 
-  useEffect(() => {
-    const handleMessage = async (event) => {
-      if (!ALLOWED_ORIGINS.includes(event.origin)) return;
+  useEffect(() => () => cleanupPopup(), []);
 
-      const data = event.data || {};
+  const startSubscription = async (selectedPlan) => {
+    const loginKey = Cookies.get("login_key");
+    if (!loginKey) {
+      navigate("/login?next=/pricing");
+      return;
+    }
+    const popup = window.open("about:blank", "ScreenPilotAutopay", "width=520,height=760");
+    if (!popup || popup.closed) {
+      setMessage("Allow popups to open autopay checkout.");
+      setMessageType("error");
+      return;
+    }
+    popup.opener = null;
+    popupRef.current = popup;
+    setLoading(true);
+    setMessage("");
 
-      if (data.type === "PAYMENT_SUCCESS") {
+    try {
+      const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service: "create_subscription", login_key: loginKey, plan_id: selectedPlan.plan_id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.status_text || "Could not start autopay checkout.");
+      if (!result.checkout_url) {
         cleanupPopup();
-        const loginKey = Cookies.get("login_key");
-        const orderId = data.orderId || data.order_id;
-        const paymentId = data.paymentId || data.payment_id;
-        const signature = data.signature || "";
+        setLoading(false);
+        if (result.subscription) setCurrentSubscription(result.subscription);
+        setMessageType("info");
+        setMessage(result.status_text || "Your subscription is already set up.");
+        return;
+      }
+      const checkout = new URL(result.checkout_url);
+      if (checkout.protocol !== "https:" || !["rzp.io", "razorpay.com", "checkout.razorpay.com"].includes(checkout.host)) {
+        throw new Error("Unexpected autopay checkout provider.");
+      }
+      popup.location.replace(checkout.href);
+      setMessageType("info");
+      setMessage("Authorize monthly autopay in Razorpay to activate your plan.");
 
+      let checking = false;
+      pollTimerRef.current = setInterval(async () => {
+        if (checking) return;
+        checking = true;
+        const closed = popup.closed;
         try {
-          const verified = await fetchWithLoading(`${SERVER_URL}Billing`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              service: "verify_subscription",
-              login_key: loginKey,
-              order_id: orderId,
-              payment_id: paymentId,
-              signature: signature,
-              plan_id: "mirrorlink-business-monthly",
-            }),
-          });
-          const result = await verified.json();
-          if (!verified.ok) {
-            throw new Error(result.status_text || "Payment verification failed.");
+          const details = await GET_SUBSCRIPTION_DETAILS(loginKey);
+          if (popupRef.current !== popup) return;
+          if (details.subscription?.plan_id === selectedPlan.plan_id && details.plan_active) {
+            setCurrentSubscription(details.subscription);
+            setMessageType("success");
+            setMessage(`${selectedPlan.name} is active. Monthly autopay is enabled.`);
+            cleanupPopup();
+            setLoading(false);
+            return;
           }
-          setMessage("Payment successful! Your ScreenPilot Business subscription is now active.");
-          setMessageType("success");
-          setCurrentSubscription(result.subscription || { plan_id: "mirrorlink-business-monthly", status: "active" });
+          if (closed) setMessage("Check Subscription for your autopay status.");
         } catch (error) {
-          setMessage(error.message || "Could not verify payment with server.");
-          setMessageType("error");
+          if (closed) setMessage("Open Subscription to check whether autopay was authorized.");
         } finally {
-          setLoading(false);
+          checking = false;
+          if (closed && popupRef.current === popup) {
+            cleanupPopup();
+            setLoading(false);
+          }
         }
-      }
-
-      if (data.type === "PAYMENT_FAILURE") {
-        cleanupPopup();
-        setMessage(data.errorMsg || "Payment was not completed. You can try again.");
-        setMessageType("error");
-        setLoading(false);
-      }
-    };
-
-    window.addEventListener("message", handleMessage);
-    return () => {
-      window.removeEventListener("message", handleMessage);
+      }, 5000);
+    } catch (error) {
       cleanupPopup();
-    };
-  }, []);
-
-  const activateFreePlan = async () => {
-    const loginKey = Cookies.get("login_key");
-    if (!loginKey) {
-      navigate("/login?next=/pricing");
-      return;
-    }
-    setLoading(true);
-    setMessage("");
-
-    try {
-      const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          service: "create_subscription",
-          login_key: loginKey,
-          plan_id: "mirrorlink-free-monthly",
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.status_text || "Could not activate free plan.");
-      setMessage("ScreenPilot Free plan activated successfully! Live playback and display management are ready.");
-      setMessageType("success");
-      setCurrentSubscription(data.subscription || { plan_id: "mirrorlink-free-monthly", status: "active", plan_name: "ScreenPilot Free" });
-    } catch (error) {
-      setMessage(error.message || "Failed to activate free plan.");
-      setMessageType("error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const startSubscription = async () => {
-    const loginKey = Cookies.get("login_key");
-    if (!loginKey) {
-      navigate("/login?next=/pricing");
-      return;
-    }
-    setLoading(true);
-    setMessage("");
-
-    try {
-      const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          service: "create_subscription",
-          login_key: loginKey,
-          plan_id: "mirrorlink-business-monthly",
-          country_code: conversion?.country_code || "IN",
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.status_text || "Could not start checkout session.");
-      if (!data.checkout_url) {
-        setMessage(data.status_text || "Your subscription is already active.");
-        setMessageType("success");
-        setLoading(false);
-        return;
-      }
-
-      const width = 520;
-      const height = 760;
-      const left = window.screenX + (window.outerWidth - width) / 2;
-      const top = window.screenY + (window.outerHeight - height) / 2;
-
-      const popup = window.open(
-        data.checkout_url,
-        "BigBurryCheckout",
-        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`
-      );
-
-      if (!popup || popup.closed) {
-        setLoading(false);
-        setMessage("Popup was blocked by your browser. Please allow popups for this site to complete checkout.");
-        setMessageType("error");
-        return;
-      }
-
-      popupRef.current = popup;
-
-      pollTimerRef.current = setInterval(() => {
-        if (popupRef.current && popupRef.current.closed) {
-          cleanupPopup();
-          setLoading(false);
-        }
-      }, 800);
-    } catch (error) {
-      setMessage(error.message || "Failed to initiate payment session.");
+      setMessage(error.message || "Could not open autopay checkout.");
       setMessageType("error");
       setLoading(false);
     }
   };
 
-  const displayCurrencySymbol = conversion ? conversion.symbol : "₹";
-  const displayAmount = conversion
-    ? Number(conversion.converted_amount).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-    : plan?.amount != null
-      ? Number(plan.amount).toLocaleString("en-IN")
-      : "18,900";
-  const billingPeriod = plan?.period === "monthly" ? "month" : (plan?.period || "month");
-  const isForeign = conversion && conversion.currency !== "INR";
-
-  const isBusinessPlanActive = currentSubscription?.status === "active" && (
-    currentSubscription?.plan_id === "mirrorlink-business-monthly" ||
-    (!currentSubscription?.plan_id && currentSubscription?.plan_name?.toLowerCase().includes("business"))
-  );
-  const isFreePlanActive = !isBusinessPlanActive;
+  const activePlanId = currentSubscription?.status === "active" ? currentSubscription.plan_id : null;
 
   return (
     <div className="ml-pricing-page">
@@ -307,7 +208,7 @@ export default function PricingPage() {
         <div className="ml-price-heading">
           <span>SIMPLE, TRANSPARENT PRICING</span>
           <h1>Plans built for every stage.</h1>
-          <p>Start completely free with 1 site, 1 mirror, and unlimited content, or scale up to Business across your whole display network.</p>
+          <p>Start at ₹1 per month for one screen, add a second with Standard, or manage unlimited sites and screens with Business.</p>
         </div>
 
         {message && (
@@ -316,68 +217,7 @@ export default function PricingPage() {
           </div>
         )}
 
-        <div className="ml-plans-grid">
-          {/* Card 1: Free Starter Plan */}
-          <section className={`ml-price-card ${isFreePlanActive ? "is-active-plan" : ""}`} aria-labelledby="ml-plan-free-title">
-            <div className="ml-price-card-head">
-              <div>
-                <span className="ml-price-kicker">STARTER PLAN</span>
-                <h2 id="ml-plan-free-title">ScreenPilot Free</h2>
-              </div>
-              <span className="ml-included">FREE FOREVER</span>
-            </div>
-
-            <div className="ml-price-amount">
-              <span>{displayCurrencySymbol}</span>
-              0
-              <small> / month</small>
-            </div>
-            <p className="ml-price-tax">Essential setup for 1 screen with all features included.</p>
-
-            <div className="ml-price-rule" />
-            <div className="ml-includes-title">PLAN INCLUDES</div>
-            <ul>
-              {freeBenefits.map((benefit) => (
-                <li key={benefit}><span>✓</span>{benefit}</li>
-              ))}
-            </ul>
-
-            {Cookies.get("login_key") ? (
-              isFreePlanActive ? (
-                <button className="ml-subscribe-button is-current" type="button" disabled>
-                  ✓ Active Plan
-                </button>
-              ) : (
-                <button
-                  className="ml-subscribe-button ml-button-free"
-                  type="button"
-                  onClick={activateFreePlan}
-                  disabled={loading}
-                >
-                  {loading ? "Activating free plan…" : "Get started with Free plan"}
-                  <span>→</span>
-                </button>
-              )
-            ) : (
-              <Link className="ml-subscribe-button ml-button-free" to="/login?next=/pricing">
-                Sign in to start free <span>→</span>
-              </Link>
-            )}
-
-            <p className="ml-price-terms">No payment required. Upgrade anytime to scale your network.</p>
-          </section>
-
-          {/* Card 2: Business Plan */}
-          <section className={`ml-price-card is-featured ${isBusinessPlanActive ? "is-active-plan" : ""}`} aria-labelledby="ml-plan-business-title">
-            <div className="ml-price-card-head">
-              <div>
-                <span className="ml-price-kicker">ALL-IN-ONE BUSINESS</span>
-                <h2 id="ml-plan-business-title">{plan?.name || "ScreenPilot Business"}</h2>
-              </div>
-              <span className="ml-price-badge-featured">RECOMMENDED</span>
-            </div>
-
-            {/* Interactive Country Search & Currency Selector */}
+        <div className="ml-pricing-region">
             <div className="ml-country-selector" ref={dropdownRef}>
               <div className="ml-country-header">
                 <span>PRICING REGION</span>
@@ -437,51 +277,52 @@ export default function PricingPage() {
               )}
             </div>
 
-            <div className="ml-price-amount">
-              <span>{displayCurrencySymbol}</span>
-              {isConverting ? "..." : displayAmount}
-              <small> / {billingPeriod}</small>
-            </div>
+        </div>
 
-            {isForeign && (
-              <div className="ml-conversion-footnote">
-                Base charge ₹18,900 / month · Converted at live rate (1 INR ≈ {conversion.rate.toFixed(4)} {conversion.currency})
-              </div>
-            )}
+        <div className="ml-plans-grid">
+          {paidTiers.map((tier) => {
+            const available = plans.find((item) => item.plan_id === tier.plan_id);
+            const paidPlan = { ...tier, ...available };
+            const price = available?.conversion;
+            const amount = Number(price?.converted_amount ?? paidPlan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
+            const active = activePlanId === paidPlan.plan_id;
+            const featured = paidPlan.plan_id === BUSINESS_ID;
 
-            <p className="ml-price-tax">Secure checkout handled by BigBurry Payments.</p>
-            <div className="ml-price-rule" />
-            <div className="ml-includes-title">PLAN INCLUDES</div>
-            <ul>
-              {businessBenefits.map((benefit) => (
-                <li key={benefit}><span>✓</span>{benefit}</li>
-              ))}
-            </ul>
-
-            {Cookies.get("login_key") ? (
-              isBusinessPlanActive ? (
-                <button className="ml-subscribe-button is-current" type="button" disabled>
-                  ✓ Active Plan
-                </button>
-              ) : (
-                <button
-                  className="ml-subscribe-button"
-                  type="button"
-                  onClick={startSubscription}
-                  disabled={loading}
-                >
-                  {loading ? "Opening BigBurry checkout…" : "Subscribe with BigBurry Payments"}
-                  <span>→</span>
-                </button>
-              )
-            ) : (
-              <Link className="ml-subscribe-button" to="/login?next=/pricing">
-                Sign in to subscribe <span>→</span>
-              </Link>
-            )}
-
-            <p className="ml-price-terms">By subscribing, you authorize monthly charges processed securely via BigBurry Payments.</p>
-          </section>
+            return (
+              <section key={paidPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""}`} aria-labelledby={paidPlan.plan_id}>
+                <div className="ml-price-card-head">
+                  <h2 id={paidPlan.plan_id}>{paidPlan.name}</h2>
+                </div>
+                <div className="ml-price-amount">
+                  <span>{price?.symbol || "₹"}</span>{isConverting ? "…" : amount}<small> / month</small>
+                </div>
+                {price && price.currency !== "INR" && (
+                  <div className="ml-conversion-footnote">
+                    Base charge ₹{Number(paidPlan.amount).toLocaleString("en-IN")} / month
+                  </div>
+                )}
+                <p className="ml-price-tax">Monthly autopay through Razorpay.</p>
+                <div className="ml-price-rule" />
+                <div className="ml-includes-title">PLAN INCLUDES</div>
+                <ul>
+                  {paidPlan.benefits.map((benefit) => (
+                    <li key={benefit}><span>✓</span>{benefit}</li>
+                  ))}
+                </ul>
+                {Cookies.get("login_key") ? (
+                  <button className={`ml-subscribe-button ${active ? "is-current" : ""}`} type="button"
+                    disabled={loading || active} onClick={() => startSubscription(paidPlan)}>
+                    {active ? "✓ Active Plan" : "Set up monthly autopay"}
+                  </button>
+                ) : (
+                  <Link className="ml-subscribe-button" to="/login?next=/pricing">
+                    Sign in to subscribe <span>→</span>
+                  </Link>
+                )}
+                <p className="ml-price-terms">Authorize monthly charges in Razorpay. You can stop renewal from Subscription.</p>
+              </section>
+            );
+          })}
         </div>
 
         <div className="ml-pricing-bottom-actions">

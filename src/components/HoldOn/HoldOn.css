@@ -26,9 +26,10 @@
 
 .hold-on[role="status"]::after {
   content: "";
-  width: 76px;
-  height: 24px;
-  background: url('./screenpilot-loading.png') center / contain no-repeat;
+  order: -1;
+  width: 56px;
+  height: 56px;
+  background: url('../../logo.png') center / contain no-repeat;
 }
 
 .hold-on-overlay {

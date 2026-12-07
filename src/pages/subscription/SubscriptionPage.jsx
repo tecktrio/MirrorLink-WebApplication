@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
-import { GET_SUBSCRIPTION_DETAILS } from "../../serverRequests/ServerRequests";
+import { GET_SUBSCRIPTION_DETAILS, SERVER_URL } from "../../serverRequests/ServerRequests";
 import "./SubscriptionPage.css";
 
 const formatDate = (timestamp) => {
@@ -14,6 +14,8 @@ export default function SubscriptionPage() {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [changing, setChanging] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     const loginKey = Cookies.get("login_key");
@@ -28,10 +30,31 @@ export default function SubscriptionPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const stopAutopay = async () => {
+    if (!window.confirm("Stop monthly autopay at the end of this billing period?")) return;
+    setChanging(true);
+    setActionError("");
+    try {
+      const loginKey = Cookies.get("login_key");
+      const response = await fetch(`${SERVER_URL}Billing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service: "cancel_renewal", login_key: loginKey }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.status_text || "Could not stop autopay.");
+      setDetails(await GET_SUBSCRIPTION_DETAILS(loginKey));
+    } catch (requestError) {
+      setActionError(requestError.message);
+    } finally {
+      setChanging(false);
+    }
+  };
+
   const plan = details?.plan || {};
   const subscription = details?.subscription || {};
   const active = Boolean(details?.plan_active);
-  const renewalDate = formatDate(subscription.charge_at || subscription.current_end);
+  const renewalDate = formatDate(subscription.cancel_at_cycle_end ? subscription.current_end : subscription.charge_at || subscription.current_end);
   const billingPeriod = plan.period === "monthly" ? "month" : (plan.period || "month");
   const price = plan.amount != null ? `₹${Number(plan.amount).toLocaleString("en-IN")}` : "₹1";
 
@@ -60,11 +83,18 @@ export default function SubscriptionPage() {
             </div>
             <div className="ml-subscription-price">{price}<small> / {billingPeriod}</small></div>
             <div className="ml-subscription-details">
-              <div><span>Next renewal</span><strong>{renewalDate}</strong>{renewalDate === "Not available yet" && <small>Subscription renewal date not yet available.</small>}</div>
+              <div><span>{subscription.cancel_at_cycle_end ? "Access ends" : "Next renewal"}</span><strong>{renewalDate}</strong>{renewalDate === "Not available yet" && <small>Subscription renewal date not yet available.</small>}</div>
               <div><span>Billing frequency</span><strong>{plan.interval > 1 ? `Every ${plan.interval} ${billingPeriod}s` : `${billingPeriod[0].toUpperCase()}${billingPeriod.slice(1)}`}</strong></div>
               <div><span>Subscription status</span><strong className="capitalize">{subscription.status || "Not subscribed"}</strong></div>
               {subscription.paid_count !== undefined && <div><span>Payments completed</span><strong>{subscription.paid_count}{subscription.total_count ? ` of ${subscription.total_count}` : ""}</strong></div>}
             </div>
+            {actionError && <p role="alert">{actionError}</p>}
+            {subscription.cancel_at_cycle_end && <p>Autopay stops at the end of this billing period.</p>}
+            {active && subscription.razorpay_subscription_id && !subscription.cancel_at_cycle_end && (
+              <button type="button" className="ml-button ml-button-light" disabled={changing} onClick={stopAutopay}>
+                {changing ? "Updating…" : "Stop autopay"}
+              </button>
+            )}
             {(subscription.order_id || subscription.razorpay_subscription_id) && (
               <p className="ml-subscription-reference">
                 Subscription reference: {subscription.order_id || subscription.razorpay_subscription_id}

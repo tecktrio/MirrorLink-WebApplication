@@ -38,7 +38,7 @@ export default function Setup() {
         setAvailableSiteList(sites);
         setAllMirrors(mirrors);
         setMaxSites(max);
-        setIsLimitReached(Boolean(sitesRes?.limit_reached || sites.length >= max));
+        setIsLimitReached(Boolean(sitesRes?.limit_reached ?? sites.length >= max));
 
         // Keep selected site if it still exists in the list
         const cookieSiteId = getCookie("site_id");

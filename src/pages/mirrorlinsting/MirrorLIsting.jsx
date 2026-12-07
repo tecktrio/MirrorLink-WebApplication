@@ -42,7 +42,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
           setMirrorlist(list);
           setMaxMirrors(max);
           setTotalMirrors(total);
-          setIsLimitReached(Boolean(res?.limit_reached || total >= max));
+          setIsLimitReached(Boolean(res?.limit_reached ?? total >= max));
           setLoading(false);
         })
         .catch((error) => {

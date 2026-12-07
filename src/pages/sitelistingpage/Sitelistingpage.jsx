@@ -23,7 +23,7 @@ export default function Sitelistingpage() {
       const max = res?.max_sites || res?.limits?.sites || 1
       setSitelist(data)
       setMaxSites(max)
-      setIsLimitReached(Boolean(res?.limit_reached || data.length >= max))
+      setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
     }).catch((err)=>{
       console.log(err)
     })

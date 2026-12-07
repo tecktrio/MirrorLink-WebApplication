@@ -29,7 +29,7 @@ export default function ManageSites() {
         setSitelist(data)
         setFilteredList(data)
         setMaxSites(max)
-        setIsLimitReached(Boolean(res?.limit_reached || data.length >= max))
+        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
         setLoading(false)
       })
       .catch((err) => {
