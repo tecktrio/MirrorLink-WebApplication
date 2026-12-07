@@ -90,7 +90,7 @@ export default function SubscriptionPage() {
             </div>
             {actionError && <p role="alert">{actionError}</p>}
             {subscription.cancel_at_cycle_end && <p>Autopay stops at the end of this billing period.</p>}
-            {active && subscription.razorpay_subscription_id && !subscription.cancel_at_cycle_end && (
+            {active && !subscription.cancel_at_cycle_end && Number(plan.amount || 0) > 0 && (
               <button type="button" className="ml-button ml-button-light" disabled={changing} onClick={stopAutopay}>
                 {changing ? "Updating…" : "Stop autopay"}
               </button>

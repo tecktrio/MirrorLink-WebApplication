@@ -21,6 +21,8 @@ export default function PricingPage() {
   const [messageType, setMessageType] = useState("info");
   const [plans, setPlans] = useState([]);
   const [currentSubscription, setCurrentSubscription] = useState(null);
+  const [currentPlan, setCurrentPlan] = useState(null);
+  const [planActive, setPlanActive] = useState(false);
   const [conversion, setConversion] = useState(null);
   const [countries, setCountries] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,9 +56,9 @@ export default function PricingPage() {
     if (loginKey) {
       GET_SUBSCRIPTION_DETAILS(loginKey)
         .then((res) => {
-          if (res && res.subscription) {
-            setCurrentSubscription(res.subscription);
-          }
+          if (res?.subscription) setCurrentSubscription(res.subscription);
+          if (res?.plan) setCurrentPlan(res.plan);
+          setPlanActive(Boolean(res?.plan_active));
         })
         .catch(() => { });
     }
@@ -165,8 +167,10 @@ export default function PricingPage() {
           if (popupRef.current !== popup) return;
           if (details.subscription?.plan_id === selectedPlan.plan_id && details.plan_active) {
             setCurrentSubscription(details.subscription);
+            if (details.plan) setCurrentPlan(details.plan);
+            setPlanActive(true);
             setMessageType("success");
-            setMessage(`${selectedPlan.name} is active. Monthly autopay is enabled.`);
+            setMessage(`${selectedPlan.name} is active. Previous autopay (if any) has been cancelled.`);
             cleanupPopup();
             setLoading(false);
             return;
@@ -190,7 +194,9 @@ export default function PricingPage() {
     }
   };
 
-  const activePlanId = currentSubscription?.status === "active" ? currentSubscription.plan_id : null;
+  const activePlanId = planActive ? (currentPlan?.plan_id || currentSubscription?.plan_id) : null;
+  const activePlanAmount = planActive ? Number(currentPlan?.amount ?? currentSubscription?.amount ?? 0) : 0;
+  const displayedPlans = (plans.length ? plans : paidTiers).filter((p) => Number(p.amount || 0) > 0);
 
   return (
     <div className="ml-pricing-page">
@@ -280,16 +286,20 @@ export default function PricingPage() {
         </div>
 
         <div className="ml-plans-grid">
-          {paidTiers.map((tier) => {
-            const available = plans.find((item) => item.plan_id === tier.plan_id);
-            const paidPlan = { ...tier, ...available };
-            const price = available?.conversion;
+          {displayedPlans.map((tier) => {
+            const paidPlan = {
+              ...paidTiers.find((t) => t.plan_id === tier.plan_id),
+              ...tier,
+            };
+            const price = tier?.conversion;
             const amount = Number(price?.converted_amount ?? paidPlan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
             const active = activePlanId === paidPlan.plan_id;
+            const isLowerPlan = Boolean(activePlanId && activePlanAmount > 0 && Number(paidPlan.amount || 0) < activePlanAmount);
+            const isUpgrade = Boolean(activePlanId && activePlanAmount > 0 && Number(paidPlan.amount || 0) > activePlanAmount);
             const featured = paidPlan.plan_id === BUSINESS_ID;
 
             return (
-              <section key={paidPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""}`} aria-labelledby={paidPlan.plan_id}>
+              <section key={paidPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""} ${isLowerPlan ? "opacity-60" : ""}`} aria-labelledby={paidPlan.plan_id}>
                 <div className="ml-price-card-head">
                   <h2 id={paidPlan.plan_id}>{paidPlan.name}</h2>
                 </div>
@@ -305,14 +315,14 @@ export default function PricingPage() {
                 <div className="ml-price-rule" />
                 <div className="ml-includes-title">PLAN INCLUDES</div>
                 <ul>
-                  {paidPlan.benefits.map((benefit) => (
+                  {(paidPlan.benefits || []).map((benefit) => (
                     <li key={benefit}><span>✓</span>{benefit}</li>
                   ))}
                 </ul>
                 {Cookies.get("login_key") ? (
                   <button className={`ml-subscribe-button ${active ? "is-current" : ""}`} type="button"
-                    disabled={loading || active} onClick={() => startSubscription(paidPlan)}>
-                    {active ? "✓ Active Plan" : "Set up monthly autopay"}
+                    disabled={loading || active || isLowerPlan} onClick={() => startSubscription(paidPlan)}>
+                    {active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
                   </button>
                 ) : (
                   <Link className="ml-subscribe-button" to="/login?next=/pricing">
