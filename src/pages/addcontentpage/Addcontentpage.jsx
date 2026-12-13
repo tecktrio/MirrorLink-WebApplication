@@ -3,14 +3,11 @@ import Inputtextbox from '../../components/inputtextbox/Inputtextbox'
 import Uploadbutton from '../../components/uploadbutton/Uploadbutton'
 import Submitbutton from '../../components/submitbutton/Submitbutton'
 import { uploadMedia } from '../../serverRequests/resumableMediaUpload'
-import { LoadingStateContext } from '../../Contexts/LoadingStateContext'
-import Loadinpage from '../loadingpage/Loadinpage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 
 export default function Addcontentpage() {
   const { getCookie } = useContext(CookieContext)
-  const { isLoading } = useContext(LoadingStateContext)
   const [contentTitle, setcontenttitle] = useState('')
   const [ContentDescription, setcontentdescription] = useState('')
   const [content, setcontent] = useState(null)
@@ -93,9 +90,6 @@ export default function Addcontentpage() {
 
   return (
     <>
-      {isLoading ? (
-        <Loadinpage />
-      ) : (
         <form onSubmit={HandleSubmit} className='p-4 sm:p-6 md:p-8 max-w-2xl w-full mx-auto bg-white rounded-2xl shadow-xs border border-slate-200/80 my-2 sm:my-4 space-y-6'>
           <div>
             <h2 className='text-lg sm:text-xl font-bold text-slate-800 tracking-tight'>{screenId ? 'Upload to Screen Library' : 'Upload / Create Content'}</h2>
@@ -250,7 +244,6 @@ export default function Addcontentpage() {
             </div>
           </div>
         </form>
-      )}
 
     </>
   )

@@ -1,3 +1,4 @@
+import Skeleton from '../../components/Skeleton'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import {
   GET_AVAILABLE_CONTENTS_ON_SITE,
@@ -42,6 +43,7 @@ export default function Contentlistingpage() {
   const [targetInsertIndex, setTargetInsertIndex] = useState(null)
   const [libraryContents, setLibraryContents] = useState([])
   const [editorIndex, setEditorIndex] = useState(0)
+  const [statusState, setStatusState] = useState("loading")
   const [liveStatus, setLiveStatus] = useState({
     active_content_id: null,
     active_content_index: 0,
@@ -232,14 +234,17 @@ export default function Contentlistingpage() {
     const loginKey = getCookie('login_key') || 'adminpassword'
     if (!mirror_id) return
     let disposed = false
+    setStatusState("loading")
     GET_MIRROR_LIVE_STATUS(loginKey, mirror_id)
       .then(res => {
-        if (disposed || !res?.data) return
+        if (disposed) return
+        if (!res?.data) return setStatusState("error")
+        setStatusState("ready")
         setLiveStatus(res.data)
         if (res.data.photo_duration) setPhotoSpeed(res.data.photo_duration)
       })
       .catch(err => {
-        if (!disposed) console.warn('Screen status unavailable:', err)
+        if (!disposed) setStatusState("error")
       })
     return () => { disposed = true }
   }, [mirror_id, getCookie])
@@ -553,13 +558,13 @@ export default function Contentlistingpage() {
                   ⏱
                 </div>
                 <h3 className="text-xs font-black text-black uppercase tracking-wider font-['Uber_Move']">
-                  {liveStatus?.mirror_name ? `${liveStatus.mirror_name} • ` : ''}Timeslot Schedule
+                  {statusState === "loading" ? <Skeleton width={90} /> : liveStatus?.mirror_name ? `${liveStatus.mirror_name} • ` : ''}Timeslot Schedule
                 </h3>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex items-center gap-1 bg-neutral-50 px-2 py-0.5 rounded-lg border border-neutral-200 text-xs">
                   <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Timezone:</span>
-                  <select
+                  {loading ? <Skeleton width={130} /> : <select
                     value={mirrorTimezone}
                     onChange={async (e) => {
                       const newTz = e.target.value
@@ -590,10 +595,10 @@ export default function Contentlistingpage() {
                     <option value="America/Los_Angeles">US Pacific (PST/PDT)</option>
                     <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
                     <option value="UTC">Universal Coordinated Time (UTC)</option>
-                  </select>
+                  </select>}
                 </div>
                 <button
-                  onClick={openCreateSlotModal}
+                  disabled={loading} onClick={openCreateSlotModal}
                   className="inline-flex items-center gap-1 px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors cursor-pointer font-['Uber_Move_Text']"
                 >
                   <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -606,7 +611,8 @@ export default function Contentlistingpage() {
 
             {/* Horizontal Tabs for Timeslots */}
             <div className='flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 scrollbar-none'>
-              {timeslots.map((slot) => {
+              {loading && <Skeleton width={155} height={32} />}
+              {!loading && timeslots.map((slot) => {
                 const isSelected = String(slot.id) === String(selectedTimeslotId)
                 const isDef = slot.is_default || slot.id === 'default'
                 const isCurrentlyBroadcasting = String(slot.id) === String(activeNowSlotId)
@@ -668,7 +674,8 @@ export default function Contentlistingpage() {
               <span className="font-['Uber_Move'] font-bold shrink-0">Display Stream</span>
               <div className="flex items-center gap-1.5 shrink-0">
                 {/* Active / Inactive Mirror Status Switch */}
-                <button
+                {statusState === "loading" ? <Skeleton width={80} height={22} /> :
+                  statusState === "error" ? <span className="text-xs">Status unavailable</span> : <button
                   type='button'
                   role='switch'
                   aria-checked={liveStatus.is_active !== false}
@@ -682,7 +689,7 @@ export default function Contentlistingpage() {
                   <span className={`relative inline-flex h-3.5 w-6 rounded-full transition-colors ${liveStatus.is_active === false ? 'bg-neutral-300' : 'bg-black'}`}>
                     <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${liveStatus.is_active === false ? 'translate-x-0.5' : 'translate-x-[11px]'}`} />
                   </span>
-                </button>
+                </button>}
 
                 {/* Delete Mirror Button */}
                 <button
@@ -767,7 +774,7 @@ export default function Contentlistingpage() {
 
       {/* BOTTOM ROW: Full-Width Sequencer Timeline Editor (Directly Below Virtual Screen) */}
       <div className="w-full">
-        {loading ? null : (
+        {loading ? <Skeleton height={116} label="Loading timeline" /> : (
           <TimelineEditor
             items={filteredList}
             defaultDuration={photoSpeed}

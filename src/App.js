@@ -1,5 +1,5 @@
 // src/App.js
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Route,
@@ -19,8 +19,6 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import Aboutpage from "./pages/aboutpage/Aboutpage";
 import { FormDataContextProvider } from "./Contexts/FormDataContexts";
 import { DebugLevelContextProvider } from "./Contexts/DebugLevelContext";
-import Loadinpage from "./pages/loadingpage/Loadinpage";
-import { LoginStateContextProvider } from "./Contexts/LoadingStateContext";
 import Copyright from "./components/copyright/Copyright";
 import MirrorListing from "./pages/mirrorlinsting/MirrorLIsting";
 import { GlobalContextProvider } from "./Contexts/GlobalContext";
@@ -57,16 +55,11 @@ function AccountRequired({ children }) {
 }
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false);
 
   return (
     <>
-      <LoginStateContextProvider>
         <FormDataContextProvider>
           <CookieContextProvider>
-            {isLoading ? (
-              <Loadinpage />
-            ) : (
               <>
                 {/* <div className='mx-5 mt-5 mb-0 bg-white' onClick={() => window.location.href = "/#/dashboard"}>
                                     <img src='logo.png' className='h-20 p-0 m-0 ' />
@@ -170,10 +163,8 @@ function App() {
                   </div>
                 </section> */}
               </>
-            )}
           </CookieContextProvider>
         </FormDataContextProvider>
-      </LoginStateContextProvider>
     </>
   );
 }

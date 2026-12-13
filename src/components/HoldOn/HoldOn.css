@@ -1,47 +1,15 @@
-.hold-on {
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0;
-  font: 650 1rem system-ui, sans-serif;
-  text-align: center;
-}
-.hold-on[role="status"]::before {
-  content: "";
-  width: 28px;
-  height: 28px;
-  border: 3px solid #ddd;
-  border-top-color: #171717;
-  border-radius: 50%;
-  animation: hold-on-spin .8s linear infinite;
-}
-@keyframes hold-on-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .hold-on[role="status"]::before { animation: none; }
-}
-
-.hold-on[role="status"]::after {
-  content: "";
-  order: -1;
-  width: 56px;
-  height: 56px;
-  background: url('../../logo.png') center / contain no-repeat;
-}
-
-.hold-on-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  background: rgb(255 255 255 / .92);
-}
-
 .hold-on-upload {
     display: grid;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    background: white;
+    color: #2A1810;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 24px #2a181026;
+    font-size: 14px;
     gap: 8px;
     width: min(280px, calc(100vw - 40px));
 }

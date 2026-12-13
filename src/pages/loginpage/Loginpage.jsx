@@ -3,8 +3,6 @@ import { FormDataContext } from "../../Contexts/FormDataContexts";
 import { MAKE_LOGIN } from "../../serverRequests/ServerRequests";
 import { useNavigate, Link } from "react-router-dom";
 import { DebugLevelLoginContext } from "../../Contexts/DebugLevelContext";
-import { LoadingStateContext } from "../../Contexts/LoadingStateContext";
-import Loadinpage from "../loadingpage/Loadinpage";
 import { CookieContext } from "../../Contexts/CookieContext";
 import "../registerpage/RegisterPage.css";
 import "./LoginPage.css";
@@ -12,7 +10,6 @@ import "./LoginPage.css";
 export default function Loginpage() {
   const { DEBUG_LEVEL } = useContext(DebugLevelLoginContext);
   const { setCookie } = useContext(CookieContext);
-  const { isLoading, setIsLoading } = useContext(LoadingStateContext);
   const { formdata, setformdata } = useContext(FormDataContext);
   const [username, setusername] = useState(formdata?.email || "");
   const [password, setpassword] = useState("");
@@ -45,9 +42,6 @@ export default function Loginpage() {
 
   return (
     <>
-      {isLoading ? (
-        <Loadinpage />
-      ) : (
         <main className="ml-landing ml-auth-page ml-login-page">
           <header className="ml-nav">
             <Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></Link>
@@ -75,7 +69,6 @@ export default function Loginpage() {
           </section>
           <footer className="ml-footer"><Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-8 sm:h-9 w-auto max-w-[180px] object-contain" /></Link><span>Wireless display management</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>
         </main>
-      )}
     </>
   );
 }

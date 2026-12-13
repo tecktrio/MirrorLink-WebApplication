@@ -1,5 +1,11 @@
-export default function HoldOn({ overlay = false, upload = null }) {
-  const status = upload && {
+import { useSyncExternalStore } from 'react'
+import { getUploadProgress, subscribeToLoading } from '../../serverRequests/requestLoading'
+import './HoldOn.css'
+
+export default function UploadProgress() {
+  const upload = useSyncExternalStore(subscribeToLoading, getUploadProgress)
+  if (!upload) return null
+  const status = {
     preparing: 'Preparing your file…',
     uploading: 'Uploading your file…',
     processing: 'Upload sent. Processing on the server…',
@@ -7,9 +13,8 @@ export default function HoldOn({ overlay = false, upload = null }) {
     retrying: 'Connection interrupted. Retrying…',
   }[upload.stage]
 
-  return <div className={overlay ? 'hold-on hold-on-overlay' : 'hold-on'} role="status" aria-label={upload ? undefined : 'Loading'}>
-    {upload && (
-      <div className="hold-on-upload">
+  return (
+      <div role="status" className="hold-on-upload">
         <span>{status}</span>
         <progress aria-label="File upload progress" max={100} value={upload.percent ?? undefined} />
         {upload.stage !== 'processing' && upload.percent !== null && <span>{upload.percent}%</span>}
@@ -20,6 +25,5 @@ export default function HoldOn({ overlay = false, upload = null }) {
           </button>
         )}
       </div>
-    )}
-  </div>
+  )
 }

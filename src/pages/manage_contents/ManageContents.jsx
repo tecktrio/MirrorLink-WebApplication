@@ -1,3 +1,4 @@
+import { SkeletonRows } from '../../components/Skeleton'
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import Addbutton from '../../components/addbutton/Addbutton'
 import Listitem from '../../components/listitem/Listitem'
@@ -67,7 +68,7 @@ export default function ManageContents() {
 
       {/* List */}
       <div>
-        {loading ? null : loadError ? (
+        {loading ? <SkeletonRows /> : loadError ? (
           <div className='flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 text-sm' role='alert'>
             <p>{loadError}</p>
             <button type='button' className='rounded-lg border px-3 py-2 font-semibold' onClick={loadContents}>Try again</button>

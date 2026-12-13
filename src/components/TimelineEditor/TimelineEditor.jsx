@@ -1,3 +1,4 @@
+import { LoadingMedia } from '../Skeleton'
 import React, { useState, useRef, useEffect } from 'react'
 import { getMediaThumbnailUrl, isVideoMedia } from '../../utils/mediaThumbnail'
 
@@ -255,7 +256,7 @@ export default function TimelineEditor({
                   {selectedClip.content_format?.toLowerCase() === 'mp4' ? (
                     <div className="w-full h-full flex items-center justify-center text-white text-[10px] bg-black">▶</div>
                   ) : (
-                    <img src={getMediaThumbnailUrl(selectedClip)} alt="" loading="eager" decoding="async" className="w-full h-full object-cover" />
+                    <LoadingMedia src={getMediaThumbnailUrl(selectedClip)} alt="" loading="eager" decoding="async" className="w-full h-full object-cover" />
                   )}
                 </div>
                 <div className="min-w-0">
@@ -543,7 +544,7 @@ export default function TimelineEditor({
                           </div>
                         ) : (
                           <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
-                            <img
+                            <LoadingMedia
                               src={getMediaThumbnailUrl(clip)}
                               alt=""
                               loading="eager"

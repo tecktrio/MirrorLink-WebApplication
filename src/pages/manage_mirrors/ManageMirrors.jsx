@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Addbutton from '../../components/addbutton/Addbutton'
@@ -71,8 +72,8 @@ export default function ManageMirrors() {
         <Addbutton
           label='Add New Mirror'
           goto='/addmirror'
-          disabled={isLimitReached}
-          disabledTooltip={`Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+          disabled={loading || isLimitReached}
+          disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
           className='w-full sm:w-auto justify-center'
         />
       </div>
@@ -88,13 +89,13 @@ export default function ManageMirrors() {
       <div className='flex items-stretch sm:items-center justify-between gap-4 flex-col sm:flex-row'>
         <SearchBar data={mirrorlist} setSearch={setFilteredList} placeholder='Search mirrors by name or ID...' />
         <span className='text-xs font-semibold text-slate-500 shrink-0'>
-          Showing {filteredList.length} of {mirrorlist.length} screens
+          {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {mirrorlist.length} screens</>}
         </span>
       </div>
 
       {/* List */}
       <div>
-        {loading ? null : filteredList.length === 0 ? (
+        {loading ? <SkeletonRows /> : filteredList.length === 0 ? (
           <div className='p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center'>
             <div className='w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
               <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -109,8 +110,8 @@ export default function ManageMirrors() {
               <Addbutton
                 label='Create Your First Mirror'
                 goto='/addmirror'
-                disabled={isLimitReached}
-                disabledTooltip={`Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+                disabled={loading || isLimitReached}
+                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
               />
             )}
           </div>

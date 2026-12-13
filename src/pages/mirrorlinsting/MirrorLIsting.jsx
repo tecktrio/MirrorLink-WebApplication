@@ -1,4 +1,6 @@
-import React, { useContext, useEffect, useState } from "react";
+import ConsoleIcon from '../../components/ConsoleIcon'
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import {
   GET_AVAILABLE_MIRRORS_ON_SITE,
   DELETE_MIRROR,
@@ -13,10 +15,15 @@ import SelectMirror from "../SelectMirror/SelectMirror";
 import ScreenSetupDialog from "./ScreenSetupDialog";
 import AddMirrorModal from "../../components/AddMirrorModal/AddMirrorModal";
 
-export default function MirrorListing({ site_id, site_name = "Selected Site", onCountChange }) {
+export default function MirrorListing({ site_id, site_name = "Selected Site", onCountChange, description, onBack, onEdit, onDelete }) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [sort, setSort] = useState(0);
+  const [siteLimit, setSiteLimit] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [screenDialog, setScreenDialog] = useState(null);
   const [mirrorlist, setMirrorlist] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState("");
   const [maxMirrors, setMaxMirrors] = useState(1);
   const [totalMirrors, setTotalMirrors] = useState(0);
@@ -30,32 +37,34 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
 
-  const fetchMirrors = () => {
+  const fetchMirrors = useCallback(() => {
     let login_key = getCookie("login_key") || "adminpassword";
     if (site_id != null) {
       setLoading(true);
+      setLoadError(false);
       GET_AVAILABLE_MIRRORS_ON_SITE(login_key, site_id)
         .then((res) => {
           const list = res.data || [];
-          const max = res?.max_mirrors || res?.limits?.max_mirrors || 1;
+          const max = res.max_mirrors ?? res.limits?.max_mirrors ?? null;
+          setSiteLimit(res.max_mirrors_per_site ?? res.limits?.mirrors_per_site ?? null);
           const total = res?.total_mirrors_count != null ? res.total_mirrors_count : list.length;
           setMirrorlist(list);
           setMaxMirrors(max);
           setTotalMirrors(total);
-          setIsLimitReached(Boolean(res?.limit_reached ?? total >= max));
+          setIsLimitReached(Boolean(res?.limit_reached ?? (max != null && total >= max)));
           setLoading(false);
         })
         .catch((error) => {
           console.error("Error loading mirrors for site:", error);
-          setMirrorlist([]);
+          setLoadError(true);
           setLoading(false);
         });
     }
-  };
+  }, [site_id, getCookie]);
 
   useEffect(() => {
     fetchMirrors();
-  }, [site_id]);
+  }, [fetchMirrors]);
 
   const handleConfigureMirror = (id) => {
     setCookie("mirror_id", id, 1);
@@ -69,7 +78,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
     let login_key = getCookie("login_key") || "adminpassword";
     DELETE_MIRROR(login_key, id)
       .then(() => {
-        setMirrorlist((prev) => prev.filter((m) => m._id !== id));
+        fetchMirrors();
         setStatusMsg(`Mirror "${mirrorName || 'screen'}" deleted.`);
         if (onCountChange) onCountChange();
         setTimeout(() => setStatusMsg(""), 3500);
@@ -80,8 +89,116 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
       });
   };
 
+  const withPlaylist = mirrorlist.filter(item => item.contents?.length).length;
+  const visible = mirrorlist.filter(item => {
+    const matches = [item.mirror_name, item.mirror_description, item._id].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+    return matches && (filter === "All" || Boolean(item.contents?.length) === (filter === "With Playlist"));
+  });
+  if (sort) visible.sort((a, b) => sort * String(a.mirror_name).localeCompare(String(b.mirror_name), undefined, { numeric: true }));
+  const siteFull = siteLimit != null && mirrorlist.length >= siteLimit;
+  const limit = siteFull ? siteLimit : maxMirrors;
+  const count = loading ? <Skeleton width={28} /> : loadError ? "—" : mirrorlist.length;
+  const refresh = <button aria-label="Refresh screens" disabled={loading} onClick={fetchMirrors}><ConsoleIcon name="Refresh" /></button>;
+  const edit = <button onClick={onEdit}><ConsoleIcon name="Edit" />Edit Location</button>;
+  const remove = <button className="sp-delete" onClick={onDelete}>Delete Site</button>;
   return (
-    <div className="space-y-4">
+    <>
+    <div className="sp-location">
+      <div className="sp-tools">
+        <button onClick={onBack} aria-label="All Sites">‹ <span>All Sites</span></button>
+        <span className="sp-wide">/</span>
+        <div className="sp-title"><small>All Sites</small><b>{site_name}</b></div>
+        <div className="sp-wide">{edit}{remove}</div>
+        <div className="sp-small">{refresh}<details><summary aria-label="Location actions">⋮</summary>
+          <div onClick={e => { e.currentTarget.parentElement.open = false; }}>{edit}{remove}</div></details></div>
+      </div>
+      <section className="sp-summary">
+        <div className="sp-identity">
+          <i><ConsoleIcon name="Sites" /></i>
+          <div><div className="sp-name"><h2>{site_name}</h2><em>Active location</em></div>
+          <p>{description || "Displays and playlist streams configured at this location"}</p></div>
+        </div>
+        <div className="sp-metrics">
+          <div>Assigned<code>{count} screens</code></div>
+          <div>Plan Allowance<code>{loading ? <Skeleton width={78} /> : loadError ? "—" :
+            siteFull ? mirrorlist.length + " / " + siteLimit + " at site" :
+            maxMirrors == null ? (siteLimit == null ? "Unlimited" : mirrorlist.length + " / " + siteLimit + " at site") :
+            totalMirrors + " / " + maxMirrors + " used"}</code></div>
+          <div className="sp-wide">{refresh}</div>
+        </div>
+      </section>
+      {/* Toast Notification */}
+      {statusMsg && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fadeIn">
+          <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      <div className="sp-heading">
+        <div><h3>Assigned Mirrors <small>{count}</small></h3>
+          <p>Displays and screens configured to broadcast here</p></div>
+        <div className="sp-controls">
+          <button className="sp-primary" onClick={() => setIsAddMirrorModalOpen(true)} disabled={loading || loadError || isLimitReached}>
+            ＋ Add Mirror {isLimitReached && <small>Limit reached</small>}
+          </button>
+          <button onClick={openModal}>Assign Existing</button>
+        </div>
+      </div>
+      {isLimitReached && !loading && !loadError && <div className="sp-warning">
+        <ConsoleIcon name="Alert" /><span><b>Plan limit reached:</b> Your plan allows {limit == null ? "no more screens" : "up to " + limit + " screen" + (limit === 1 ? "" : "s")}{siteFull && " at this site"}. Upgrade to connect more displays.</span>
+        <Link className="sp-primary" to="/pricing">Upgrade Plan →</Link>
+      </div>}
+      <div className="sp-filters">
+        <div>{[["All", mirrorlist.length], ["With Playlist", withPlaylist], ["Empty", mirrorlist.length - withPlaylist]].map(([name, value]) =>
+          <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name} ({loading ? <Skeleton width={10}/> : loadError ? "—" : value})</button>)}</div>
+        <label><ConsoleIcon name="Search" /><input type="search" aria-label="Filter screens" placeholder="Filter screens…" value={query} onChange={e => setQuery(e.target.value)} /></label>
+      </div>
+      {loading ? <SkeletonRows /> : loadError ? <p role="alert">Could not load screens. <button onClick={fetchMirrors}>Retry</button></p> :
+        !visible.length ? <div className="sp-empty">{mirrorlist.length ? "No matching screens" : "No assigned mirrors yet"}</div> :
+        <div className="sp-list">
+          <div className="sp-columns">
+            <button onClick={() => setSort(sort === 1 ? -1 : 1)}>Display Screen {sort === 1 ? "↑" : "↓"}</button>
+            <span>Owner</span><span>Resolution / Items</span><span>Stream Link &amp; Actions</span>
+          </div>
+          {visible.map(mirror => {
+            const status = mirror.is_active === false || String(mirror.status).toLowerCase() === "inactive" ? "Inactive" : mirror.playback_state === "paused" ? "Paused" : "Active";
+            const open = () => handleConfigureMirror(mirror._id);
+            const copy = async () => {
+              const base = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
+              try {
+                await navigator.clipboard.writeText(base + "?mirror_id=" + encodeURIComponent(mirror._id));
+                setStatusMsg("Stream URL copied for " + mirror.mirror_name);
+              } catch { setStatusMsg("Clipboard unavailable. Please allow clipboard access."); }
+              setTimeout(() => setStatusMsg(""), 2500);
+            };
+            return <article className="sp-row" key={mirror._id}>
+              <button className="sp-identity" onClick={open}>
+                <i><ConsoleIcon name="Screen" /></i>
+                <span><span className="sp-name"><b>{mirror.mirror_name}</b><em data-status={status}>{status}</em></span>
+                <span className="sp-description">{mirror.mirror_description || "Mirror Display Screen"}</span></span>
+              </button>
+              <div className="sp-owner"><b>m</b><span className="sp-small">Owner: </span>me</div>
+              <div className="sp-spec"><code>{mirror.mirror_width || 1920} × {mirror.mirror_height || 1080}</code>
+                <span>{mirror.contents?.length || 0} playlist items</span></div>
+              <div className="sp-actions">
+                <button onClick={() => setScreenDialog({ mode: "pair", screen: mirror })}>Pair TV</button>
+                <button onClick={copy}><ConsoleIcon name="Copy" />Copy URL</button>
+                <button className="sp-primary" onClick={open}>Playlist →</button>
+              </div>
+              <details onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
+                <summary aria-label={"Actions for " + mirror.mirror_name}>•••</summary>
+                <div onClick={e => { e.currentTarget.parentElement.open = false; }}>
+                  <button onClick={() => setScreenDialog({ mode: "rename", screen: mirror })}>Rename</button>
+                  <button className="sp-delete" onClick={() => handleDeleteMirror(mirror._id, mirror.mirror_name)}>Delete screen</button>
+                </div>
+              </details>
+            </article>
+          })}
+        </div>}
+    </div>
       {screenDialog && (
         <ScreenSetupDialog
           mode={screenDialog.mode}
@@ -96,255 +213,14 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
           }}
         />
       )}
-      {/* Toast Notification */}
-      {statusMsg && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fadeIn">
-          <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-          </svg>
-          <span>{statusMsg}</span>
-        </div>
-      )}
-
-      {/* Section Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h3 className="text-lg font-black text-black tracking-tight">
-            Assigned Mirrors ({mirrorlist.length})
-          </h3>
-          <p className="text-xs text-neutral-500 mt-0.5 font-medium">
-            Displays and screens currently configured to broadcast at this location
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => !isLimitReached && setIsAddMirrorModalOpen(true)}
-            disabled={isLimitReached}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-full shadow-2xs transition-all ${
-              isLimitReached
-                ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed border border-neutral-300 shadow-none'
-                : 'bg-black hover:bg-neutral-800 text-white cursor-pointer'
-            }`}
-            title={isLimitReached ? `Plan limit reached (${totalMirrors}/${maxMirrors} screens). Upgrade plan to add more mirrors.` : "Register a new mirror display directly to this site"}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Add Mirror</span>
-            {isLimitReached && (
-              <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded bg-neutral-300 text-neutral-700">
-                Limit reached
-              </span>
-            )}
-          </button>
-          <button
-            onClick={openModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-neutral-100 text-black border border-neutral-200 text-xs font-bold rounded-full shadow-2xs transition-colors cursor-pointer"
-            title="Link an existing unassigned mirror to this site"
-          >
-            <span>Assign Existing</span>
-          </button>
-        </div>
-      </div>
-
-      {isLimitReached && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between text-xs text-amber-900 gap-3">
-          <span><b>Plan limit reached:</b> Your plan allows up to {maxMirrors} mirror screen{maxMirrors > 1 ? 's' : ''}. Upgrade to connect more displays.</span>
-          <Link to="/pricing" className="font-bold underline hover:text-amber-950 shrink-0">Upgrade Plan →</Link>
-        </div>
-      )}
-
-      {/* Mirrors Grid / List */}
-      {loading ? null : mirrorlist.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-neutral-300 p-10 text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <h4 className="text-sm font-bold text-black mb-1">No Mirrors Linked to This Site</h4>
-          <p className="text-xs text-neutral-500 max-w-sm mb-4">
-            Add a new display screen or assign existing unassigned mirrors to start broadcasting.
-          </p>
-          <div className="flex items-center gap-2.5 flex-wrap justify-center">
-            <button
-              onClick={() => !isLimitReached && setIsAddMirrorModalOpen(true)}
-              disabled={isLimitReached}
-              className={`px-4 py-2.5 text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-2 ${
-                isLimitReached
-                  ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed border border-neutral-300 shadow-none'
-                  : 'bg-black hover:bg-neutral-800 text-white cursor-pointer'
-              }`}
-              title={isLimitReached ? `Plan limit reached (${totalMirrors}/${maxMirrors} screens).` : "Add Mirror Screen"}
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add Mirror Screen</span>
-            </button>
-            <button
-              onClick={openModal}
-              className="px-4 py-2.5 bg-white hover:bg-neutral-100 text-black border border-neutral-300 text-xs font-medium rounded-xl shadow-2xs transition-colors cursor-pointer"
-            >
-              Assign Existing Mirror
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden">
-          {/* Google Drive Table Header */}
-          <div className="flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-200/90 bg-neutral-50/70 text-[11px] font-bold text-neutral-500 uppercase tracking-wider select-none">
-            <div className="flex items-center gap-1.5 flex-1">
-              <span>Display Screen</span>
-              <svg className="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-            <div className="hidden md:block w-28">
-              <span>Owner</span>
-            </div>
-            <div className="hidden sm:block w-36">
-              <span>Resolution / Items</span>
-            </div>
-            <div className="w-48 text-right">
-              <span>Stream Link & Actions</span>
-            </div>
-          </div>
-
-          {/* Google Drive Rows */}
-          <div className="divide-y divide-neutral-100">
-            {mirrorlist.map((mirror, idx) => {
-              const viewerBase = (process.env.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com').replace(/\/+$/, '');
-              const streamUrl = `${viewerBase}?mirror_id=${encodeURIComponent(mirror._id)}`;
-              const isInactive = mirror.is_active === false || String(mirror.status).toLowerCase() === 'inactive';
-              const isPaused = mirror.playback_state === 'paused';
-
-              return (
-                <div
-                  key={mirror._id || idx}
-                  onClick={() => handleConfigureMirror(mirror._id)}
-                  className="group w-full flex flex-wrap items-center justify-between gap-y-2 py-3 px-3 sm:px-4 hover:bg-neutral-50/90 transition-colors cursor-pointer select-none"
-                  title="Configure this mirror's playlist and settings"
-                >
-                  {/* Name / Display Icon */}
-                  <div className="flex items-center gap-3 min-w-0 flex-1 pr-4">
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-700 shrink-0">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <rect x="2" y="3" width="20" height="14" rx="2" strokeWidth="2" />
-                        <line x1="8" y1="21" x2="16" y2="21" strokeWidth="2" strokeLinecap="round" />
-                        <line x1="12" y1="17" x2="12" y2="21" strokeWidth="2" strokeLinecap="round" />
-                      </svg>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-neutral-900 group-hover:text-black text-sm truncate">
-                          {mirror.mirror_name}
-                        </span>
-                        <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full shrink-0 ${isInactive
-                            ? 'bg-neutral-100 text-neutral-500 border border-neutral-200'
-                            : isPaused
-                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                              : 'bg-black text-white'
-                          }`}>
-                          {isInactive ? 'Inactive' : isPaused ? 'Paused' : 'Active'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-neutral-500 truncate max-w-md mt-0.5">
-                        {mirror.mirror_description || "Mirror Display Screen"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Owner */}
-                  <div className="hidden md:flex items-center gap-2 w-28 shrink-0 text-xs text-neutral-600">
-                    <div className="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center text-[9px] font-bold shrink-0 shadow-2xs">
-                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                      </svg>
-                    </div>
-                    <span>me</span>
-                  </div>
-
-                  {/* Resolution & playlist count */}
-                  <div className="hidden sm:flex flex-col justify-center w-36 shrink-0 text-xs text-neutral-500">
-                    <span className="font-mono text-neutral-700 text-[11px] font-semibold">{mirror.mirror_width || 1920} × {mirror.mirror_height || 1080}</span>
-                    <span className="text-[10px] text-neutral-400">{mirror.contents?.length || 0} playlist items</span>
-                  </div>
-
-                  {/* Stream URL copy & Action buttons */}
-                  <div
-                    className="flex flex-wrap items-center gap-2 w-full sm:w-64 sm:justify-end shrink-0"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      className="rounded-lg border border-neutral-200 px-2.5 py-1 text-[10px] font-bold hover:bg-neutral-100"
-                      onClick={() => setScreenDialog({ mode: "pair", screen: mirror })}
-                    >Pair TV</button>
-                    <button
-                      type="button"
-                      className="rounded-lg border border-neutral-200 px-2.5 py-1 text-[10px] font-bold hover:bg-neutral-100"
-                      onClick={() => setScreenDialog({ mode: "rename", screen: mirror })}
-                    >Rename</button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigator.clipboard.writeText(streamUrl);
-                        setStatusMsg(`Stream URL copied for "${mirror.mirror_name}"`);
-                        setTimeout(() => setStatusMsg(''), 2500);
-                      }}
-                      className="px-2.5 py-1 bg-white hover:bg-neutral-100 text-black border border-neutral-200 rounded-lg text-[10px] font-bold shrink-0 transition-colors cursor-pointer shadow-2xs flex items-center gap-1"
-                      title="Copy stream link"
-                    >
-                      <svg className="w-3 h-3 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                      </svg>
-                      <span>Copy URL</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleConfigureMirror(mirror._id)}
-                      className="px-2.5 py-1 bg-black hover:bg-neutral-800 text-white rounded-lg text-[10px] font-bold shrink-0 transition-colors shadow-2xs flex items-center gap-1"
-                      title="Configure Playlist"
-                    >
-                      <span>Playlist</span>
-                      <span>→</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteMirror(mirror._id, mirror.mirror_name);
-                      }}
-                      className="w-7 h-7 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors shrink-0"
-                      title="Delete screen"
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-
       {/* Modal to register a new mirror screen directly */}
       <AddMirrorModal
         isOpen={isAddMirrorModalOpen}
         onClose={() => setIsAddMirrorModalOpen(false)}
         siteId={site_id}
         siteName={site_name}
-        disabled={isLimitReached}
-        disabledMessage={`Your plan allows up to ${maxMirrors} mirror screen${maxMirrors > 1 ? 's' : ''}. Upgrade your plan to add more mirrors.`}
+        disabled={loading || isLimitReached}
+        disabledMessage={`Your plan allows up to ${limit} mirror screen${limit > 1 ? 's' : ''}. Upgrade your plan to add more mirrors.`}
         onMirrorAdded={(mirrorName) => {
           fetchMirrors();
           if (onCountChange) onCountChange();
@@ -361,10 +237,10 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
             Select unassigned mirrors to add to this site.
           </p>
           <div className="no-scrollbar">
-            <SelectMirror site_id={site_id} handleclose={closeModal} onMirrorAdded={fetchMirrors} />
+            <SelectMirror site_id={site_id} handleclose={closeModal} onMirrorAdded={() => { fetchMirrors(); onCountChange?.(); }} />
           </div>
         </div>
       </MirrorListingModal>
-    </div>
+    </>
   );
 }

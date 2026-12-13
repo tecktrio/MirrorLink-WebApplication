@@ -1,3 +1,4 @@
+import { SkeletonRows } from '../../components/Skeleton'
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -68,6 +69,7 @@ export default function SubscriptionPage() {
 
       {error ? <div className="ml-subscription-notice ml-subscription-error" role="alert">{error}</div> : null}
 
+      {loading && <SkeletonRows label="Loading subscription" />}
       {!loading && !error && (
         <>
           <article className={`ml-subscription-status ${active ? "is-active" : "is-inactive"}`}>

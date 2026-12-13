@@ -1,5 +1,6 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import MirrorListing from "../mirrorlinsting/MirrorLIsting";
 import AddSiteModal from "../../components/AddSiteModal/AddSiteModal";
 import {
@@ -11,11 +12,15 @@ import { CookieContext } from "../../Contexts/CookieContext";
 
 export default function Setup() {
   const { getCookie, setCookie } = useContext(CookieContext);
+  const location = useLocation();
   const [availableSiteList, setAvailableSiteList] = useState([]);
   const [allMirrors, setAllMirrors] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedsite, setSelectedsite] = useState("");
   const [loading, setLoading] = useState(true);
+  const [mirrorsLoading, setMirrorsLoading] = useState(true);
+  const [mirrorsError, setMirrorsError] = useState(false);
+  const [sitesError, setSitesError] = useState(false);
   const [maxSites, setMaxSites] = useState(1);
   const [isLimitReached, setIsLimitReached] = useState(false);
   const [isAddSiteModalOpen, setIsAddSiteModalOpen] = useState(false);
@@ -24,19 +29,30 @@ export default function Setup() {
 
   const login_key = getCookie("login_key") || "adminpassword";
 
-  const loadData = () => {
-    setLoading(true);
+  const mirrorRequest = useRef(0);
+  const siteRequest = useRef(0);
 
-    Promise.all([
-      GET_AVAILABLE_SITES(login_key).catch(() => ({ data: [] })),
-      GET_ALL_MIRRORS(login_key).catch(() => ({ data: [] })),
-    ])
-      .then(([sitesRes, mirrorsRes]) => {
+  const loadMirrors = useCallback(() => {
+    const current = ++mirrorRequest.current;
+    setMirrorsLoading(true);
+    setMirrorsError(false);
+    GET_ALL_MIRRORS(login_key)
+      .then(result => current === mirrorRequest.current && setAllMirrors(result?.data || []))
+      .catch(() => current === mirrorRequest.current && setMirrorsError(true))
+      .finally(() => current === mirrorRequest.current && setMirrorsLoading(false));
+  }, [login_key]);
+
+  const loadSites = useCallback(() => {
+    const current = ++siteRequest.current;
+    setLoading(true);
+    setSitesError(false);
+
+    GET_AVAILABLE_SITES(login_key)
+      .then(sitesRes => {
+        if (current !== siteRequest.current) return;
         const sites = sitesRes?.data || [];
-        const mirrors = mirrorsRes?.data || [];
         const max = sitesRes?.max_sites || sitesRes?.limits?.sites || 1;
         setAvailableSiteList(sites);
-        setAllMirrors(mirrors);
         setMaxSites(max);
         setIsLimitReached(Boolean(sitesRes?.limit_reached ?? sites.length >= max));
 
@@ -45,20 +61,24 @@ export default function Setup() {
         if (cookieSiteId && sites.some((s) => String(s._id) === String(cookieSiteId))) {
           setSelectedsite((prev) => prev || cookieSiteId);
         }
-
-        setLoading(false);
       })
-      .catch((error) => {
-        console.error("Error loading sites and mirrors:", error);
-        setAvailableSiteList([]);
-        setAllMirrors([]);
-        setLoading(false);
-      });
+      .catch(() => current === siteRequest.current && setSitesError(true))
+      .finally(() => current === siteRequest.current && setLoading(false));
+  }, [login_key, getCookie]);
+
+  const loadData = () => {
+    loadSites();
+    loadMirrors();
   };
 
   useEffect(() => {
-    loadData();
-  }, [login_key]);
+    loadSites();
+    loadMirrors();
+  }, [loadSites, loadMirrors]);
+
+  useEffect(() => {
+    if (!getCookie("site_id")) setSelectedsite("");
+  }, [location.key, getCookie]);
 
   const handleSelectSite = (siteId) => {
     setSelectedsite(siteId);
@@ -114,92 +134,17 @@ export default function Setup() {
         </div>
       )}
 
-      {loading ? null : selectedsite && activeSiteObj ? (
+      {selectedsite && activeSiteObj ? (
         /* ============================================================ */
         /* LEVEL 2: INSIDE SELECTED SITE -> MIRRORS MANAGEMENT         */
         /* ============================================================ */
-        <div className="space-y-6">
-          {/* Breadcrumb Navigation Bar */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleBackToSites}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-neutral-100 text-black border border-neutral-200 text-xs font-bold rounded-full shadow-2xs transition-colors cursor-pointer"
-                title="Return to Sites Overview"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span>All Sites</span>
-              </button>
-              <span className="text-neutral-300 text-xs">/</span>
-              <span className="text-xs font-bold text-black truncate max-w-xs sm:max-w-md">
-                {activeSiteObj.site_name}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  setSiteToEdit(activeSiteObj);
-                  setIsAddSiteModalOpen(true);
-                }}
-                className="px-3.5 py-2 text-xs text-black bg-white hover:bg-neutral-100 border border-neutral-200 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 font-bold shadow-2xs"
-                title="Edit this location"
-              >
-                <svg className="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                <span>Edit Location</span>
-              </button>
-              <button
-                onClick={(e) => handleDeleteSite(activeSiteObj._id, activeSiteObj.site_name, e)}
-                className="px-3.5 py-2 text-xs text-black hover:text-red-600 bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-200 rounded-full transition-colors cursor-pointer font-bold shadow-2xs"
-                title="Delete this site"
-              >
-                Delete Site
-              </button>
-            </div>
-          </div>
-
-          {/* Active Site Header Card */}
-          <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-neutral-200 text-black flex items-center justify-center shrink-0 shadow-2xs">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h2 className="text-xl font-black text-black tracking-tight">
-                    {activeSiteObj.site_name}
-                  </h2>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black text-white">
-                    Active Location
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-500 mt-1 max-w-xl font-medium">
-                  {activeSiteObj.site_description || "Displays configured at this location"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <button
-                onClick={loadData}
-                title="Refresh site mirrors"
-                className="p-2.5 bg-white hover:bg-neutral-100 border border-neutral-200 rounded-xl text-black transition-colors cursor-pointer shrink-0 shadow-2xs"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Mirrors Grid inside this site */}
+        <div className="sp-detail">
           <MirrorListing
+            key={selectedsite}
+            description={activeSiteObj.site_description}
+            onBack={handleBackToSites}
+            onEdit={() => { setSiteToEdit(activeSiteObj); setIsAddSiteModalOpen(true); }}
+            onDelete={() => handleDeleteSite(activeSiteObj._id, activeSiteObj.site_name)}
             site_id={selectedsite}
             site_name={activeSiteObj.site_name}
             onCountChange={loadData}
@@ -218,7 +163,7 @@ export default function Setup() {
                   Configured Sites
                 </p>
                 <h3 className="text-2xl font-black text-black tracking-tight mt-1">
-                  {availableSiteList.length}
+                  {loading ? <Skeleton width={40} /> : sitesError ? "—" : availableSiteList.length}
                 </h3>
                 <p className="text-[11px] text-neutral-400 mt-0.5">Physical branches & locations</p>
               </div>
@@ -235,7 +180,7 @@ export default function Setup() {
                   Total Displays
                 </p>
                 <h3 className="text-2xl font-black text-black tracking-tight mt-1">
-                  {allMirrors.length}
+                  {mirrorsLoading ? <Skeleton width={40} /> : mirrorsError ? <button className="text-sm" onClick={loadMirrors}>Retry count</button> : allMirrors.length}
                 </h3>
                 <p className="text-[11px] text-neutral-400 mt-0.5">Smart mirrors & screens</p>
               </div>
@@ -276,7 +221,7 @@ export default function Setup() {
                 setSiteToEdit(null);
                 setIsAddSiteModalOpen(true);
               }}
-              disabled={isLimitReached}
+              disabled={loading || sitesError || isLimitReached}
               title={isLimitReached ? `Plan limit reached (${availableSiteList.length}/${maxSites} sites). Upgrade your plan to add more sites.` : undefined}
               className={`px-4 py-2.5 text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 isLimitReached
@@ -315,7 +260,9 @@ export default function Setup() {
           )}
 
           {/* Sites Grid converted to Google Drive style table */}
-          {filteredSites.length === 0 ? (
+          {loading ? <SkeletonRows label="Loading sites" /> : sitesError ? (
+            <p role="alert">Could not load sites. <button onClick={loadSites}>Retry</button></p>
+          ) : filteredSites.length === 0 ? (
             <div className="p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center">
               <div className="w-14 h-14 rounded-2xl bg-neutral-100 text-black flex items-center justify-center mb-3">
                 <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -392,7 +339,7 @@ export default function Setup() {
                               {site.site_name}
                             </span>
                             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
-                              {mirrorCount} {mirrorCount === 1 ? "Screen" : "Screens"}
+                              {mirrorsLoading ? <Skeleton width={72} /> : mirrorsError ? "—" : mirrorCount + (mirrorCount === 1 ? " Screen" : " Screens")}
                             </span>
                           </div>
                           {site.site_description && (
@@ -415,7 +362,7 @@ export default function Setup() {
 
                       {/* Assigned Displays Column */}
                       <div className="hidden sm:flex items-center w-32 shrink-0 text-xs text-neutral-500">
-                        <span>{mirrorCount} {mirrorCount === 1 ? "Mirror linked" : "Mirrors linked"}</span>
+                        {mirrorsLoading ? <Skeleton width={96} /> : <span>{mirrorsError ? "Count unavailable" : mirrorCount === 1 ? "1 Mirror linked" : mirrorCount + " Mirrors linked"}</span>}
                       </div>
 
                       {/* Actions Column */}

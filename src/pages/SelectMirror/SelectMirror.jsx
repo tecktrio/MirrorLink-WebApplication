@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from "react";
 import {
   ASSIGN_MIRROR_TO_SITE,
@@ -97,11 +98,11 @@ export default function SelectMirror({ site_id, handleclose, onMirrorAdded }) {
       <div>
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-            Available Unassigned Mirrors ({availableMirrorList.length})
+            Available Unassigned Mirrors ({loading ? <Skeleton width={22} /> : availableMirrorList.length})
           </p>
         </div>
 
-        {loading ? null : availableMirrorList.length === 0 ? (
+        {loading ? <SkeletonRows /> : availableMirrorList.length === 0 ? (
           <div className="p-6 bg-neutral-50 border border-neutral-200 rounded-xl text-center text-xs text-neutral-400">
             All your mirrors are already assigned, or no mirrors have been created yet.
           </div>

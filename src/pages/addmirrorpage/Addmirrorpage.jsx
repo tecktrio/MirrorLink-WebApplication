@@ -1,3 +1,4 @@
+import Skeleton from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from 'react'
 import Inputtextbox from '../../components/inputtextbox/Inputtextbox'
 import Submitbutton from '../../components/submitbutton/Submitbutton'
@@ -19,6 +20,7 @@ export default function Addmirrorpage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [maxMirrors, setMaxMirrors] = useState(1)
   const [currentMirrorsCount, setCurrentMirrorsCount] = useState(0)
+  const [checkingLimit, setCheckingLimit] = useState(true)
   const [isLimitReached, setIsLimitReached] = useState(false)
 
   useEffect(() => {
@@ -34,10 +36,12 @@ export default function Addmirrorpage() {
       .catch((err) => {
         console.error("Error checking mirror limits:", err)
       })
+      .finally(() => setCheckingLimit(false))
   }, [])
 
   const HandleSubmit = (e) => {
     e.preventDefault()
+    if (checkingLimit) return
     if (isLimitReached) {
       setIsError(true)
       setMessage(`Plan limit reached (${currentMirrorsCount}/${maxMirrors} screens). Please upgrade your plan to register more screens.`)
@@ -186,7 +190,7 @@ export default function Addmirrorpage() {
           Cancel
         </button>
         <div className='w-44'>
-          <Submitbutton text={isSubmitting ? "Registering..." : isLimitReached ? "Plan Limit Reached" : "Register Screen"} disabled={isSubmitting || isLimitReached} />
+          {checkingLimit ? <Skeleton height={40} label="Checking plan limit" /> : <Submitbutton text={isSubmitting ? "Registering..." : isLimitReached ? "Plan Limit Reached" : "Register Screen"} disabled={isSubmitting || isLimitReached} />}
         </div>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from "react";
 import {
   ASSIGN_CONTENT_TO_MIRROR,
@@ -98,9 +99,9 @@ export default function SelectContent({ mirror_id, existing_content_ids = [], ha
       {/* Available Contents */}
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
-          Available Media Library ({availableContentList.length})
+          Available Media Library ({loading ? <Skeleton width={22} /> : availableContentList.length})
         </p>
-        {loading ? null : availableContentList.length === 0 ? (
+        {loading ? <SkeletonRows /> : availableContentList.length === 0 ? (
           <div className="p-6 bg-neutral-50 border border-neutral-200 rounded-xl text-center text-xs text-neutral-400">
             All library items are already added to this mirror's playlist, or no media has been uploaded yet.
           </div>

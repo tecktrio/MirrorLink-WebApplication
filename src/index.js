@@ -1,19 +1,12 @@
 import { loadPublicQrFolder } from './pages/qr_codes/loadPublicQrFolder'
-import './components/HoldOn/HoldOn.css'
+
 
 const root = document.getElementById('root')
 const qrPath = window.location.pathname.match(/^\/qr\/([^/]+)\/?$/i)
 
-const loading = document.createElement('p')
-loading.setAttribute('role', 'status')
-loading.className = 'hold-on'
-loading.setAttribute('aria-label', 'Loading')
-root.append(loading)
-
 const showStartupError = () => {
-  loading.setAttribute('role', 'alert')
-  loading.removeAttribute('aria-label')
-  loading.textContent = 'Could not load this page. Refresh to try again.'
+  root.setAttribute('role', 'alert')
+  root.textContent = 'Could not load this page. Refresh to try again.'
 }
 
 if (qrPath) {
@@ -27,14 +20,12 @@ if (qrPath) {
   const assets = document.getElementById('dashboard-assets')
   if (assets) document.head.append(assets.content.cloneNode(true))
 
-  const mqtt = window.mqtt ? Promise.resolve() : new Promise(resolve => {
+  if (!window.mqtt) {
     const script = document.createElement('script')
     script.src = `${process.env.PUBLIC_URL || ''}/mqtt.min.js`
-    script.onload = resolve
-    script.onerror = resolve
     document.head.append(script)
-  })
-  Promise.all([import('./DashboardEntry'), mqtt])
-    .then(([{ mountDashboard }]) => mountDashboard(root))
+  }
+  import('./DashboardEntry')
+    .then(({ mountDashboard }) => mountDashboard(root))
     .catch(showStartupError)
 }

@@ -1,3 +1,4 @@
+import Skeleton from '../../components/Skeleton'
 import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ContentLibraryPicker from '../../components/ContentLibraryPicker/ContentLibraryPicker'
@@ -35,12 +36,12 @@ export default function ScreenLibraryImport() {
     }
   }
 
+  const ready = screen?.id === screenId
   return <div className="qr-workspace">
     {error && <p className="qr-error" role="alert">{error}</p>}
-    {screen?.id === screenId ? <ContentLibraryPicker key={screenId} title="Add from Global Library"
-      destination={screen.name} cancelPath={screenPath} loginKey={loginKey} busy={saving} onAdd={addItems}
-      existingItems={screen.items.map(item => ({ id: item._id, kind: item.is_menu ? 'menu' : 'media' }))} />
-      : error ? <Link className="qr-button" to={screenPath}>Back to screen</Link>
-        : null}
+    {!ready && error ? <Link className="qr-button" to={screenPath}>Back to screen</Link> :
+      <ContentLibraryPicker waitingForScreen={!ready} key={screenId} title="Add from Global Library"
+      destination={ready ? screen.name : <Skeleton width={140} />} cancelPath={screenPath} loginKey={loginKey} busy={saving} onAdd={addItems}
+      existingItems={ready ? screen.items.map(item => ({ id: item._id, kind: item.is_menu ? 'menu' : 'media' })) : []} />}
   </div>
 }

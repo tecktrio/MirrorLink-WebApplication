@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows, LoadingMedia } from '../Skeleton'
 import React, { useState } from 'react'
 import { isVideoMedia } from '../../utils/mediaThumbnail'
 
@@ -67,7 +68,7 @@ export default function AvailableMediaLibrary({
                 Screen Library
               </h3>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-neutral-200 text-neutral-700">
-                {contents.length} {contents.length === 1 ? 'item' : 'items'}
+                {loading ? <Skeleton width={36} /> : contents.length + (contents.length === 1 ? ' item' : ' items')}
               </span>
             </div>
             <p className="text-[10px] text-neutral-500">
@@ -134,7 +135,7 @@ export default function AvailableMediaLibrary({
 
       {/* Media Cards Grid Container */}
       <div className="p-2 overflow-y-auto max-h-[210px] min-h-[140px] flex-1 scrollbar-thin scrollbar-thumb-neutral-200">
-        {loading ? null : filteredItems.length === 0 ? (
+        {loading ? <SkeletonRows /> : filteredItems.length === 0 ? (
           <div className="p-8 text-center text-xs text-neutral-400 flex flex-col items-center justify-center gap-2 border border-dashed border-neutral-200 rounded-xl my-4">
             <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-lg">
               📁
@@ -182,7 +183,7 @@ export default function AvailableMediaLibrary({
                     </div>
                   ) : (
                     <div className="w-full h-full relative flex items-center justify-center bg-neutral-900">
-                      <img
+                      <LoadingMedia
                         src={item.thumbnail_url || item.preview_url || item.content_url}
                         alt={item.content_title || 'Media'}
                         loading="eager"

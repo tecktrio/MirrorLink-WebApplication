@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
@@ -6,11 +7,10 @@ import {
   LIST_QR_FOLDERS, SAVE_QR_FOLDER,
 } from '../../serverRequests/ServerRequests'
 import QrFrameEditor from './QrFrameEditor'
-import { createMatrix, downloadArtwork, presetFrame } from './qrArtwork'
+import { createMatrix, downloadArtwork, frameElements, presetFrame } from './qrArtwork'
 import ContentLibraryPicker, { FolderItemPreview, itemKey, useContentLibrary } from '../../components/ContentLibraryPicker/ContentLibraryPicker'
 import './QrCodes.css'
 
-const PAYMENT_SERVICES = ['Stripe', 'PayPal', 'Razorpay', 'MobilePay', 'Custom']
 const publicUrl = id => `${window.location.origin}/qr/${id}`
 
 const folderPath = id => `/qr-codes/${id}`
@@ -39,8 +39,8 @@ function FolderContents({ folder, loginKey, busy, onChange }) {
         const title = entry?.title || (loading || error ? 'Library item' : 'Unavailable library item')
         return <li key={key}>
           <div className="qr-file-details">
-            <FolderItemPreview entry={entry} />
-            <span><strong>{title}</strong><small>{entry?.type || item.kind}</small></span>
+            {loading && !entry ? <Skeleton width={42} height={42} /> : <FolderItemPreview entry={entry} />}
+            <span><strong>{loading && !entry ? <Skeleton width={128} /> : title}</strong><small>{entry?.type || item.kind}</small></span>
           </div>
           <button type="button" className="qr-button" disabled={busy} aria-label={`Remove ${title}`}
             onClick={() => onChange(folder.items.filter(ref => itemKey(ref) !== key))}>Remove</button>
@@ -48,30 +48,6 @@ function FolderContents({ folder, loginKey, busy, onChange }) {
       })}</ul> : <p className="qr-muted">This folder is empty.</p>}
     </section>
   </div>
-}
-
-function PaymentLinks({ payments, onChange }) {
-  const [service, setService] = useState(PAYMENT_SERVICES[0])
-  const update = (index, field, value) => onChange(payments.map((link, i) => i === index ? { ...link, [field]: value } : link))
-
-  return <section className="qr-panel">
-    <div><h3>Payment links</h3><p className="qr-muted">Add hosted checkout links from the services you use.</p></div>
-    {payments.map((link, index) => <div className="qr-payment-row" key={index}>
-      <label>Button text<input value={link.label} required maxLength={60}
-        onChange={event => update(index, 'label', event.target.value)} /></label>
-      <label>Checkout URL<input type="url" value={link.url} required maxLength={2048} placeholder="https://"
-        onChange={event => update(index, 'url', event.target.value)} /></label>
-      <button type="button" className="qr-button" onClick={() => onChange(payments.filter((_, i) => i !== index))}
-        aria-label={`Remove payment link ${index + 1}`}>Remove</button>
-    </div>)}
-    <div className="qr-payment-picker">
-      <label>Payment service<select value={service} onChange={event => setService(event.target.value)}>
-        {PAYMENT_SERVICES.map(option => <option key={option}>{option}</option>)}
-      </select></label>
-      <button type="button" className="qr-button" disabled={payments.length >= 10}
-        onClick={() => onChange([...payments, { label: service === 'Custom' ? 'Pay now' : `Pay with ${service}`, url: '' }])}>Add link</button>
-    </div>
-  </section>
 }
 
 function NewFolder({ busy, onSave }) {
@@ -96,34 +72,44 @@ function NewFolder({ busy, onSave }) {
 }
 
 function FolderQrSetup({ folder, busy, onSave, onDelete }) {
-  const [draft, setDraft] = useState(folder)
+  const [draft, setDraft] = useState(() => ({ ...folder, frame: { ...folder.frame, elements: frameElements(folder.frame) } }))
+  const [downloadError, setDownloadError] = useState('')
+  const [preparingImage, setPreparingImage] = useState(false)
   const url = publicUrl(folder._id)
   const matrix = useMemo(() => createMatrix(url), [url])
   const update = (field, value) => setDraft(current => ({ ...current, [field]: value }))
 
-  return <form className="qr-editor" onSubmit={event => { event.preventDefault(); onSave({ ...draft, items: folder.items }) }}>
+  const download = async framed => {
+    setDownloadError('')
+    try {
+      await downloadArtwork(matrix, draft.frame, draft.name, framed)
+    } catch (error) {
+      setDownloadError(error.message || 'Could not prepare artwork.')
+    }
+  }
+
+  return <form className="qr-editor" onSubmit={event => { event.preventDefault(); if (!preparingImage) onSave({ ...draft, items: folder.items }) }}>
     <header className="qr-panel qr-section-heading">
       <div><h1>QR setup</h1><p className="qr-muted">{folder.name}</p></div>
-      <button className="qr-button qr-primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save QR setup'}</button>
+      <button className="qr-button qr-primary" type="submit" disabled={busy || preparingImage}>{busy ? 'Saving…' : 'Save QR setup'}</button>
     </header>
     <fieldset disabled={busy} className="qr-editor-grid">
-      <div className="qr-editor">
+      <QrFrameEditor frame={draft.frame} matrix={matrix} onImporting={setPreparingImage} onChange={value => update('frame', value)}>
         <section className="qr-panel">
           <h2>Folder details</h2>
           <label>Folder name<input value={draft.name} maxLength={100} required onChange={event => update('name', event.target.value)} /></label>
           <a href={url} className="qr-public-link" target="_blank" rel="noreferrer">Launch QR preview ↗</a>
         </section>
-        <PaymentLinks payments={draft.payments} onChange={value => update('payments', value)} />
         <section className="qr-panel">
           <h2>Downloads</h2>
           <div className="qr-actions">
-            <button className="qr-button" type="button" onClick={() => downloadArtwork(matrix, null, draft.name)}>Download QR</button>
-            <button className="qr-button" type="button" onClick={() => downloadArtwork(matrix, draft.frame, draft.name)}>Download frame</button>
+            <button className="qr-button" type="button" onClick={() => download(false)}>Download QR</button>
+            <button className="qr-button" type="button" disabled={preparingImage} onClick={() => download(true)}>Download frame</button>
           </div>
+          {downloadError && <p role="alert">{downloadError}</p>}
           <div><button className="qr-button qr-danger" type="button" onClick={onDelete}>Delete folder</button></div>
         </section>
-      </div>
-      <QrFrameEditor frame={draft.frame} matrix={matrix} onChange={value => update('frame', value)} />
+      </QrFrameEditor>
     </fieldset>
   </form>
 }
@@ -200,7 +186,7 @@ export default function QrCodes() {
       : <p className="qr-status" role="status">{feedback.message}</p>)}
     {!folderId && <>
       <header className="qr-panel qr-section-heading">
-        <div><h1>QR Codes</h1><p className="qr-muted">Share library content and payment links using one QR code per folder.</p></div>
+        <div><h1>QR Codes</h1><p className="qr-muted">Share folder contents with one QR code per folder.</p></div>
         {!loading && !loadError && <Link className="qr-button qr-primary" to="/qr-codes/new">New folder</Link>}
       </header>
       {!loading && !loadError && <section className="qr-panel" aria-labelledby="qr-folders-heading">
@@ -212,7 +198,8 @@ export default function QrCodes() {
         )}</ul> : <p className="qr-muted">No saved folders yet.</p>}
       </section>}
     </>}
-    {creating && !loading && !loadError && <NewFolder busy={pending} onSave={save} />}
+    {loading && !creating && <SkeletonRows label="Loading folders" />}
+    {creating && !loadError && <NewFolder busy={pending || loading} onSave={save} />}
     {browsing && <>
       <header className="qr-panel qr-section-heading">
         <h1>{folder.name}</h1>

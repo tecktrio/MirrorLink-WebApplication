@@ -1,3 +1,4 @@
+import Skeleton from '../../components/Skeleton'
 import { fetchWithLoading } from '../../serverRequests/requestLoading';
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -27,6 +28,8 @@ export default function PricingPage() {
   const [countries, setCountries] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [plansLoading, setPlansLoading] = useState(true);
+  const [accountLoading, setAccountLoading] = useState(Boolean(Cookies.get("login_key")));
   const [isConverting, setIsConverting] = useState(false);
 
   const popupRef = useRef(null);
@@ -50,7 +53,7 @@ export default function PricingPage() {
       })
       .catch((err) => {
         console.warn("Could not load dynamic plan details:", err);
-      });
+      }).finally(() => setPlansLoading(false));
 
     const loginKey = Cookies.get("login_key");
     if (loginKey) {
@@ -60,7 +63,7 @@ export default function PricingPage() {
           if (res?.plan) setCurrentPlan(res.plan);
           setPlanActive(Boolean(res?.plan_active));
         })
-        .catch(() => { });
+        .catch(() => { }).finally(() => setAccountLoading(false));
     }
   }, []);
 
@@ -236,7 +239,7 @@ export default function PricingPage() {
               <div className="ml-country-search-wrap">
                 <input
                   type="text"
-                  className="ml-country-search-input"
+                  disabled={plansLoading} className="ml-country-search-input"
                   placeholder="Type to search country..."
                   value={searchQuery}
                   onFocus={() => setIsDropdownOpen(true)}
@@ -304,7 +307,7 @@ export default function PricingPage() {
                   <h2 id={paidPlan.plan_id}>{paidPlan.name}</h2>
                 </div>
                 <div className="ml-price-amount">
-                  <span>{price?.symbol || "₹"}</span>{isConverting ? "…" : amount}<small> / month</small>
+                  {plansLoading || isConverting ? <Skeleton width={92} /> : <><span>{price?.symbol || "₹"}</span>{amount}</>}<small> / month</small>
                 </div>
                 {price && price.currency !== "INR" && (
                   <div className="ml-conversion-footnote">
@@ -321,8 +324,8 @@ export default function PricingPage() {
                 </ul>
                 {Cookies.get("login_key") ? (
                   <button className={`ml-subscribe-button ${active ? "is-current" : ""}`} type="button"
-                    disabled={loading || active || isLowerPlan} onClick={() => startSubscription(paidPlan)}>
-                    {active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
+                    disabled={plansLoading || accountLoading || isConverting || loading || active || isLowerPlan} onClick={() => startSubscription(paidPlan)}>
+                    {accountLoading ? <Skeleton width={120} /> : active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
                   </button>
                 ) : (
                   <Link className="ml-subscribe-button" to="/login?next=/pricing">

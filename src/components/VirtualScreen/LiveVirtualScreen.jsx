@@ -1,3 +1,4 @@
+import Skeleton from '../Skeleton'
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js/light";
 import { SERVER_URL } from "../../serverRequests/apiUrl";
@@ -142,7 +143,7 @@ export default function LiveVirtualScreen({ mirrorId, mirror }) {
       <div className={expanded ? "relative flex min-h-0 flex-1 items-center justify-center" : "relative aspect-video overflow-hidden rounded-lg bg-black"}>
         <video ref={videoRef} autoPlay={!isPaused} muted playsInline
           aria-label="Live screen broadcast" className="h-full w-full bg-black object-contain" />
-        {!streamUrl && <div className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
+        {!feed || (streamUrl && !isPaused && playerState === "loading") ? <div className="absolute inset-0 opacity-25"><Skeleton height="100%" label="Connecting to stream" /></div> : !streamUrl && <div className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
           {status}
         </div>}
       </div>

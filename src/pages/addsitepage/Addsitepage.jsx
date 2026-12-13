@@ -1,3 +1,4 @@
+import Skeleton from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from 'react'
 import Inputtextbox from '../../components/inputtextbox/Inputtextbox'
 import Submitbutton from '../../components/submitbutton/Submitbutton'
@@ -16,6 +17,7 @@ export default function Addsitepage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [maxSites, setMaxSites] = useState(1)
   const [currentSitesCount, setCurrentSitesCount] = useState(0)
+  const [checkingLimit, setCheckingLimit] = useState(true)
   const [isLimitReached, setIsLimitReached] = useState(false)
   let navigate = useNavigate()
 
@@ -32,10 +34,12 @@ export default function Addsitepage() {
       .catch((err) => {
         console.error('Error checking site limits:', err)
       })
+      .finally(() => setCheckingLimit(false))
   }, [])
 
   const HandleSubmit = (e) => {
     e.preventDefault()
+    if (checkingLimit) return
     if (isLimitReached) {
       setIsError(true)
       setMessage(`Plan limit reached (${currentSitesCount}/${maxSites} sites). Please upgrade your plan to create more sites.`)
@@ -120,7 +124,7 @@ export default function Addsitepage() {
         >
           Cancel
         </button>
-        <Submitbutton text={isSubmitting ? 'Adding...' : isLimitReached ? 'Plan Limit Reached' : 'Add Site'} disabled={isSubmitting || isLimitReached} />
+        {checkingLimit ? <Skeleton height={40} label="Checking plan limit" /> : <Submitbutton text={isSubmitting ? 'Adding...' : isLimitReached ? 'Plan Limit Reached' : 'Add Site'} disabled={isSubmitting || isLimitReached} />}
       </div>
     </form>
   )

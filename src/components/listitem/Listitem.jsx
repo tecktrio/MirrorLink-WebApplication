@@ -1,3 +1,4 @@
+import { LoadingMedia } from '../Skeleton'
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -7,6 +8,7 @@ export default function Listitem({
   imageUrl,
   contentFormat,
   goto,
+  onOpen,
   onEdit,
   onDelete,
   onPlay,
@@ -36,7 +38,8 @@ export default function Listitem({
   const navigate = useNavigate();
 
   const handleCardClick = () => {
-    if (goto) navigate(goto);
+    if (onOpen) onOpen();
+    else if (goto) navigate(goto);
   };
 
   const isVideo = ['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'].includes((contentFormat || '').toLowerCase()) || (typeof imageUrl === 'string' && !!imageUrl.match(/\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/i));
@@ -53,7 +56,7 @@ export default function Listitem({
               </svg>
             </div>
           ) : (
-            <img
+            <LoadingMedia
               src={imageUrl}
               alt={title || "Preview"}
               className="w-full h-full object-cover"
@@ -111,9 +114,11 @@ export default function Listitem({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
+      tabIndex={onOpen ? 0 : undefined}
+      onKeyDown={e => { if (onOpen && e.target === e.currentTarget && e.key === "Enter") onOpen() }}
       onClick={handleCardClick}
       className={`group w-full flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-100 hover:bg-neutral-50/90 transition-colors select-none ${
-        goto ? 'cursor-pointer' : ''
+        goto || onOpen ? 'cursor-pointer' : ''
       } ${isDragging ? 'opacity-30 bg-neutral-100' : ''} ${
         isDragOver ? 'bg-neutral-100 border-b-2 border-black' : ''
       }`}

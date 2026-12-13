@@ -1,3 +1,4 @@
+import { LoadingMedia } from '../../components/Skeleton'
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -117,14 +118,17 @@ function Arrow({ diagonal = false }) {
   );
 }
 
-function HeroScreen() {
+function HeroVideo() {
   return (
     <div className="ml-hero-screen" aria-hidden="true">
-      <iframe
-        src={liveScreenUrl}
-        title="Live ScreenPilot display"
-        tabIndex={-1}
-        allow="autoplay"
+      <video
+        src="/hero.mp4"
+        poster="/hero.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
       />
     </div>
   );
@@ -173,7 +177,7 @@ export default function LandingPage() {
 
       <main id="top">
         <section className="ml-hero">
-          <HeroScreen />
+          <HeroVideo />
           <div className="ml-hero-copy">
             <h1>Your screens.<br /><span>In sync.</span></h1>
             <p className="ml-hero-description">Put the right content on every screen, wherever your business happens. Manage it all from one simple control panel.</p>
@@ -208,7 +212,7 @@ export default function LandingPage() {
             <div className="ml-mockup ml-mockup-large-tv">
               <div className="ml-mock-bezel">
                 <div className="ml-mock-screen">
-                  <iframe
+                  <LoadingMedia as="iframe"
                     src={liveScreenUrl}
                     title="Large TV Live Display"
                     className="w-full h-full border-0 pointer-events-none"
@@ -232,7 +236,7 @@ export default function LandingPage() {
             <div className="ml-mockup ml-mockup-small-tv">
               <div className="ml-mock-bezel">
                 <div className="ml-mock-screen">
-                  <iframe
+                  <LoadingMedia as="iframe"
                     src={liveScreenUrl}
                     title="Small TV Live Display"
                     className="w-full h-full border-0 pointer-events-none"
@@ -257,7 +261,7 @@ export default function LandingPage() {
               <div className="ml-mock-bezel ml-mock-mobile-bezel">
                 <div className="ml-mobile-camera-notch" />
                 <div className="ml-mock-screen">
-                  <iframe
+                  <LoadingMedia as="iframe"
                     src={liveScreenUrl}
                     title="Mobile Live Display"
                     className="w-full h-full border-0 pointer-events-none"
@@ -341,7 +345,7 @@ export default function LandingPage() {
             {clientStories.map((story) => (
               <article className="ml-story-card" key={story.id}>
                 <div className="ml-story-media">
-                  <img src={story.image} alt={story.imageAlt} loading="lazy" />
+                  <LoadingMedia src={story.image} alt={story.imageAlt} loading="lazy" />
                   <span className="ml-story-tag">{story.tag}</span>
                 </div>
                 <div className="ml-story-body">
@@ -438,7 +442,7 @@ export default function LandingPage() {
         <section className="ml-final-cta"><div><div className="ml-eyebrow"><span /> READY WHEN YOU ARE</div><h2>Let's get your screens<br />connected.</h2></div><div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try in your screen <Arrow diagonal /></a></div></section>
       </main>
 
-      <footer className="ml-footer"><a className="ml-brand" href="#top"><img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
+      <footer className="ml-footer"><a className="ml-brand" href="#top"><LoadingMedia src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
     </div>
   );
 }

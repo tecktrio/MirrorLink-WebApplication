@@ -1,0 +1,26 @@
+.ml-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 6px;
+  max-width: 100%;
+}
+.ml-skeleton, .ml-media-pending {
+  background-image: linear-gradient(105deg, #e8e4df 35%, #f8f6f3 50%, #e8e4df 65%);
+  background-size: 250% 100%;
+  animation: ml-shimmer 1.5s linear infinite;
+}
+@keyframes ml-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -65% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-skeleton, .ml-media-pending { animation: none; }
+}
+.ml-skeleton-rows { width: 100%; grid-column: 1 / -1; }
+.ml-skeleton-rows > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+}
+.ml-skeleton-rows > div > div { flex: 1; display: grid; gap: 8px; }

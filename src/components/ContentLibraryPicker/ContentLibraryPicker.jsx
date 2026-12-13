@@ -1,3 +1,4 @@
+import { SkeletonRows, LoadingMedia } from '../Skeleton'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GET_ALL_CONTENTS } from '../../serverRequests/ServerRequests'
@@ -17,7 +18,7 @@ export function FolderItemPreview({ entry, playable = false }) {
 
   return <span className="qr-file-preview" aria-hidden="true">
     {url && !video && failedUrl !== url
-      ? <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)} />
+      ? <LoadingMedia src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)} />
       : <span>{video ? '▶' : '—'}</span>}
   </span>
 }
@@ -48,7 +49,7 @@ export function useContentLibrary(loginKey) {
   return { library, loading, error }
 }
 
-export default function ContentLibraryPicker({ title, destination, cancelPath, existingItems, capacity = Infinity, limitMessage, loginKey, busy, onAdd }) {
+export default function ContentLibraryPicker({ waitingForScreen = false, title, destination, cancelPath, existingItems, capacity = Infinity, limitMessage, loginKey, busy, onAdd }) {
   const { library, loading, error } = useContentLibrary(loginKey)
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState([])
@@ -69,7 +70,7 @@ export default function ContentLibraryPicker({ title, destination, cancelPath, e
       <div><h1>{title}</h1><p className="qr-muted">{destination}</p></div>
       <div className="qr-actions">
         <Link className="qr-button" to={cancelPath}>Cancel</Link>
-        <button type="button" className="qr-button qr-primary" disabled={busy || !selected.length || selected.length > capacity}
+        <button type="button" className="qr-button qr-primary" disabled={waitingForScreen || busy || !selected.length || selected.length > capacity}
           onClick={() => onAdd(selected)}>{busy ? 'Adding…' : selected.length ? `Add selected (${selected.length})` : 'Add selected'}</button>
       </div>
     </header>
@@ -77,13 +78,14 @@ export default function ContentLibraryPicker({ title, destination, cancelPath, e
       <label>Search the content library<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
       {selected.length >= capacity && <p className="qr-muted">{limitMessage}</p>}
       {error && <p className="qr-error" role="alert">{error}</p>}
+      {loading && <SkeletonRows />}
       {!loading && !error && (available.length > 0 ? <ul className="qr-library-grid">{available.map(entry => {
         const key = itemKey(entry)
         const checked = selectedKeys.has(key)
         return <li className="qr-library-card" key={key} data-selected={checked}>
           <FolderItemPreview entry={entry} playable />
           <label>
-            <input type="checkbox" checked={checked} disabled={busy || (!checked && selected.length >= capacity)}
+            <input type="checkbox" checked={checked} disabled={waitingForScreen || busy || (!checked && selected.length >= capacity)}
               onChange={() => toggle(entry)} />
             <span><strong>{entry.title}</strong><small>{entry.type}</small></span>
           </label>

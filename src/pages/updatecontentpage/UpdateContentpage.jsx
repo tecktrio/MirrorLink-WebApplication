@@ -1,3 +1,4 @@
+import { SkeletonRows, LoadingMedia } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from "react";
 import { CookieContext } from "../../Contexts/CookieContext";
 import { GET_CONTENT_DETAILS } from "../../serverRequests/ServerRequests";
@@ -47,7 +48,7 @@ export default function UpdateContentpage() {
         )}
       </div>
 
-      {loading ? null : !content ? (
+      {loading ? <SkeletonRows /> : !content ? (
         <div className="p-12 text-center text-neutral-400 bg-white rounded-2xl border border-neutral-200">
           No content found or selected.
         </div>
@@ -63,7 +64,7 @@ export default function UpdateContentpage() {
                 autoPlay
               />
             ) : (
-              <img
+              <LoadingMedia
                 className="w-full max-h-[560px] object-contain"
                 src={content.content_url}
                 alt={content.content_title}

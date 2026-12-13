@@ -1,3 +1,4 @@
+import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Addbutton from '../../components/addbutton/Addbutton'
@@ -16,7 +17,7 @@ export default function ManageSites() {
   const [isLimitReached, setIsLimitReached] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [siteToEdit, setSiteToEdit] = useState(null)
-  const { getCookie } = useContext(CookieContext)
+  const { getCookie, setCookie } = useContext(CookieContext)
   const navigate = useNavigate()
 
   const loadSites = () => {
@@ -70,8 +71,8 @@ export default function ManageSites() {
         <Addbutton
           label='Add New Site'
           goto='/addsite'
-          disabled={isLimitReached}
-          disabledTooltip={`Plan limit reached (${sitelist.length}/${maxSites} sites). Upgrade your plan to add more sites.`}
+          disabled={loading || isLimitReached}
+          disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${sitelist.length}/${maxSites} sites). Upgrade your plan to add more sites.`}
           className='w-full sm:w-auto justify-center'
         />
       </div>
@@ -87,13 +88,13 @@ export default function ManageSites() {
       <div className='flex items-stretch sm:items-center justify-between gap-4 flex-col sm:flex-row'>
         <SearchBar data={sitelist} setSearch={setFilteredList} placeholder='Search sites by name or description...' />
         <span className='text-xs font-semibold text-slate-500 shrink-0'>
-          Showing {filteredList.length} of {sitelist.length} sites
+          {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {sitelist.length} sites</>}
         </span>
       </div>
 
       {/* List */}
       <div>
-        {loading ? null : filteredList.length === 0 ? (
+        {loading ? <SkeletonRows /> : filteredList.length === 0 ? (
           <div className='p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center'>
             <div className='w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
               <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -108,8 +109,8 @@ export default function ManageSites() {
               <Addbutton
                 label='Create Your First Site'
                 goto='/addsite'
-                disabled={isLimitReached}
-                disabledTooltip={`Plan limit reached (${sitelist.length}/${maxSites} sites). Upgrade your plan to add more sites.`}
+                disabled={loading || isLimitReached}
+                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${sitelist.length}/${maxSites} sites). Upgrade your plan to add more sites.`}
               />
             )}
           </div>
@@ -140,6 +141,7 @@ export default function ManageSites() {
                 <Listitem
                   key={data._id || key}
                   title={data.site_name}
+                  onOpen={() => { setCookie('site_id', data._id); navigate('/setup') }}
                   description={data.site_description || "No description provided"}
                   owner="me"
                   dateModified="Site Location"
