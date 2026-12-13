@@ -1,5 +1,6 @@
 import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import {
@@ -7,6 +8,9 @@ import {
   LIST_QR_FOLDERS, SAVE_QR_FOLDER,
 } from '../../serverRequests/ServerRequests'
 import QrFrameEditor from './QrFrameEditor'
+import { readFrameImage } from './qrFrameImages'
+import { PublicQrFolder } from './PublicQrFolder'
+import { loadPublicQrFolder } from './loadPublicQrFolder'
 import { createMatrix, downloadArtwork, frameElements, presetFrame } from './qrArtwork'
 import ContentLibraryPicker, { FolderItemPreview, itemKey, useContentLibrary } from '../../components/ContentLibraryPicker/ContentLibraryPicker'
 import './QrCodes.css'
@@ -71,13 +75,30 @@ function NewFolder({ busy, onSave }) {
   </form>
 }
 
-function FolderQrSetup({ folder, busy, onSave, onDelete }) {
+function FolderQrSetup({ folder, busy, onSave, onDelete, onPreview }) {
   const [draft, setDraft] = useState(() => ({ ...folder, frame: { ...folder.frame, elements: frameElements(folder.frame) } }))
   const [downloadError, setDownloadError] = useState('')
   const [preparingImage, setPreparingImage] = useState(false)
+  const [preparingLogo, setPreparingLogo] = useState(false)
+  const [logoError, setLogoError] = useState('')
   const url = publicUrl(folder._id)
   const matrix = useMemo(() => createMatrix(url), [url])
   const update = (field, value) => setDraft(current => ({ ...current, [field]: value }))
+
+  const chooseLoadingLogo = async event => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setLogoError('')
+    setPreparingLogo(true)
+    try {
+      update('loading_logo', await readFrameImage(file, true))
+    } catch (error) {
+      setLogoError(error.message || 'Could not prepare the logo.')
+    } finally {
+      setPreparingLogo(false)
+    }
+  }
 
   const download = async framed => {
     setDownloadError('')
@@ -88,17 +109,29 @@ function FolderQrSetup({ folder, busy, onSave, onDelete }) {
     }
   }
 
-  return <form className="qr-editor" onSubmit={event => { event.preventDefault(); if (!preparingImage) onSave({ ...draft, items: folder.items }) }}>
+  return <form className="qr-editor" onSubmit={event => { event.preventDefault(); if (!busy && !preparingImage && !preparingLogo) onSave({ ...draft, items: folder.items }) }}>
     <header className="qr-panel qr-section-heading">
       <div><h1>QR setup</h1><p className="qr-muted">{folder.name}</p></div>
-      <button className="qr-button qr-primary" type="submit" disabled={busy || preparingImage}>{busy ? 'Saving…' : 'Save QR setup'}</button>
+      <button className="qr-button qr-primary" type="submit" disabled={busy || preparingImage || preparingLogo}>{busy ? 'Saving…' : 'Save QR setup'}</button>
     </header>
     <fieldset disabled={busy} className="qr-editor-grid">
       <QrFrameEditor frame={draft.frame} matrix={matrix} onImporting={setPreparingImage} onChange={value => update('frame', value)}>
         <section className="qr-panel">
           <h2>Folder details</h2>
           <label>Folder name<input value={draft.name} maxLength={100} required onChange={event => update('name', event.target.value)} /></label>
-          <a href={url} className="qr-public-link" target="_blank" rel="noreferrer">Launch QR preview ↗</a>
+          <button type="button" className="qr-button" onClick={onPreview}>Launch QR preview ↗</button>
+        </section>
+        <section className="qr-panel">
+          <h2>Viewer loading logo</h2>
+          <p className="qr-muted">Shown above the loading icon while visitors wait for an image or video.</p>
+          {draft.loading_logo && <img src={draft.loading_logo} alt="Loading logo preview" width="96" height="64" style={{ objectFit: 'contain' }} />}
+          <label>{draft.loading_logo ? 'Replace logo' : 'Upload business logo'}
+            <input type="file" accept="image/png,image/jpeg" disabled={preparingLogo} onChange={chooseLoadingLogo} />
+          </label>
+          {draft.loading_logo && <div><button className="qr-button" type="button" disabled={preparingLogo}
+            onClick={() => { setLogoError(''); update('loading_logo', '') }}>Remove logo</button></div>}
+          {preparingLogo && <p role="status">Preparing logo…</p>}
+          {logoError && <p role="alert">{logoError}</p>}
         </section>
         <section className="qr-panel">
           <h2>Downloads</h2>
@@ -124,12 +157,38 @@ export default function QrCodes() {
   const [loadError, setLoadError] = useState('')
   const [pending, setPending] = useState(false)
   const [feedback, setFeedback] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const previewDialog = useRef(null)
+  const previewStage = useRef(null)
   const page = folderId ? folderPath(folderId) + (section ? `/${section}` : '') : '/qr-codes'
   const folder = folders.find(entry => entry._id === folderId)
   const creating = folderId === 'new' && !section
   const editing = Boolean(folder && section === 'setup')
   const browsing = Boolean(folder && !section)
   const adding = Boolean(folder && section === 'library')
+
+  const launchPreview = () => {
+    if (!previewDialog.current?.showModal) {
+      window.open(publicUrl(folderId), '_blank', 'noopener,noreferrer')
+      return
+    }
+    previewDialog.current.showModal()
+    // Keep the fullscreen request in the launch click, before fetching media.
+    if (document.fullscreenEnabled) {
+      previewStage.current.requestFullscreen().catch(() => {})
+    }
+    setPreview({
+      id: folderId,
+      result: loadPublicQrFolder(folderId).then(folder => ({ folder }), error => ({ error })),
+    })
+  }
+
+  const finishPreview = () => {
+    if (document.fullscreenElement === previewStage.current) {
+      document.exitFullscreen().catch(() => {})
+    }
+    setPreview(null)
+  }
 
   useEffect(() => {
     let active = true
@@ -204,7 +263,7 @@ export default function QrCodes() {
       <header className="qr-panel qr-section-heading">
         <h1>{folder.name}</h1>
         <div className="qr-actions">
-          <a className="qr-button" href={publicUrl(folderId)} target="_blank" rel="noreferrer">Launch QR preview ↗</a>
+          <button type="button" className="qr-button" onClick={launchPreview}>Launch QR preview ↗</button>
           <Link className="qr-button qr-primary" to={`${folderPath(folderId)}/setup`}>Update QR setup</Link>
         </div>
       </header>
@@ -214,8 +273,16 @@ export default function QrCodes() {
       cancelPath={folderPath(folderId)} existingItems={folder.items} capacity={Math.max(0, 100 - folder.items.length)}
       limitMessage="This folder can hold up to 100 items." loginKey={loginKey} busy={pending}
       onAdd={items => save({ ...folder, items: [...folder.items, ...items] })} />}
-    {editing && <FolderQrSetup key={folderId} folder={folder} busy={pending} onSave={save} onDelete={removeFolder} />}
+    {editing && <FolderQrSetup key={folderId} folder={folder} busy={pending} onSave={save} onDelete={removeFolder} onPreview={launchPreview} />}
     {folderId && !loading && !loadError && !creating && !browsing && !editing && !adding &&
       <section className="qr-panel"><h1>QR folder unavailable</h1><Link className="qr-public-link" to="/qr-codes">Back to folders</Link></section>}
+    {createPortal(
+      <dialog ref={previewDialog} className="qr-preview-dialog" aria-label="QR folder preview" onClose={finishPreview}>
+        <div ref={previewStage} className="qr-preview-stage">
+          {preview && <PublicQrFolder folderId={preview.id} initialResult={preview.result} fullscreenTarget={previewStage} />}
+          <button type="button" className="qr-fullscreen-button qr-preview-close" aria-label="Close QR preview"
+            onClick={() => previewDialog.current.close()}>×</button>
+        </div>
+      </dialog>, document.body)}
   </div>
 }

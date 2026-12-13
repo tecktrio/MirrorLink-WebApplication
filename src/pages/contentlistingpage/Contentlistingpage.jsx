@@ -521,7 +521,7 @@ export default function Contentlistingpage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
         {/* Left: Timeslot Schedule Feature Bar */}
         <div className="lg:col-span-7 xl:col-span-7">
-          <div className='bg-white p-3 sm:p-3.5 rounded-xl border border-neutral-200 space-y-2 shadow-2xs h-full flex flex-col justify-between'>
+          <div className='screen-setup-section p-3 sm:p-3.5 space-y-2 h-full flex flex-col justify-between'>
             <div className='flex items-center justify-between flex-wrap gap-2'>
               <div className='flex items-center gap-2'>
                 <button
@@ -648,7 +648,7 @@ export default function Contentlistingpage() {
 
         {/* Right: Display Stream URL & Launch Actions */}
         <div className="lg:col-span-5 xl:col-span-5">
-          <div className="bg-white border border-neutral-200 rounded-xl p-3 sm:p-3.5 space-y-2 shadow-2xs h-full flex flex-col justify-between">
+          <div className="screen-setup-section p-3 sm:p-3.5 space-y-2 h-full flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs font-bold text-black px-0.5 gap-2">
               <span className="font-['Uber_Move'] font-bold shrink-0">Display Stream</span>
               <div className="flex items-center gap-1.5 shrink-0">

@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="theme-color" content="#2A1810" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg?v=original" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
 
     <!-- Primary SEO Meta Tags -->
     <title>ScreenPilot by Bigburry | Cloud Digital Signage & Screen Management</title>
@@ -99,7 +102,6 @@
       }
     </script>
     <template id="dashboard-assets">
-      <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg">
       <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo.png">
       <link rel="manifest" href="%PUBLIC_URL%/manifest.json">
       <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +160,10 @@
         background-color: #ffffff;
         color: #000000;
         -webkit-font-smoothing: antialiased;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body { background-color: #090909; color: #f4f6f4; }
       }
 
       h1, h2, h3, h4, h5, h6, .font-heading, .ml-brand, .ml-console-brand {

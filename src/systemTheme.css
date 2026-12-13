@@ -1,0 +1,338 @@
+/* Shared light palette. The media query below updates these tokens with the OS. */
+:root {
+  --theme-canvas: #fff;
+  --theme-surface: #fff;
+  --theme-hover: #edf7ef;
+  --theme-muted: #515b55;
+  --theme-text: #17221b;
+  --theme-accent: #14643b;
+  --theme-divider: #a9d5b5;
+  --sp-accent: #17643d;
+  --sp-canvas: var(--theme-canvas);
+  --sp-line: #d8e1da;
+  --sp-wash: #f5f8f5;
+  --sp-ink: var(--theme-text);
+}
+
+body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
+.ml-privacy-page, .ml-privacy-shell {
+  background-color: var(--theme-canvas);
+  color: var(--theme-text);
+}
+
+.ml-console :is(.ml-console-brand, .ml-console-nav a, h1, h2, h3, h4, h5, h6),
+.ml-landing :is(.ml-section-head, .ml-stories-head, .ml-plan-intro, .ml-final-cta) :is(h1, h2, h3),
+.ml-auth-intro h1, .ml-auth-card h2, .ml-price-heading h1, .ml-privacy-hero h1 {
+  color: var(--theme-text);
+}
+
+.ml-console .text-black { color: var(--theme-text) !important; }
+
+.ml-console :is(.ml-console-header, .ml-console-footer),
+.ml-landing .ml-footer {
+  border-color: var(--theme-divider);
+}
+
+.ml-console .ml-console-nav a[aria-current="page"],
+.ml-console:has(.sp-detail) .ml-console-nav a[href="/manage_sites"] {
+  color: var(--theme-accent);
+  border-bottom-color: var(--theme-accent);
+}
+
+.ml-console .ml-explore-banner a,
+.ml-console-main :is(.qr-public-link, .qr-breadcrumb a),
+.ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
+.ml-landing .ml-text-link,
+.ml-privacy-shell .ml-privacy-section a {
+  color: var(--theme-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--theme-accent);
+  text-underline-offset: .22em;
+}
+
+.ml-console-brand > span,
+.ml-price-brand > span,
+.ml-console-main .qr-primary,
+.ml-console-main :is(button.bg-black, a.bg-black, button.bg-neutral-900),
+.ml-auth-card .ml-auth-submit,
+.ml-pricing-page .ml-price-card .ml-button-dark {
+  background-color: var(--sp-accent) !important;
+  color: white !important;
+}
+
+.ml-landing :is(.ml-applications, .ml-stories, .ml-plan, .ml-final-cta, .ml-simulation-section) {
+  background: var(--theme-canvas);
+}
+
+.ml-landing :is(.ml-app-grid > .ml-app-card, .ml-story-card, .ml-plan-card),
+.ml-pricing-page .ml-price-card {
+  border: 0;
+  box-shadow: none;
+}
+
+.ml-console-main :is(.sp-summary, .sp-list, .sp-empty, .qr-workspace .qr-panel, .ml-subscription-card) {
+  border-width: 0;
+  border-radius: 0 !important;
+  background-color: transparent;
+}
+
+.ml-console-main :is(.sp-summary, .sp-heading, .qr-section-heading, .screen-setup-section),
+.ml-landing :is(.ml-section-head, .ml-stories-head, .ml-plan-intro) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-divider) !important;
+}
+
+.ml-console-main :is(.sp-row, .qr-file-list li, .ml-subscription-details > div),
+.ml-privacy-shell .ml-privacy-section + .ml-privacy-section {
+  border-color: var(--theme-divider) !important;
+}
+
+.ml-console-main :is(.sp-row, .qr-file-list li) {
+  border-width: 0 0 1px;
+  border-radius: 0 !important;
+  background-color: transparent;
+}
+
+.ml-console-main .sp-row:last-child { border-bottom-width: 0; }
+.ml-console-main .sp-row .sp-identity { border-bottom-width: 0 !important; }
+
+.ml-console-main :is(.sp-summary, .sp-list, .sp-empty, .ml-subscription-card),
+.ml-privacy-shell .ml-privacy-card {
+  box-shadow: none;
+}
+
+.ml-console-main :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--sp-accent);
+}
+
+.ml-console-main :is(input, select, textarea, button, a):focus-visible {
+  outline-color: var(--theme-accent);
+}
+
+@media (max-width: 767px) {
+  .ml-console-main .divide-y > .group {
+    border-width: 1px 0 0;
+    border-color: var(--theme-divider) !important;
+    border-radius: 0 !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --theme-canvas: #090909;
+    --theme-surface: #151515;
+    --theme-raised: #202020;
+    --theme-line: #3b3b3b;
+    --theme-text: #f4f6f4;
+    --theme-muted: #b7bdb9;
+    --theme-accent: #80e4a0;
+    --theme-divider: #346548;
+    --theme-hover: #252525;
+    --sp-accent: #1d7848;
+    --theme-danger: #ffb4ad;
+    --theme-danger-bg: #482522;
+    --theme-success: #a6dfbd;
+    --theme-success-bg: #21382c;
+    --theme-warning: #f5d599;
+    --theme-warning-bg: #42321e;
+    --theme-info: #dfc5ff;
+    --theme-info-bg: #352748;
+    --sp-ink: var(--theme-text);
+    --sp-wash: var(--theme-raised);
+    --sp-line: var(--theme-line);
+    --sp-canvas: var(--theme-canvas);
+  }
+
+  body,
+  .ml-console,
+  .ml-landing,
+  .ml-auth-page,
+  .ml-pricing-page,
+  .ml-privacy-shell,
+  .ml-privacy-page,
+  .bg-\[\#f4f4f2\] {
+    background-color: var(--theme-canvas);
+    color: var(--theme-text);
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-heading,
+  .ml-console :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+  }
+
+  .bg-white,
+  [class^="bg-white/"], [class*=" bg-white/"],
+  .bg-neutral-50, .bg-slate-50,
+  [class^="bg-neutral-50/"], [class*=" bg-neutral-50/"],
+  .bg-gray-50,
+  .ml-console-main [class*="bg-neutral-50"],
+  .ml-console-main [class*="bg-slate-50"] {
+    background-color: var(--theme-surface) !important;
+  }
+
+  .bg-neutral-100, .bg-neutral-200,
+  [class^="bg-neutral-100/"], [class*=" bg-neutral-100/"],
+  [class^="bg-neutral-200/"], [class*=" bg-neutral-200/"],
+  .bg-neutral-300, .bg-slate-100,
+  .hover\:bg-neutral-50:hover, .hover\:bg-neutral-100:hover,
+  .hover\:bg-neutral-200:hover, .hover\:bg-neutral-300:hover,
+  [class*="hover:bg-neutral-100/"]:hover, [class*="hover:bg-neutral-200/"]:hover {
+    background-color: var(--theme-raised) !important;
+  }
+
+  .text-black,
+  .hover\:text-black:hover,
+  .group:hover .group-hover\:text-black,
+  .text-neutral-700, .text-neutral-800, .text-neutral-900,
+  .text-slate-700, .text-slate-800, .text-slate-900,
+  .text-gray-700 {
+    color: var(--theme-text) !important;
+  }
+
+  .text-neutral-400, .text-neutral-500, .text-neutral-600,
+  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400,
+  input::placeholder, textarea::placeholder {
+    color: var(--theme-muted);
+  }
+
+  .border, .border-t, .border-b, .border-l, .border-r,
+  [class*="border-neutral-"], [class*="border-slate-"], .border-gray-300,
+  .ml-console-main [class*="border-neutral-"],
+  .ml-console-main [class*="border-slate-"],
+  [class*="divide-neutral-"] > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--theme-line) !important;
+  }
+
+  .border-black, .focus\:border-black:focus { border-color: var(--theme-accent) !important; }
+  .ring-black, .focus\:ring-black:focus { --tw-ring-color: var(--theme-accent); }
+  :focus-visible { outline-color: var(--theme-accent); }
+  ::-webkit-scrollbar-thumb { background: var(--theme-line); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--theme-muted); }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea, select {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+  }
+
+  .bg-red-50, .bg-red-100, .qr-error, .ml-login-error, .ml-message-error,
+  .ml-console .ml-subscription-error, .ml-console .ml-subscription-status.is-inactive {
+    background-color: var(--theme-danger-bg) !important;
+    color: var(--theme-danger) !important;
+  }
+  .bg-emerald-50, .bg-emerald-100, .bg-green-50, .qr-status, .ml-message-success,
+  .ml-console .ml-subscription-pill.is-active {
+    background-color: var(--theme-success-bg) !important;
+    color: var(--theme-success) !important;
+  }
+  .bg-amber-50, .ml-console-main .bg-amber-50, .ml-subscription-notice, .ml-auth-message {
+    background-color: var(--theme-warning-bg);
+    color: var(--theme-warning);
+  }
+  .bg-violet-50, .bg-violet-100, .ml-message-info {
+    background-color: var(--theme-info-bg);
+    color: var(--theme-info);
+  }
+  :is(.text-red-500, .text-red-600, .text-red-700, .sp-delete, .qr-danger) { color: var(--theme-danger); }
+  :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-700) { color: var(--theme-success); }
+  :is(.text-amber-600, .text-amber-800, .text-amber-900, .text-amber-950) { color: var(--theme-warning); }
+  :is(.text-violet-700, .text-violet-800) { color: var(--theme-info); }
+  :is(.border-red-200, .border-amber-200, .border-amber-300, .border-emerald-200, .border-green-200) { border-color: var(--theme-line); }
+
+  .ml-console-header, .ml-console-footer, .ml-console-plan-status,
+  .ml-console-plan-status:is(.is-active, .is-inactive),
+  .ml-account-panel, .ml-auth-card, .ml-privacy-card, .ml-price-card,
+  .ml-country-search-input, .ml-price-nav, .ml-price-foot,
+  .ml-subscription-card, .ml-subscription-status,
+  .sp-summary, .sp-empty, .sp-list, .sp-warning, .sp-filters label,
+  .sp-location :is(button, summary, details),
+  .qr-workspace :is(.qr-panel, .qr-folder-button, .qr-button, .qr-library-card, input, select),
+  .hold-on-upload, .hold-on-upload-control {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-line);
+    color: var(--theme-text);
+  }
+
+  .ml-console :is(.ml-console-brand, .ml-console-nav a, .ml-console-footer a, .ml-account-name),
+  .ml-auth-card :is(h2, label, .ml-auth-field > span, .ml-auth-caption strong),
+  .ml-pricing-page :is(h1, h2, .ml-price-amount, .ml-price-brand, .ml-price-nav a),
+  .ml-privacy-shell :is(h1, h2, strong),
+  .ml-subscription-page :is(strong, .ml-subscription-price),
+  .qr-workspace :is(.qr-panel label, .qr-breadcrumb [aria-current="page"]) {
+    color: var(--theme-text);
+  }
+
+  .ml-console :is(.ml-console-footer, .ml-explore-banner, .ml-explore-banner > span > b),
+  .ml-auth-page :is(.ml-auth-caption, .ml-auth-foot, .ml-hero-note, .ml-footer),
+  .ml-pricing-page :is(.ml-price-heading p, .ml-price-tax, .ml-price-kicker, .ml-price-terms, .ml-included, li),
+  .ml-privacy-shell :is(.ml-privacy-meta, .ml-privacy-section p, .ml-privacy-section li),
+  .ml-subscription-page :is(.ml-subscription-heading p, .ml-subscription-kicker, .ml-subscription-details > div > span, .ml-subscription-details > div > small, .ml-subscription-reference, .ml-subscription-footnote),
+  .sp-location :is(p, .sp-description, .sp-spec span),
+  .qr-workspace :is(.qr-muted, .qr-folder-button small, .qr-items small, .qr-library-card small, .qr-text-controls label > span) {
+    color: var(--theme-muted);
+  }
+
+  .ml-console .ml-console-nav a[aria-current="page"],
+  .ml-console .ml-explore-banner a,
+  .ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
+  .qr-workspace :is(.qr-public-link, .qr-breadcrumb a, .qr-folder-button svg),
+  .sp-location .sp-metrics code {
+    color: var(--theme-accent);
+  }
+
+  .ml-explore-banner, .ml-auth-code-button, .ml-price-card.is-featured,
+  .ml-price-card.is-active-plan, .ml-country-selector, .ml-subscription-details > div:nth-child(even),
+  .sp-identity i, .sp-columns, .sp-columns button, .sp-heading small,
+  .qr-workspace :is(.qr-file-preview, .qr-library-card[data-selected="true"]) {
+    background-color: var(--theme-raised);
+    border-color: var(--theme-line);
+    color: var(--theme-text);
+  }
+
+  .ml-console .ml-console-plan-status:is(.is-active, .is-inactive) { border-color: var(--theme-line); }
+  .ml-console .sp-location :is(button, summary):hover,
+  .qr-workspace :is(.qr-button, .qr-folder-button):hover { background-color: var(--theme-hover); }
+  .ml-console .sp-location .sp-primary,
+  .ml-console .qr-workspace .qr-primary { background-color: var(--sp-accent); color: white; }
+  .ml-console .sp-location button:disabled { background-color: var(--theme-raised); color: var(--theme-muted); }
+  .ml-console-main .overflow-hidden:has(> .divide-y > .group),
+  .ml-console-main .overflow-hidden:has(> .divide-y > .group) > .divide-y > .group {
+    background-color: var(--theme-surface);
+  }
+
+  .ml-landing {
+    --ml-black: var(--theme-text);
+    --ml-muted: var(--theme-muted);
+    --ml-line: var(--theme-line);
+    --ml-glass-fill: var(--theme-surface);
+    --ml-glass-edge: var(--theme-line);
+    --ml-glass-shadow: none;
+  }
+
+  .ml-landing :is(.ml-applications, .ml-stories, .ml-plan, .ml-final-cta, .ml-simulation-section, .ml-proof, .ml-footer) {
+    background: var(--theme-canvas) !important;
+    border-color: var(--theme-line);
+    color: var(--theme-text);
+  }
+
+  .ml-landing :is(.ml-plan-card, .ml-card-icon, .ml-story-tag, .ml-story-author) {
+    background-color: var(--theme-raised);
+    border-color: var(--theme-line);
+  }
+
+  .ml-landing :is(.ml-section-head, .ml-stories-head, .ml-story-body, .ml-plan-intro, .ml-plan-card, .ml-sim-header, .ml-final-cta, .ml-footer)
+    :is(h2, h3, strong, .ml-brand, .ml-plan-price, .ml-story-quote, .ml-story-metric) { color: var(--theme-text); }
+
+  .ml-landing :is(.ml-section-head > p, .ml-stories-sub, .ml-app-card > p, .ml-story-meta, .ml-plan-intro > p,
+    .ml-plan-label, .ml-plan-card li, .ml-plan-caption, .ml-plan-footnote, .ml-footer a, .ml-footer > span,
+    .ml-eyebrow, .ml-card-tag, .ml-card-number, .ml-footer-credit) { color: var(--theme-muted); }
+
+  .ml-landing :is(.ml-app-card > a, .ml-demo-copy-btn, .ml-demo-launch-btn, .ml-text-link, .ml-final-actions .ml-button) {
+    color: var(--theme-text) !important;
+  }
+
+  .ml-skeleton, .ml-media-pending {
+    background-image: linear-gradient(105deg, var(--theme-raised) 35%, var(--theme-hover) 50%, var(--theme-raised) 65%);
+  }
+}

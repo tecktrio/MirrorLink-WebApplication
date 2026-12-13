@@ -2,17 +2,22 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
 .qr-public-page, .qr-public-page * { box-sizing: border-box; }
 .qr-public-page, .qr-public-page h1, .qr-public-page h2, .qr-public-page button { font-family: system-ui, sans-serif; }
-.qr-public-page { color: #202322; }
+.qr-public-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background: #2a1810;
+}
 .qr-public-page h1, .qr-public-page h2, .qr-public-page p { margin: 0; overflow-wrap: anywhere; }
 .qr-public-page h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
 .qr-public-page h2 { font-size: 1.125rem; }
-.qr-public-page .qr-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #e6cfc5; border-radius: 4px; background: #fff; }
+.qr-public-page .qr-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #e6cfc5; border-radius: 4px; background: #fff; color: #202322; }
 .qr-public-page .qr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .qr-public-page .qr-button { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 12px; border: 0; border-radius: 4px; text-decoration: none; color: #fff; background: #8b503b; }
-.qr-public-page .qr-muted { color: #595959; }
+.qr-public-page .qr-muted { color: #efe5d8; }
 
-.qr-public-page { min-height: 100vh; background: #f7f7f9; }
-.qr-public-inner { display: grid; }
+.qr-public-inner { display: grid; height: 100%; align-content: center; justify-items: center; }
 .qr-public-sr-only {
   position: absolute;
   width: 1px;
@@ -23,14 +28,56 @@ body { margin: 0; }
 }
 .qr-public-viewer {
   position: relative;
-  height: 100vh;
-  height: 100dvh;
-  background: #000;
+  width: 100%;
+  height: 100%;
+  background: #2a1810;
 }
-.qr-public-slide { width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+.qr-public-inner:has(.qr-public-viewer) { display: block; }
+.qr-fullscreen-button {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6cfc5;
+  border-radius: 50%;
+  background: #2a1810;
+  color: #fff;
+  cursor: pointer;
+}
+.qr-fullscreen-message { position: absolute; top: 64px; right: 12px; padding: 8px 12px; background: #2a1810; }
+.qr-preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #2a1810;
+}
+.qr-preview-stage { position: relative; width: 100%; height: 100%; background: #2a1810; }
+.qr-fullscreen-button.qr-preview-close { right: auto; left: max(12px, env(safe-area-inset-left)); font-size: 24px; }
+.qr-public-slide { width: 100%; height: 100%; touch-action: manipulation; }
 .qr-public-slide img, .qr-public-slide video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qr-public-slide img { user-select: none; -webkit-user-drag: none; }
-.qr-image-loading { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+.qr-media-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.qr-media-loading-stack { display: grid; justify-items: center; gap: 16px; }
+.qr-public-slide img.qr-media-logo { width: min(160px, 45vw); height: 72px; object-fit: contain; }
+.qr-media-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #ffffff66;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: qr-media-spin .8s linear infinite;
+}
+@keyframes qr-media-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qr-media-spinner { animation: none; } }
 .qr-media-error {
   display: flex;
   height: 100%;
@@ -69,6 +116,14 @@ body { margin: 0; }
   color: #fff;
   font-size: 1.25rem;
 }
-.qr-slide-arrow:hover { background: #333; }
+.qr-slide-arrow:hover { background: #6c3826; }
 .qr-slide-arrow:disabled { visibility: hidden; }
 
+
+@media (prefers-color-scheme: dark) {
+  .qr-public-page .qr-panel, .qr-slide-nav {
+    background-color: #151515;
+    border-color: #346548;
+    color: #f4f6f4;
+  }
+}
