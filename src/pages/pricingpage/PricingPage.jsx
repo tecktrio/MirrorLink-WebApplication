@@ -125,14 +125,6 @@ export default function PricingPage() {
       navigate("/login?next=/pricing");
       return;
     }
-    const popup = window.open("about:blank", "ScreenPilotAutopay", "width=520,height=760");
-    if (!popup || popup.closed) {
-      setMessage("Allow popups to open autopay checkout.");
-      setMessageType("error");
-      return;
-    }
-    popup.opener = null;
-    popupRef.current = popup;
     setLoading(true);
     setMessage("");
 
@@ -148,7 +140,9 @@ export default function PricingPage() {
         cleanupPopup();
         setLoading(false);
         if (result.subscription) setCurrentSubscription(result.subscription);
-        setMessageType("info");
+        if (result.plan) setCurrentPlan(result.plan);
+        if (result.plan_active === true) setPlanActive(true);
+        setMessageType(result.plan_active ? "success" : "info");
         setMessage(result.status_text || "Your subscription is already set up.");
         return;
       }
@@ -156,6 +150,13 @@ export default function PricingPage() {
       if (checkout.protocol !== "https:" || !["rzp.io", "razorpay.com", "checkout.razorpay.com"].includes(checkout.host)) {
         throw new Error("Unexpected autopay checkout provider.");
       }
+      const popup = window.open("about:blank", "ScreenPilotAutopay", "width=520,height=760");
+      if (!popup || popup.closed) {
+        window.location.assign(checkout.href);
+        return;
+      }
+      popup.opener = null;
+      popupRef.current = popup;
       popup.location.replace(checkout.href);
       setMessageType("info");
       setMessage("Authorize monthly autopay in Razorpay to activate your plan.");
@@ -199,7 +200,7 @@ export default function PricingPage() {
 
   const activePlanId = planActive ? (currentPlan?.plan_id || currentSubscription?.plan_id) : null;
   const activePlanAmount = planActive ? Number(currentPlan?.amount ?? currentSubscription?.amount ?? 0) : 0;
-  const displayedPlans = (plans.length ? plans : paidTiers).filter((p) => Number(p.amount || 0) > 0);
+  const displayedPlans = plans.length ? plans : paidTiers;
 
   return (
     <div className="ml-pricing-page">
@@ -217,7 +218,7 @@ export default function PricingPage() {
         <div className="ml-price-heading">
           <span>SIMPLE, TRANSPARENT PRICING</span>
           <h1>Plans built for every stage.</h1>
-          <p>Start at ₹1 per month for one screen, add a second with Standard, or manage unlimited sites and screens with Business.</p>
+          <p>Choose a plan based on how many sites and screens you manage.</p>
         </div>
 
         {message && (
@@ -290,49 +291,50 @@ export default function PricingPage() {
 
         <div className="ml-plans-grid">
           {displayedPlans.map((tier) => {
-            const paidPlan = {
+            const listedPlan = {
               ...paidTiers.find((t) => t.plan_id === tier.plan_id),
               ...tier,
             };
+            const requiresCheckout = tier.requires_checkout ?? (Number(listedPlan.amount || 0) > 0);
             const price = tier?.conversion;
-            const amount = Number(price?.converted_amount ?? paidPlan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
-            const active = activePlanId === paidPlan.plan_id;
-            const isLowerPlan = Boolean(activePlanId && activePlanAmount > 0 && Number(paidPlan.amount || 0) < activePlanAmount);
-            const isUpgrade = Boolean(activePlanId && activePlanAmount > 0 && Number(paidPlan.amount || 0) > activePlanAmount);
-            const featured = paidPlan.plan_id === BUSINESS_ID;
+            const amount = Number(price?.converted_amount ?? listedPlan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
+            const active = activePlanId === listedPlan.plan_id;
+            const isLowerPlan = Boolean(activePlanId && activePlanAmount > 0 && Number(listedPlan.amount || 0) < activePlanAmount);
+            const isUpgrade = Boolean(activePlanId && activePlanAmount > 0 && Number(listedPlan.amount || 0) > activePlanAmount);
+            const featured = listedPlan.plan_id === BUSINESS_ID;
 
             return (
-              <section key={paidPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""} ${isLowerPlan ? "opacity-60" : ""}`} aria-labelledby={paidPlan.plan_id}>
+              <section key={listedPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""} ${isLowerPlan ? "opacity-60" : ""}`} aria-labelledby={listedPlan.plan_id}>
                 <div className="ml-price-card-head">
-                  <h2 id={paidPlan.plan_id}>{paidPlan.name}</h2>
+                  <h2 id={listedPlan.plan_id}>{listedPlan.name}</h2>
                 </div>
                 <div className="ml-price-amount">
                   {plansLoading || isConverting ? <Skeleton width={92} /> : <><span>{price?.symbol || "₹"}</span>{amount}</>}<small> / month</small>
                 </div>
                 {price && price.currency !== "INR" && (
                   <div className="ml-conversion-footnote">
-                    Base charge ₹{Number(paidPlan.amount).toLocaleString("en-IN")} / month
+                    Base charge ₹{Number(listedPlan.amount).toLocaleString("en-IN")} / month
                   </div>
                 )}
-                <p className="ml-price-tax">Monthly autopay through Razorpay.</p>
+                <p className="ml-price-tax">{requiresCheckout ? "Monthly autopay through Razorpay." : "No payment required."}</p>
                 <div className="ml-price-rule" />
                 <div className="ml-includes-title">PLAN INCLUDES</div>
                 <ul>
-                  {(paidPlan.benefits || []).map((benefit) => (
+                  {(listedPlan.benefits || []).map((benefit) => (
                     <li key={benefit}><span>✓</span>{benefit}</li>
                   ))}
                 </ul>
                 {Cookies.get("login_key") ? (
                   <button className={`ml-subscribe-button ${active ? "is-current" : ""}`} type="button"
-                    disabled={plansLoading || accountLoading || isConverting || loading || active || isLowerPlan} onClick={() => startSubscription(paidPlan)}>
-                    {accountLoading ? <Skeleton width={120} /> : active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
+                    disabled={plansLoading || accountLoading || isConverting || loading || active || isLowerPlan} onClick={() => startSubscription(listedPlan)}>
+                    {accountLoading ? <Skeleton width={120} /> : active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : !requiresCheckout ? "Activate free plan" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
                   </button>
                 ) : (
                   <Link className="ml-subscribe-button" to="/login?next=/pricing">
                     Sign in to subscribe <span>→</span>
                   </Link>
                 )}
-                <p className="ml-price-terms">Authorize monthly charges in Razorpay. You can stop renewal from Subscription.</p>
+                {requiresCheckout && <p className="ml-price-terms">Authorize monthly charges in Razorpay. You can stop renewal from Subscription.</p>}
               </section>
             );
           })}
