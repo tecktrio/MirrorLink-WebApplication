@@ -300,12 +300,12 @@ export default function ImageCropperModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 select-none animate-in fade-in duration-150"
+      className="ml-drawer-overlay z-[70] select-none"
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
       <div
-        className="bg-white text-neutral-900 rounded-2xl w-full max-w-3xl shadow-2xl border border-neutral-200 overflow-hidden flex flex-col max-h-[96vh]"
+        className="ml-drawer-panel flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

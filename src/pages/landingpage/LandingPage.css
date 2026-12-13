@@ -383,7 +383,7 @@
 .ml-launch-title {
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+  color: inherit;
 }
 
 .ml-launch-free {
@@ -867,7 +867,7 @@ html {
   backdrop-filter: blur(16px) saturate(140%);
 }
 .ml-landing .ml-story-card { padding: 0; overflow: hidden; }
-.ml-landing .ml-story-tag { background: rgb(255 255 255 / 88%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ml-landing .ml-story-tag { background: var(--ml-glass-fill); color: var(--ml-black); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .ml-landing .ml-steps { display: grid; gap: 12px; border: 0; }
 .ml-landing .ml-step {
   padding: 20px clamp(14px, 2vw, 24px);

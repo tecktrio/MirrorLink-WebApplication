@@ -112,7 +112,7 @@ export default function ScreenSetupDialog({ mode, screen, loginKey, onClose, onR
     <dialog
       ref={dialog}
       aria-labelledby="screen-setup-dialog-title"
-      className="w-[calc(100%-2rem)] max-w-md rounded-2xl p-5 shadow-xl backdrop:bg-black/60"
+      className="ml-drawer-panel p-5"
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onClose();

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./PublicAccountActions.css";
 
-export default function PublicAccountActions({ className = "" }) {
+export default function PublicAccountActions({ className = "", accountDetails }) {
   const navigate = useNavigate();
   const name = Cookies.get("username");
 
@@ -17,10 +17,16 @@ export default function PublicAccountActions({ className = "" }) {
   }
 
   const initials = (name || "M").trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "M";
+  const accountName = <span className="ml-account-name" title={name || "ScreenPilot account"}>{name || "ScreenPilot account"}</span>;
   return (
     <div className={`ml-account-actions ${className}`}>
       <span className="ml-account-avatar" aria-hidden="true">{initials}</span>
-      <span className="ml-account-name" title={name || "ScreenPilot account"}>{name || "ScreenPilot account"}</span>
+      {accountDetails ? (
+        <div className="ml-account-profile">
+          {accountName}
+          {accountDetails}
+        </div>
+      ) : accountName}
       <button className="ml-account-signout" type="button" onClick={signOut}>Sign out</button>
     </div>
   );

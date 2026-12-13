@@ -22,6 +22,12 @@ import AddContentModal from '../../components/AddContentModal/AddContentModal'
 import Time24Input from '../../components/Time24Input/Time24Input'
 import TimelineEditor from '../../components/TimelineEditor/TimelineEditor'
 
+const setupTabs = [
+  { id: 'details', label: 'Basic Details' },
+  { id: 'editor', label: 'Editor' },
+  { id: 'schedule', label: 'Schedule & Settings' }
+]
+
 function getTimeslotItems(contents, timelineMedia, slot) {
   if (!slot) return contents
   const itemsById = new Map([...timelineMedia, ...contents].map(item => [String(item._id), item]))
@@ -31,6 +37,7 @@ function getTimeslotItems(contents, timelineMedia, slot) {
 export default function Contentlistingpage() {
   const { state } = useLocation()
   const returnToTimeline = state?.timeline
+  const [setupTab, setSetupTab] = useState(returnToTimeline ? 'editor' : 'details')
   const [contentlist, setContentList] = useState([])
   const [filteredList, setFilteredList] = useState([])
   const [timeslots, setTimeslots] = useState([])
@@ -508,6 +515,26 @@ export default function Contentlistingpage() {
 
   const resolvedIndex = editorIndex >= 0 && editorIndex < filteredList.length ? editorIndex : 0
 
+  const selectTimeslot = (slotId) => {
+    setSelectedTimeslotId(slotId)
+    setEditorIndex(0)
+  }
+
+  function handleTabKey(event, index) {
+    const last = setupTabs.length - 1
+    const nextIndex = {
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last
+    }[event.key]
+    if (nextIndex === undefined) return
+    event.preventDefault()
+    event.currentTarget.parentElement.children[nextIndex].focus()
+    setSetupTab(setupTabs[nextIndex].id)
+  }
+
+
   return (
     <div className="space-y-3 font-['Uber_Move_Text']">
       {/* Toast Notification */}
@@ -517,253 +544,287 @@ export default function Contentlistingpage() {
         </div>
       )}
 
-      {/* TOP ROW: Timeslot Schedule (Left) | Display Stream URL (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-        {/* Left: Timeslot Schedule Feature Bar */}
-        <div className="lg:col-span-7 xl:col-span-7">
-          <div className='screen-setup-section p-3 sm:p-3.5 space-y-2 h-full flex flex-col justify-between'>
-            <div className='flex items-center justify-between flex-wrap gap-2'>
-              <div className='flex items-center gap-2'>
-                <button
-                  onClick={() => navigate('/setup')}
-                  className='w-7 h-7 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center text-black transition-colors cursor-pointer shrink-0 shadow-2xs'
-                  title='Back to Setup'
-                >
-                  <svg className='w-3.5 h-3.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2.5' d='M15 19l-7-7 7-7' />
-                  </svg>
-                </button>
-                <div className='w-5 h-5 rounded-md bg-neutral-100 text-black flex items-center justify-center text-[11px] font-black'>
-                  ⏱
-                </div>
-                <h3 className="text-xs font-black text-black uppercase tracking-wider font-['Uber_Move']">
-                  {statusState === "loading" ? <Skeleton width={90} /> : liveStatus?.mirror_name ? `${liveStatus.mirror_name} • ` : ''}Timeslot Schedule
-                </h3>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex items-center gap-1 bg-neutral-50 px-2 py-0.5 rounded-lg border border-neutral-200 text-xs">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Timezone:</span>
-                  {loading ? <Skeleton width={130} /> : <select
-                    value={mirrorTimezone}
-                    onChange={async (e) => {
-                      const newTz = e.target.value
-                      setMirrorTimezone(newTz)
-                      try {
-                        const login_key = getCookie('login_key') || 'adminpassword'
-                        await UPDATE_MIRROR_TIMEZONE(login_key, mirror_id, newTz)
-                        setMessage(`Screen timezone updated to ${newTz}`)
-                        setTimeout(() => setMessage(''), 3000)
-                      } catch (err) {
-                        console.error('Failed to update timezone:', err)
-                      }
-                    }}
-                    className="bg-transparent font-semibold text-black outline-none cursor-pointer text-xs pr-1"
-                  >
-                    <option value="Asia/Kolkata">India (IST, UTC+5:30)</option>
-                    <option value="Asia/Dubai">Dubai / UAE (GST, UTC+4)</option>
-                    <option value="Asia/Riyadh">Saudi Arabia (AST, UTC+3)</option>
-                    <option value="Asia/Singapore">Singapore / Malaysia (SGT, UTC+8)</option>
-                    <option value="Asia/Bangkok">Thailand / Vietnam (ICT, UTC+7)</option>
-                    <option value="Asia/Tokyo">Japan (JST, UTC+9)</option>
-                    <option value="Europe/London">UK / London (GMT/BST)</option>
-                    <option value="Europe/Helsinki">Finland / Helsinki (EET/EEST)</option>
-                    <option value="Europe/Paris">Central Europe (CET/CEST)</option>
-                    <option value="America/New_York">US Eastern (EST/EDT)</option>
-                    <option value="America/Chicago">US Central (CST/CDT)</option>
-                    <option value="America/Denver">US Mountain (MST/MDT)</option>
-                    <option value="America/Los_Angeles">US Pacific (PST/PDT)</option>
-                    <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
-                    <option value="UTC">Universal Coordinated Time (UTC)</option>
-                  </select>}
-                </div>
-                <button
-                  disabled={loading} onClick={openCreateSlotModal}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors cursor-pointer font-['Uber_Move_Text']"
-                >
-                  <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2.5' d='M12 4v16m8-8H4' />
-                  </svg>
-                  <span>New Timeslot</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Horizontal Tabs for Timeslots */}
-            <div className='flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 scrollbar-none'>
-              {loading && <Skeleton width={155} height={32} />}
-              {!loading && timeslots.map((slot) => {
-                const isSelected = String(slot.id) === String(selectedTimeslotId)
-                const isDef = slot.is_default || slot.id === 'default'
-                const isCurrentlyBroadcasting = String(slot.id) === String(activeNowSlotId)
-                return (
-                  <div
-                    key={slot.id}
-                    onClick={() => {
-                      setSelectedTimeslotId(slot.id)
-                      setEditorIndex(0)
-                    }}
-                    className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-black text-white border-black'
-                        : 'bg-white hover:bg-neutral-50 text-neutral-700 border-neutral-200'
-                    }`}
-                  >
-                    <span className="font-['Uber_Move']">{slot.name || (isDef ? 'Default Slot' : 'Slot')}</span>
-                    {isCurrentlyBroadcasting && (
-                      <span className={`text-[9px] font-black uppercase px-1 py-0.2 rounded ${
-                        isSelected ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800'
-                      }`}>
-                        Live Now
-                      </span>
-                    )}
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      isSelected ? 'bg-neutral-800 text-neutral-300' : 'bg-neutral-100 text-neutral-500'
-                    }`}>
-                      {(slot.contents || []).length}
-                    </span>
-                    {!isDef && (
-                      <div className="flex items-center gap-1 ml-0.5" onClick={e => e.stopPropagation()}>
-                        <button
-                          onClick={() => openEditSlotModal(slot)}
-                          className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-neutral-300 hover:text-white' : 'text-neutral-400 hover:text-black'}`}
-                          title="Edit Timeslot"
-                        >
-                          ✎
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTimeslot(slot.id, slot.name)}
-                          className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-red-300 hover:text-red-100' : 'text-neutral-400 hover:text-red-600'}`}
-                          title="Delete Timeslot"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <button type="button" onClick={() => navigate('/setup')} aria-label="Back to Setup"
+            className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white text-black hover:bg-neutral-100">
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 className="break-words text-xl font-bold">{liveStatus.mirror_name || 'Screen Setup'}</h1>
         </div>
+        {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
+          loginKey={getCookie('login_key')} media={timelineMedia} disabled={loading} />}
+      </header>
 
-        {/* Right: Display Stream URL & Launch Actions */}
-        <div className="lg:col-span-5 xl:col-span-5">
-          <div className="screen-setup-section p-3 sm:p-3.5 space-y-2 h-full flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs font-bold text-black px-0.5 gap-2">
-              <span className="font-['Uber_Move'] font-bold shrink-0">Display Stream</span>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {/* Active / Inactive Mirror Status Switch */}
-                {statusState === "loading" ? <Skeleton width={80} height={22} /> :
-                  statusState === "error" ? <span className="text-xs">Status unavailable</span> : <button
-                  type='button'
-                  role='switch'
-                  aria-checked={liveStatus.is_active !== false}
-                  aria-label={liveStatus.is_active === false ? 'Reactivate this mirror' : 'Deactivate this mirror'}
-                  onClick={handleToggleMirrorStatus}
-                  disabled={updatingMirrorStatus}
-                  className='inline-flex items-center gap-1.5 px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 rounded-full text-[11px] font-bold text-black whitespace-nowrap disabled:opacity-60 cursor-pointer'
-                  title='When inactive, this mirror stops playback and receives no new content updates.'
-                >
-                  <span>{liveStatus.is_active === false ? 'Inactive' : 'Active'}</span>
-                  <span className={`relative inline-flex h-3.5 w-6 rounded-full transition-colors ${liveStatus.is_active === false ? 'bg-neutral-300' : 'bg-black'}`}>
-                    <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${liveStatus.is_active === false ? 'translate-x-0.5' : 'translate-x-[11px]'}`} />
-                  </span>
-                </button>}
-
-                {/* Delete Mirror Button */}
-                <button
-                  type='button'
-                  onClick={handleDeleteMirror}
-                  className='p-1 text-neutral-400 hover:text-red-600 rounded-full cursor-pointer transition-colors'
-                  title='Delete this mirror display'
-                >
-                  <svg className='w-3.5 h-3.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6' />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <p className="text-xs text-neutral-600">
-              Use Update Screen to publish timeline edits. Launch opens the current broadcast.
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5">
-
-              <button
-                type="button"
-                onClick={handleCopyUrl}
-                className="py-1 px-2.5 bg-white hover:bg-neutral-100 text-black border border-neutral-200 rounded-md text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1 shrink-0 shadow-2xs"
-                title="Copy Stream URL"
-              >
-                {copiedUrl ? (
-                  <>
-                    <svg className="w-3 h-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span className="text-black font-black">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-3 h-3 fill-none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    <span>Copy URL</span>
-                  </>
-                )}
-              </button>
-
-              <a
-                href={mirrorViewerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-1 px-2.5 bg-black hover:bg-neutral-800 text-white rounded-md text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1 text-center shrink-0 shadow-xs"
-                title="Launch viewer in new browser tab"
-              >
-                <span>Launch</span>
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-              {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
-                loginKey={getCookie('login_key')} media={timelineMedia} disabled={loading} />}
-            </div>
-          </div>
-        </div>
+      <div role="tablist" aria-label="Screen setup" className="flex flex-wrap gap-1 border-b border-neutral-200">
+        {setupTabs.map(({ id, label }, index) => (
+          <button key={id} type="button" role="tab" id={`screen-tab-${id}`}
+            aria-controls={`screen-panel-${id}`} aria-selected={setupTab === id}
+            tabIndex={setupTab === id ? 0 : -1} onClick={() => setSetupTab(id)}
+            onKeyDown={event => handleTabKey(event, index)}
+            className={`min-h-11 border-b-2 px-3 text-xs font-bold ${setupTab === id
+              ? 'border-black text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>
+            {label}
+          </button>
+        ))}
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-5">
-          {mirror_id && <LiveVirtualScreen key={mirror_id} mirrorId={mirror_id} mirror={liveStatus} />}
-        </div>
+      <section role="tabpanel" id="screen-panel-details" aria-labelledby="screen-tab-details" hidden={setupTab !== 'details'}>
+        <div className="screen-setup-section space-y-3 p-3 sm:p-3.5">
+          <h2 className="text-sm font-bold">Screen Details</h2>
+          {statusState === 'ready' && (
+            <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
+              <div><dt className="font-bold">Name</dt><dd>{liveStatus.mirror_name}</dd></div>
+              <div><dt className="font-bold">Resolution</dt><dd>{liveStatus.mirror_width} × {liveStatus.mirror_height}</dd></div>
+              {liveStatus.mirror_description && (
+                <div><dt className="font-bold">Description</dt><dd>{liveStatus.mirror_description}</dd></div>
+              )}
+            </dl>
+          )}
+          {mirror_id && (
+            <>
+              <div className="space-y-1">
+                <label htmlFor="screen-viewer-url" className="block text-xs font-bold">Viewer link</label>
+                <input id="screen-viewer-url" type="url" readOnly value={mirrorViewerUrl}
+                  className="w-full max-w-xl rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-xs" />
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleCopyUrl}
+                  className="py-1 px-2.5 bg-white hover:bg-neutral-100 text-black border border-neutral-200 rounded-md text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1 shrink-0 shadow-2xs"
+                  title="Copy Stream URL"
+                >
+                  {copiedUrl ? (
+                    <>
+                      <svg className="w-3 h-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span className="text-black font-black">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-3 h-3 fill-none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      <span>Copy URL</span>
+                    </>
+                  )}
+                </button>
 
-        <div className="min-w-0 xl:col-span-7 space-y-2">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={loading || !mirror_id} onClick={() => openModal()}
-              className="min-h-10 rounded-lg bg-black px-3 text-xs font-bold text-white disabled:opacity-50">
-              Add content from library
-            </button>
-            <button type="button" disabled={loading || !mirror_id}
-              onClick={() => navigate(`/addcontent?screen=${encodeURIComponent(mirror_id)}`, { state: { timeline: { timeslotId: selectedTimeslotId } } })}
-              className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold disabled:opacity-50">
-              Upload
-            </button>
-          </div>
-          {loading ? <Skeleton height={116} label="Loading timeline" /> : (
-            <TimelineEditor
-              items={filteredList}
-              defaultDuration={photoSpeed}
-              resolvedIndex={resolvedIndex}
-              transitions={transitions}
-              onUpdateTransition={handleUpdateTransition}
-              onSelectSlide={setEditorIndex}
-              onInsertAt={(index) => openModal(index)}
-              onUpdateDuration={handleUpdateItemDuration}
-              onRemoveItem={handleRemoveFromMirror}
-              onReorder={persistReorderedPlaylist}
-            />
+                <a
+                  href={mirrorViewerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-1 px-2.5 bg-black hover:bg-neutral-800 text-white rounded-md text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1 text-center shrink-0 shadow-xs"
+                  title="Launch viewer in new browser tab"
+                >
+                  <span>Launch</span>
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </div>
+            </>
           )}
         </div>
-      </div>
+      </section>
+
+      <section role="tabpanel" id="screen-panel-editor" aria-labelledby="screen-tab-editor" hidden={setupTab !== 'editor'}>
+        {setupTab === 'editor' && (
+          <div className="space-y-3">
+            <label className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              Editing timeslot
+              <select value={selectedTimeslotId} disabled={loading || !timeslots.length}
+                onChange={event => selectTimeslot(event.target.value)}
+                className="max-w-full rounded-md border border-neutral-200 bg-white px-2.5 py-2">
+                {!timeslots.length && <option value={selectedTimeslotId}>Default Timeslot</option>}
+                {timeslots.map(slot => <option key={slot.id} value={slot.id}>{slot.name || 'Timeslot'}</option>)}
+              </select>
+            </label>
+            <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-12">
+              <div className="min-w-0 xl:col-span-5">
+                {mirror_id && <LiveVirtualScreen key={mirror_id} viewerUrl={mirrorViewerUrl} mirror={liveStatus}
+                  items={filteredList} index={resolvedIndex} onSelect={setEditorIndex}
+                  defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} />}
+              </div>
+
+              <div className="min-w-0 xl:col-span-7 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={loading || !mirror_id} onClick={() => openModal()}
+                    className="min-h-10 rounded-lg bg-black px-3 text-xs font-bold text-white disabled:opacity-50">
+                    Add content from library
+                  </button>
+                  <button type="button" disabled={loading || !mirror_id}
+                    onClick={() => navigate(`/addcontent?screen=${encodeURIComponent(mirror_id)}`, { state: { timeline: { timeslotId: selectedTimeslotId } } })}
+                    className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold disabled:opacity-50">
+                    Upload
+                  </button>
+                </div>
+                {loading ? <Skeleton height={116} label="Loading timeline" /> : (
+                  <TimelineEditor
+                    items={filteredList}
+                    defaultDuration={photoSpeed}
+                    resolvedIndex={resolvedIndex}
+                    transitions={transitions}
+                    onUpdateTransition={handleUpdateTransition}
+                    onSelectSlide={setEditorIndex}
+                    onInsertAt={(index) => openModal(index)}
+                    onUpdateDuration={handleUpdateItemDuration}
+                    onRemoveItem={handleRemoveFromMirror}
+                    onReorder={persistReorderedPlaylist}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section role="tabpanel" id="screen-panel-schedule" aria-labelledby="screen-tab-schedule"
+        hidden={setupTab !== 'schedule'}>
+        <div className="screen-setup-section space-y-3 p-3 sm:p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold">Timeslot Schedule</h2>
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1 bg-neutral-50 px-2 py-0.5 rounded-lg border border-neutral-200 text-xs">
+                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Timezone:</span>
+                {loading ? <Skeleton width={130} /> : <select
+                  aria-label="Screen timezone"
+                  value={mirrorTimezone}
+                  onChange={async (e) => {
+                    const newTz = e.target.value
+                    setMirrorTimezone(newTz)
+                    try {
+                      const login_key = getCookie('login_key') || 'adminpassword'
+                      await UPDATE_MIRROR_TIMEZONE(login_key, mirror_id, newTz)
+                      setMessage(`Screen timezone updated to ${newTz}`)
+                      setTimeout(() => setMessage(''), 3000)
+                    } catch (err) {
+                      console.error('Failed to update timezone:', err)
+                    }
+                  }}
+                  className="bg-transparent font-semibold text-black outline-none cursor-pointer text-xs pr-1"
+                >
+                  <option value="Asia/Kolkata">India (IST, UTC+5:30)</option>
+                  <option value="Asia/Dubai">Dubai / UAE (GST, UTC+4)</option>
+                  <option value="Asia/Riyadh">Saudi Arabia (AST, UTC+3)</option>
+                  <option value="Asia/Singapore">Singapore / Malaysia (SGT, UTC+8)</option>
+                  <option value="Asia/Bangkok">Thailand / Vietnam (ICT, UTC+7)</option>
+                  <option value="Asia/Tokyo">Japan (JST, UTC+9)</option>
+                  <option value="Europe/London">UK / London (GMT/BST)</option>
+                  <option value="Europe/Helsinki">Finland / Helsinki (EET/EEST)</option>
+                  <option value="Europe/Paris">Central Europe (CET/CEST)</option>
+                  <option value="America/New_York">US Eastern (EST/EDT)</option>
+                  <option value="America/Chicago">US Central (CST/CDT)</option>
+                  <option value="America/Denver">US Mountain (MST/MDT)</option>
+                  <option value="America/Los_Angeles">US Pacific (PST/PDT)</option>
+                  <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
+                  <option value="UTC">Universal Coordinated Time (UTC)</option>
+                </select>}
+              </div>
+              <button
+                disabled={loading} onClick={openCreateSlotModal}
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold rounded-lg transition-colors cursor-pointer font-['Uber_Move_Text']"
+              >
+                <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2.5' d='M12 4v16m8-8H4' />
+                </svg>
+                <span>New Timeslot</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Timeslot selection and actions */}
+          <div className='flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 scrollbar-none'>
+            {loading && <Skeleton width={155} height={32} />}
+            {!loading && timeslots.map((slot) => {
+              const isSelected = String(slot.id) === String(selectedTimeslotId)
+              const isDef = slot.is_default || slot.id === 'default'
+              const isCurrentlyBroadcasting = String(slot.id) === String(activeNowSlotId)
+              return (
+                <div
+                  key={slot.id}
+                  onClick={() => selectTimeslot(slot.id)}
+                  className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white hover:bg-neutral-50 text-neutral-700 border-neutral-200'
+                  }`}
+                >
+                  <span className="font-['Uber_Move']">{slot.name || (isDef ? 'Default Slot' : 'Slot')}</span>
+                  {isCurrentlyBroadcasting && (
+                    <span className={`text-[9px] font-black uppercase px-1 py-0.2 rounded ${
+                      isSelected ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800'
+                    }`}>
+                      Live Now
+                    </span>
+                  )}
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                    isSelected ? 'bg-neutral-800 text-neutral-300' : 'bg-neutral-100 text-neutral-500'
+                  }`}>
+                    {(slot.contents || []).length}
+                  </span>
+                  {!isDef && (
+                    <div className="flex items-center gap-1 ml-0.5" onClick={e => e.stopPropagation()}>
+                      <button
+                        onClick={() => openEditSlotModal(slot)}
+                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-neutral-300 hover:text-white' : 'text-neutral-400 hover:text-black'}`}
+                        title="Edit Timeslot"
+                      >
+                        ✎
+                      </button>
+                      <button
+                        onClick={() => handleDeleteTimeslot(slot.id, slot.name)}
+                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-red-300 hover:text-red-100' : 'text-neutral-400 hover:text-red-600'}`}
+                        title="Delete Timeslot"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        <div className="screen-setup-section mt-3 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-3.5">
+          <h2 className="text-sm font-bold">Screen Settings</h2>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Active / Inactive Mirror Status Switch */}
+            {statusState === "loading" ? <Skeleton width={80} height={22} /> :
+              statusState === "error" ? <span className="text-xs">Status unavailable</span> : <button
+              type='button'
+              role='switch'
+              aria-checked={liveStatus.is_active !== false}
+              aria-label={liveStatus.is_active === false ? 'Reactivate this mirror' : 'Deactivate this mirror'}
+              onClick={handleToggleMirrorStatus}
+              disabled={updatingMirrorStatus}
+              className='inline-flex items-center gap-1.5 px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 rounded-full text-[11px] font-bold text-black whitespace-nowrap disabled:opacity-60 cursor-pointer'
+              title='When inactive, this mirror stops playback and receives no new content updates.'
+            >
+              <span>{liveStatus.is_active === false ? 'Inactive' : 'Active'}</span>
+              <span className={`relative inline-flex h-3.5 w-6 rounded-full transition-colors ${liveStatus.is_active === false ? 'bg-neutral-300' : 'bg-black'}`}>
+                <span className={`absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${liveStatus.is_active === false ? 'translate-x-0.5' : 'translate-x-[11px]'}`} />
+              </span>
+            </button>}
+
+            {/* Delete Mirror Button */}
+            <button
+              type='button'
+              onClick={handleDeleteMirror}
+              className='p-1 text-neutral-400 hover:text-red-600 rounded-full cursor-pointer transition-colors'
+              title='Delete this mirror display'
+            >
+              <svg className='w-3.5 h-3.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6' />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Add Content to Mirror Modal (with Timeslot selection step & timeline insert position) */}
       <AddContentModal
@@ -788,8 +849,8 @@ export default function Contentlistingpage() {
 
       {/* Create / Edit Timeslot Modal */}
       {isSlotModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsSlotModalOpen(false)}>
-          <section className="bg-white rounded-2xl w-full max-w-lg flex flex-col border border-neutral-200" onClick={e => e.stopPropagation()}>
+        <div className="ml-drawer-overlay" onClick={() => setIsSlotModalOpen(false)}>
+          <section className="ml-drawer-panel flex flex-col" onClick={e => e.stopPropagation()}>
             <header className="p-5 border-b border-neutral-200 flex justify-between items-center">
               <div>
                 <h3 className="text-base font-bold text-black font-['Uber_Move']">

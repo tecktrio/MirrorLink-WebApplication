@@ -146,8 +146,8 @@ export default function AddContentModal({
   ]
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <section className="bg-white rounded-2xl w-full max-w-3xl max-h-[88dvh] flex flex-col border border-neutral-200" onClick={e => e.stopPropagation()}>
+    <div className="ml-drawer-overlay" onClick={onClose}>
+      <section className="ml-drawer-panel flex flex-col" onClick={e => e.stopPropagation()}>
         <header className="p-5 border-b border-neutral-200 flex justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export default function AddContentModal({
               </button>
             </div>
             
-            <div ref={libraryScroll} onScroll={handleLibraryScroll} className="min-h-0 max-h-96 sm:max-h-64 p-4 overflow-y-auto flex-1">
+            <div ref={libraryScroll} onScroll={handleLibraryScroll} className="min-h-32 p-4 overflow-y-auto flex-1">
               <section>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
                 {loadingLibrary ? <p className="text-xs text-neutral-500">Loading library…</p> : filtered.length ? (

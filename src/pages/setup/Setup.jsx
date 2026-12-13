@@ -1,6 +1,6 @@
 import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
 import MirrorListing from "../mirrorlinsting/MirrorLIsting";
 import AddSiteModal from "../../components/AddSiteModal/AddSiteModal";
 import {
@@ -13,6 +13,7 @@ import { CookieContext } from "../../Contexts/CookieContext";
 export default function Setup() {
   const { getCookie, setCookie } = useContext(CookieContext);
   const location = useLocation();
+  const setOpenSiteName = useOutletContext();
   const [availableSiteList, setAvailableSiteList] = useState([]);
   const [allMirrors, setAllMirrors] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -121,6 +122,13 @@ export default function Setup() {
   });
 
   const activeSiteObj = availableSiteList.find((s) => String(s._id) === String(selectedsite));
+
+  const openSiteName = activeSiteObj && (activeSiteObj.site_name || "Site details");
+  useEffect(() => {
+    if (!openSiteName || !setOpenSiteName) return;
+    setOpenSiteName(openSiteName);
+    return () => setOpenSiteName("");
+  }, [openSiteName, setOpenSiteName]);
 
   return (
     <div className="space-y-6">

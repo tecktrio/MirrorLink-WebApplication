@@ -100,11 +100,11 @@ export default function AddMirrorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="ml-drawer-overlay"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-neutral-200 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[92vh]"
+        className="ml-drawer-panel flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

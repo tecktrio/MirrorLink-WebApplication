@@ -84,7 +84,7 @@ export default function ScreenUpdate({ mirrorId, loginKey, media, disabled }) {
       </button>
 
       <dialog ref={dialogRef} onClose={() => setOpen(false)} aria-labelledby="screen-update-title"
-        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-neutral-200 bg-white p-5 text-neutral-900 shadow-xl backdrop:bg-black/50">
+        className="ml-drawer-panel p-5">
         <div className="flex items-start justify-between gap-4">
           <h3 id="screen-update-title" className="text-base font-bold">Update Screen</h3>
           <button type="button" onClick={() => dialogRef.current.close()}

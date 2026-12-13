@@ -1,4 +1,7 @@
 const paths = {
+  Tokens: 'M4 5h16v14H4zM9 9h2v6m-2 0h4m2-6h2v6h-2z',
+  Menu: 'M3 6h18M3 12h18M3 18h18',
+  Close: 'm6 6 12 12M18 6 6 18',
   Home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
   Sites: 'M3 21h18M6 21V3h12v18M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M11 21v-3h2v3',
   Contents: 'M5 4h16v14H5zM2 8v13h15M6 16l5-5 3 3 3-3 4 4M10 8h.5',

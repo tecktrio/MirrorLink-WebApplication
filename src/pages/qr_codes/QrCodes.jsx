@@ -277,7 +277,7 @@ export default function QrCodes() {
     {folderId && !loading && !loadError && !creating && !browsing && !editing && !adding &&
       <section className="qr-panel"><h1>QR folder unavailable</h1><Link className="qr-public-link" to="/qr-codes">Back to folders</Link></section>}
     {createPortal(
-      <dialog ref={previewDialog} className="qr-preview-dialog" aria-label="QR folder preview" onClose={finishPreview}>
+      <dialog ref={previewDialog} className="qr-preview-dialog ml-drawer-panel" aria-label="QR folder preview" onClose={finishPreview}>
         <div ref={previewStage} className="qr-preview-stage">
           {preview && <PublicQrFolder folderId={preview.id} initialResult={preview.result} fullscreenTarget={previewStage} />}
           <button type="button" className="qr-fullscreen-button qr-preview-close" aria-label="Close QR preview"

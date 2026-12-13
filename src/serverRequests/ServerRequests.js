@@ -77,6 +77,14 @@ export const SAVE_QR_FOLDER = (login_key, folder, create) =>
 export const DELETE_QR_FOLDER = (login_key, folder_id) =>
     AUTH_REQUEST({ service: 'DeleteQrFolder', login_key, folder_id });
 
+export const GET_TOKEN_SCREENS = login_key => AUTH_REQUEST({ service: 'GetTokenScreens', login_key });
+export const SAVE_TOKEN_TEMPLATE = (login_key, template) =>
+    AUTH_REQUEST({ ...template, service: 'SaveTokenTemplate', login_key });
+export const ADD_TOKEN_SCREEN = (login_key, screen) =>
+    AUTH_REQUEST({ ...screen, service: 'AddTokenScreen', login_key });
+export const UPDATE_TOKEN_NUMBER = (login_key, mirror_id, action, number) =>
+    AUTH_REQUEST({ service: 'UpdateTokenNumber', login_key, mirror_id, action, number });
+
 export const REQUEST_EMAIL_OTP = (email, purpose) => AUTH_REQUEST({ service: 'request_otp', email, purpose });
 export const RESET_PASSWORD = (email, otp, password) => AUTH_REQUEST({ service: 'reset_password', email, otp, password });
 export const CHECK_PLAN = (login_key) => AUTH_REQUEST({ service: 'check_plan', login_key }, { quiet: true });
