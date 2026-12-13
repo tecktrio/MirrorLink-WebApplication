@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router-dom";
 import Loginpage from "./pages/loginpage/Loginpage";
 import Registerpage from "./pages/registerpage/Registerpage";
@@ -23,7 +24,6 @@ import Copyright from "./components/copyright/Copyright";
 import MirrorListing from "./pages/mirrorlinsting/MirrorLIsting";
 import { GlobalContextProvider } from "./Contexts/GlobalContext";
 import Addmirrorpage from "./pages/addmirrorpage/Addmirrorpage";
-import ScreenLibraryImport from "./pages/contentlistingpage/ScreenLibraryImport";
 import Contentlistingpage from "./pages/contentlistingpage/Contentlistingpage";
 import UpdateContentpage from "./pages/updatecontentpage/UpdateContentpage";
 import ManageSites from "./pages/manage_sites/ManageSites";
@@ -47,6 +47,11 @@ import SubscriptionPage from "./pages/subscription/SubscriptionPage";
 import PrivacyPolicyPage from "./pages/privacypolicy/PrivacyPolicyPage";
 import Cookies from "js-cookie";
 import { Navigate } from "react-router-dom";
+
+function ScreenTimelineRedirect() {
+  const { screenId } = useParams();
+  return <Navigate to={`/contentlist?screen=${encodeURIComponent(screenId)}`} replace />;
+}
 
 function AccountRequired({ children }) {
   const { pathname, search, hash } = useLocation();
@@ -140,7 +145,7 @@ function App() {
                                   path="/contentlist"
                                   element={<AccountRequired><Contentlistingpage /></AccountRequired>}
                                 />
-                                <Route path="/contentlist/:screenId/library" element={<AccountRequired><ScreenLibraryImport /></AccountRequired>} />
+                                <Route path="/contentlist/:screenId/library" element={<AccountRequired><ScreenTimelineRedirect /></AccountRequired>} />
                                 <Route
                                   path="/updatecontent"
                                   element={<AccountRequired><UpdateContentpage /></AccountRequired>}

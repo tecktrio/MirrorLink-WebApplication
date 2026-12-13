@@ -4,17 +4,38 @@ import { createRoot } from 'react-dom/client'
 import { loadPublicQrFolder } from './loadPublicQrFolder'
 import './PublicQrFolder.css'
 
-function SlideImage({ item }) {
+function SlideMedia({ item, onRetry }) {
   const [loading, setLoading] = useState(true)
-  const finish = () => setLoading(false)
+  const [failed, setFailed] = useState(false)
+  const [usingFallback, setUsingFallback] = useState(false)
+  const url = usingFallback ? item.fallback_url : item.url
+  const fail = () => {
+    if (!usingFallback && item.fallback_url && item.fallback_url !== item.url) {
+      setUsingFallback(true)
+      setLoading(true)
+    } else {
+      setFailed(true)
+    }
+  }
+
+  if (failed) {
+    return <div className="qr-media-error" role="alert">
+      <p>Could not load {item.title || 'this item'}.</p>
+      <button className="qr-button" type="button" onClick={onRetry}>Try again</button>
+    </div>
+  }
+
+  if (item.video) {
+    return <video controls playsInline preload="none" key={url} src={url} aria-label={item.title} onError={fail} />
+  }
 
   return <>
-    <img src={item.url} alt={item.title} onLoad={finish} onError={finish} />
+    <img key={url} src={url} alt={item.title} onLoad={() => setLoading(false)} onError={fail} />
     {loading && <div className="qr-image-loading"><Skeleton height="100%" /></div>}
   </>
 }
 
-function FolderContentViewer({ items }) {
+function FolderContentViewer({ items, onRetry }) {
   const [index, setIndex] = useState(0)
   const touchStart = useRef(null)
   const lastIndex = items.length - 1
@@ -44,9 +65,7 @@ function FolderContentViewer({ items }) {
     <article className="qr-public-slide" key={`${item.kind}:${item.id}`}
       onTouchStart={startSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { touchStart.current = null }}>
       <h2 className="qr-public-sr-only">{item.title}</h2>
-      {item.video
-        ? <video controls playsInline preload="none" src={item.url} aria-label={item.title} />
-        : <SlideImage item={item} />}
+      <SlideMedia item={item} onRetry={onRetry} />
     </article>
     {lastIndex > 0 && <nav className="qr-slide-nav" aria-label="Folder content navigation">
       <button type="button" className="qr-slide-arrow" disabled={index === 0}
@@ -84,7 +103,7 @@ function PublicQrFolder({ folderId, initialResult }) {
         <div><button className="qr-button qr-primary" type="button" onClick={retry}>Try again</button></div>
       </section> : <>
         <h1 className={folder.items.length > 0 ? 'qr-public-sr-only' : undefined}>{folder.name}</h1>
-        {folder.items.length > 0 && <FolderContentViewer key={folderId} items={folder.items} />}
+        {folder.items.length > 0 && <FolderContentViewer key={folderId} items={folder.items} onRetry={retry} />}
         {folder.items.length === 0 && <p className="qr-muted">There is no content in this folder yet.</p>}
       </>}
     </div>

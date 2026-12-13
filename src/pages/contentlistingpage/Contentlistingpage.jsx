@@ -12,36 +12,36 @@ import {
   DELETE_TIMESLOT,
   UPDATE_TIMESLOT_ORDER,
   UPDATE_MIRROR_TIMEZONE,
-  ASSIGN_CONTENT_TO_MIRROR,
   UPDATE_MIRROR_TRANSITIONS
 } from '../../serverRequests/ServerRequests'
 import LiveVirtualScreen from '../../components/VirtualScreen/LiveVirtualScreen'
 import ScreenUpdate from '../../components/VirtualScreen/ScreenUpdate'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import AddContentModal from '../../components/AddContentModal/AddContentModal'
 import Time24Input from '../../components/Time24Input/Time24Input'
 import TimelineEditor from '../../components/TimelineEditor/TimelineEditor'
-import AvailableMediaLibrary from '../../components/AvailableMediaLibrary/AvailableMediaLibrary'
 
-function getTimeslotItems(contents, library, slot) {
+function getTimeslotItems(contents, timelineMedia, slot) {
   if (!slot) return contents
-  const itemsById = new Map([...library, ...contents].map(item => [String(item._id), item]))
+  const itemsById = new Map([...timelineMedia, ...contents].map(item => [String(item._id), item]))
   return (slot.contents || []).map(id => itemsById.get(String(id))).filter(Boolean)
 }
 
 export default function Contentlistingpage() {
+  const { state } = useLocation()
+  const returnToTimeline = state?.timeline
   const [contentlist, setContentList] = useState([])
   const [filteredList, setFilteredList] = useState([])
   const [timeslots, setTimeslots] = useState([])
-  const [selectedTimeslotId, setSelectedTimeslotId] = useState('default')
+  const [selectedTimeslotId, setSelectedTimeslotId] = useState(returnToTimeline?.timeslotId || 'default')
   const [mirrorTimezone, setMirrorTimezone] = useState('Asia/Kolkata')
   const [transitions, setTransitions] = useState([])
   const [loading, setLoading] = useState(true)
   const [updatingMirrorStatus, setUpdatingMirrorStatus] = useState(false)
   const [photoSpeed, setPhotoSpeed] = useState(5)
-  const [targetInsertIndex, setTargetInsertIndex] = useState(null)
-  const [libraryContents, setLibraryContents] = useState([])
+  const [targetInsertIndex, setTargetInsertIndex] = useState(returnToTimeline?.insertIndex ?? null)
+  const [timelineMedia, setTimelineMedia] = useState([])
   const [editorIndex, setEditorIndex] = useState(0)
   const [statusState, setStatusState] = useState("loading")
   const [liveStatus, setLiveStatus] = useState({
@@ -57,7 +57,7 @@ export default function Contentlistingpage() {
   const [copiedUrl, setCopiedUrl] = useState(false)
   const { getCookie, removeCookie } = useContext(CookieContext)
   const navigate = useNavigate()
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(Boolean(returnToTimeline))
   const [params] = useSearchParams()
 
   // Manage timeslot modal
@@ -121,8 +121,9 @@ export default function Contentlistingpage() {
             setTransitions(res.transitions)
           }
           setContentList(data)
-          const library = res?.screen_library || data
-          setLibraryContents(library)
+          // Older responses use screen_library for media referenced only by a scheduled timeslot.
+          const media = res?.screen_library || data
+          setTimelineMedia(media)
           let loadedSlots = (res?.timeslots && Array.isArray(res.timeslots)) ? [...res.timeslots] : []
           // Ensure Default Timeslot is always present and first
           const hasDefault = loadedSlots.some(s => s.is_default || s.id === 'default')
@@ -136,10 +137,11 @@ export default function Contentlistingpage() {
             })
           }
           setTimeslots(loadedSlots)
+          setSelectedTimeslotId(current => loadedSlots.some(slot => String(slot.id) === String(current)) ? current : 'default')
           if (addedIds.length) {
             const targetSlot = loadedSlots.find(slot => String(slot.id) === String(targetSlotId))
             const added = new Set(addedIds.map(String))
-            const index = getTimeslotItems(data, library, targetSlot).findIndex(
+            const index = getTimeslotItems(data, media, targetSlot).findIndex(
               item => item.is_active !== false && added.has(String(item._id))
             )
             if (targetSlot && index >= 0) {
@@ -152,7 +154,7 @@ export default function Contentlistingpage() {
         .catch((error) => {
           console.error('Error fetching contents for mirror:', error)
           setContentList([])
-          setLibraryContents([])
+          setTimelineMedia([])
           setTimeslots([])
           setLoading(false)
         })
@@ -164,8 +166,8 @@ export default function Contentlistingpage() {
   // Derive contents belonging to currently selected timeslot
   const currentSlotContents = useMemo(() => {
     const activeSlot = timeslots.find(s => String(s.id) === String(selectedTimeslotId))
-    return getTimeslotItems(contentlist, libraryContents, activeSlot)
-  }, [contentlist, libraryContents, timeslots, selectedTimeslotId])
+    return getTimeslotItems(contentlist, timelineMedia, activeSlot)
+  }, [contentlist, timelineMedia, timeslots, selectedTimeslotId])
 
   // Sync filtered list with currentSlotContents
   useEffect(() => {
@@ -353,7 +355,7 @@ export default function Contentlistingpage() {
   }
 
   const handleRemoveFromMirror = (content_id, content_title) => {
-    if (!window.confirm(`Remove "${content_title || 'this media'}" from this timeslot? It will remain in the screen library.`)) return
+    if (!window.confirm(`Remove "${content_title || 'this media'}" from this timeslot? It will remain in the global library.`)) return
 
     const login_key = getCookie('login_key') || 'adminpassword'
     REMOVE_CONTENT_FROM_MIRROR(login_key, content_id, mirror_id, selectedTimeslotId || 'default')
@@ -398,29 +400,6 @@ export default function Contentlistingpage() {
         })
     }
   }
-
-  const handleQuickAddFromLibrary = (item, insertAt = null) => {
-    let login_key = getCookie('login_key') || 'adminpassword'
-    if (!mirror_id || !item?._id || !libraryContents.some(entry => String(entry._id) === String(item._id))) return
-
-    const targetPos = typeof insertAt === 'number' ? insertAt : filteredList.length
-    const targetSlotIds = [selectedTimeslotId || 'default']
-
-    ASSIGN_CONTENT_TO_MIRROR(login_key, [item._id], mirror_id, targetSlotIds, targetPos)
-      .then(() => {
-        fetchContents([item._id], targetSlotIds[0])
-        setMessage(`Added "${item.content_title || 'Media'}" to timeline.`)
-        setTimeout(() => setMessage(''), 3500)
-      })
-      .catch((err) => {
-        console.error("Error adding content to mirror:", err)
-        alert(err.message || 'Failed to add content.')
-      })
-  }
-
-  const assignedContentIds = useMemo(() => {
-    return new Set((currentSlotContents || []).map(c => String(c._id)))
-  }, [currentSlotContents])
 
   // Open modal to create or edit timeslot
   const openCreateSlotModal = () => {
@@ -746,55 +725,49 @@ export default function Contentlistingpage() {
                 </svg>
               </a>
               {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
-                loginKey={getCookie('login_key')} media={libraryContents} disabled={loading} />}
+                loginKey={getCookie('login_key')} media={timelineMedia} disabled={loading} />}
             </div>
           </div>
         </div>
       </div>
 
-      {/* MIDDLE ROW: Available Content Library (Left) | Virtual Screen Player (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
-        {/* Left: Available Content Library */}
-        <div className="lg:col-span-7 xl:col-span-7">
-          <AvailableMediaLibrary
-            contents={libraryContents}
-            loading={loading}
-            assignedIds={assignedContentIds}
-            onAddContent={(item) => handleQuickAddFromLibrary(item)}
-            onUpload={() => navigate(`/addcontent?screen=${encodeURIComponent(mirror_id)}`)}
-            onImport={() => navigate(`/contentlist/${encodeURIComponent(mirror_id)}/library`)}
-          />
-        </div>
-
-        {/* Right: Virtual Screen Player */}
-        <div className="lg:col-span-5 xl:col-span-5">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-5">
           {mirror_id && <LiveVirtualScreen key={mirror_id} mirrorId={mirror_id} mirror={liveStatus} />}
         </div>
-      </div>
 
-      {/* BOTTOM ROW: Full-Width Sequencer Timeline Editor (Directly Below Virtual Screen) */}
-      <div className="w-full">
-        {loading ? <Skeleton height={116} label="Loading timeline" /> : (
-          <TimelineEditor
-            items={filteredList}
-            defaultDuration={photoSpeed}
-            resolvedIndex={resolvedIndex}
-            transitions={transitions}
-            onUpdateTransition={handleUpdateTransition}
-            onSelectSlide={setEditorIndex}
-            onInsertAt={(index) => openModal(index)}
-            onUpdateDuration={handleUpdateItemDuration}
-            onRemoveItem={handleRemoveFromMirror}
-            onReorder={persistReorderedPlaylist}
-            onDropLibraryItem={(data, targetIndex) => handleQuickAddFromLibrary({ _id: data.contentId, content_title: data.title }, targetIndex)}
-          />
-        )}
+        <div className="min-w-0 xl:col-span-7 space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={loading || !mirror_id} onClick={() => openModal()}
+              className="min-h-10 rounded-lg bg-black px-3 text-xs font-bold text-white disabled:opacity-50">
+              Add content from library
+            </button>
+            <button type="button" disabled={loading || !mirror_id}
+              onClick={() => navigate(`/addcontent?screen=${encodeURIComponent(mirror_id)}`, { state: { timeline: { timeslotId: selectedTimeslotId } } })}
+              className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold disabled:opacity-50">
+              Upload
+            </button>
+          </div>
+          {loading ? <Skeleton height={116} label="Loading timeline" /> : (
+            <TimelineEditor
+              items={filteredList}
+              defaultDuration={photoSpeed}
+              resolvedIndex={resolvedIndex}
+              transitions={transitions}
+              onUpdateTransition={handleUpdateTransition}
+              onSelectSlide={setEditorIndex}
+              onInsertAt={(index) => openModal(index)}
+              onUpdateDuration={handleUpdateItemDuration}
+              onRemoveItem={handleRemoveFromMirror}
+              onReorder={persistReorderedPlaylist}
+            />
+          )}
+        </div>
       </div>
 
       {/* Add Content to Mirror Modal (with Timeslot selection step & timeline insert position) */}
       <AddContentModal
-        isOpen={isModalOpen}
-        screenItems={libraryContents}
+        isOpen={isModalOpen && !loading}
         onClose={closeModal}
         mirrorId={mirror_id}
         mirrorName={liveStatus?.mirror_name || 'Mirror Display'}
@@ -807,7 +780,7 @@ export default function Contentlistingpage() {
           fetchContents(addedIds, targetSlot)
           setMessage(typeof insertedPos === 'number'
             ? `Inserted "${newTitle || 'Content'}" into timeline at position #${insertedPos + 1}.`
-            : `Imported "${newTitle || 'Content'}" successfully.`)
+            : `Added "${newTitle || 'Content'}" to the timeline.`)
           setTimeout(() => setMessage(''), 3500)
           setTargetInsertIndex(null)
         }}

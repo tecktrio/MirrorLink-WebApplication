@@ -1,16 +1,17 @@
 import { LoadingMedia } from '../Skeleton'
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
-import { ASSIGN_CONTENT_TO_MIRROR, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
+import { ASSIGN_CONTENT_TO_MIRROR, GET_ALL_CONTENTS, SAVE_TIMESLOT } from '../../serverRequests/ServerRequests'
 import Time24Input from '../Time24Input/Time24Input'
+
+const LIBRARY_PAGE_SIZE = 6
 
 export default function AddContentModal({
   isOpen,
   onClose,
   mirrorId,
   mirrorName = 'Mirror',
-  screenItems = [],
   timeslots = [],
   activeTimeslotId = 'default',
   insertIndex = null,
@@ -19,7 +20,11 @@ export default function AddContentModal({
 }) {
   const { getCookie } = useContext(CookieContext)
   const navigate = useNavigate()
+  const [items, setItems] = useState([])
+  const [loadingLibrary, setLoadingLibrary] = useState(false)
   const [query, setQuery] = useState('')
+  const [visibleCount, setVisibleCount] = useState(LIBRARY_PAGE_SIZE)
+  const libraryScroll = useRef(null)
   const [selected, setSelected] = useState([])
   const [saving, setSaving] = useState(false), [error, setError] = useState('')
   
@@ -50,11 +55,34 @@ export default function AddContentModal({
   useEffect(() => {
     if (!isOpen) return
     setError(''); setSelected([]); setStep(1); setShowCreateSlot(false); setQuery('')
+    setVisibleCount(LIBRARY_PAGE_SIZE)
     setTargetTimeslotIds([activeTimeslotId || 'default'])
   }, [isOpen, activeTimeslotId])
 
-  const items = screenItems
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    setItems([])
+    setLoadingLibrary(true)
+    GET_ALL_CONTENTS(loginKey)
+      .then(result => { if (active) setItems(result.data) })
+      .catch(err => { if (active) setError(err.message || 'Could not load the global library.') })
+      .finally(() => { if (active) setLoadingLibrary(false) })
+    return () => { active = false }
+  }, [isOpen, loginKey])
+
   const filtered = useMemo(() => items.filter(x => (x.content_title || '').toLowerCase().includes(query.toLowerCase())), [items, query])
+
+  const showNextPage = () => {
+    setVisibleCount(count => Math.min(count + LIBRARY_PAGE_SIZE, filtered.length))
+  }
+
+  const handleLibraryScroll = ({ currentTarget }) => {
+    const { scrollHeight, scrollTop, clientHeight } = currentTarget
+    if (visibleCount < filtered.length && scrollHeight - scrollTop - clientHeight <= 4) {
+      showNextPage()
+    }
+  }
 
   const handleNextStep = () => {
     if (!selected.length) return
@@ -96,16 +124,16 @@ export default function AddContentModal({
     }
   }
 
-  const importSelected = async () => {
+  const importSelected = async (slotIds) => {
     if (!selected.length || !mirrorId) return
-    if (!targetTimeslotIds.length) {
+    if (!slotIds.length) {
       setError('Please select at least one timeslot')
       return
     }
     setSaving(true); setError('')
     try {
-      await ASSIGN_CONTENT_TO_MIRROR(loginKey, selected, mirrorId, targetTimeslotIds, insertIndex)
-      onContentAdded?.(selected.length === 1 ? items.find(x => x._id === selected[0])?.content_title : `${selected.length} items`, selected, insertIndex, targetTimeslotIds)
+      await ASSIGN_CONTENT_TO_MIRROR(loginKey, selected, mirrorId, slotIds, insertIndex)
+      onContentAdded?.(selected.length === 1 ? items.find(x => x._id === selected[0])?.content_title : `${selected.length} items`, selected, insertIndex, slotIds)
       onClose()
     } catch (e) { setError(e.message || 'Could not import selected content') } finally { setSaving(false) }
   }
@@ -119,12 +147,12 @@ export default function AddContentModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <section className="bg-white rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col border border-neutral-200" onClick={e => e.stopPropagation()}>
+      <section className="bg-white rounded-2xl w-full max-w-3xl max-h-[88dvh] flex flex-col border border-neutral-200" onClick={e => e.stopPropagation()}>
         <header className="p-5 border-b border-neutral-200 flex justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-black font-['Uber_Move']">
-                {step === 1 ? (insertIndex !== null ? `Insert Content (Position #${insertIndex + 1})` : 'Import Content') : 'Select Target Timeslot'}
+                {step === 1 ? (insertIndex !== null ? `Insert Content (Position #${insertIndex + 1})` : 'Add from Global Library') : 'Select Target Timeslot'}
               </h2>
               {insertIndex !== null && step === 1 && (
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black text-white">
@@ -135,8 +163,8 @@ export default function AddContentModal({
             <p className="text-xs text-neutral-500 font-['Uber_Move_Text']">
               {step === 1
                 ? (insertIndex !== null 
-                    ? `Choose screen library content to insert at position #${insertIndex + 1} in the timeline.`
-                    : `Choose screen library content to add to ${mirrorName}.`)
+                    ? `Choose global library content to insert at position #${insertIndex + 1} in the timeline.`
+                    : `Choose global library content to add to ${mirrorName}.`)
                 : `Choose the timeslot schedule to import ${selected.length} selected item${selected.length > 1 ? 's' : ''} into.`
               }
             </p>
@@ -148,27 +176,31 @@ export default function AddContentModal({
 
         {step === 1 ? (
           <>
-            <div className="p-4 border-b border-neutral-200 flex gap-3">
+            <div className="p-4 border-b border-neutral-200 flex flex-wrap gap-2">
               <input
                 value={query}
-                onChange={e => setQuery(e.target.value)}
+                onChange={e => {
+                  setQuery(e.target.value)
+                  setVisibleCount(LIBRARY_PAGE_SIZE)
+                  if (libraryScroll.current) libraryScroll.current.scrollTop = 0
+                }}
                 placeholder="Search videos, images, and menus..."
-                className="flex-1 border border-neutral-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-black font-['Uber_Move_Text']"
+                className="min-w-0 flex-1 border border-neutral-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-black font-['Uber_Move_Text']"
               />
               <button
-                onClick={() => { onClose(); navigate(`/addcontent?screen=${encodeURIComponent(mirrorId)}`) }}
+                onClick={() => { onClose(); navigate(`/addcontent?screen=${encodeURIComponent(mirrorId)}`, { state: { timeline: { timeslotId: activeTimeslotId, insertIndex } } }) }}
                 className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 rounded-xl font-semibold text-xs transition-colors font-['Uber_Move_Text'] cursor-pointer"
               >
-                Upload to Screen Library
+                Upload
               </button>
             </div>
             
-            <div className="p-4 overflow-y-auto flex-1 space-y-6">
+            <div ref={libraryScroll} onScroll={handleLibraryScroll} className="min-h-0 max-h-96 sm:max-h-64 p-4 overflow-y-auto flex-1">
               <section>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
-                {filtered.length ? (
+                {loadingLibrary ? <p className="text-xs text-neutral-500">Loading library…</p> : filtered.length ? (
                   <div className="grid sm:grid-cols-2 gap-3">
-                    {filtered.map(item => (
+                    {filtered.slice(0, visibleCount).map(item => (
                       <label
                         key={item._id}
                         className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${selected.includes(item._id) ? 'border-black bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}
@@ -202,25 +234,28 @@ export default function AddContentModal({
                 ) : (
                   <p className="text-xs text-neutral-500">No library content matches your search.</p>
                 )}
+                {visibleCount < filtered.length && (
+                  <button type="button" onClick={showNextPage}
+                    className="mt-2 min-h-9 text-xs font-semibold text-neutral-700 underline">
+                    Show more
+                  </button>
+                )}
               </section>
 
             </div>
 
-            <footer className="p-4 border-t border-neutral-200 flex justify-between items-center">
+            <footer className="p-4 border-t border-neutral-200 flex flex-wrap gap-2 justify-between items-center">
               <span className="text-xs font-medium text-neutral-500 font-['Uber_Move_Text']">
                 {selected.length} selected
               </span>
-              <div className="flex gap-2">
-                <button onClick={onClose} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-semibold hover:bg-neutral-50 cursor-pointer">
-                  Cancel
+              <div className="flex flex-wrap gap-2">
+                <button onClick={handleNextStep} disabled={!selected.length || saving}
+                  className="min-h-10 rounded-xl border border-neutral-300 px-3 text-xs font-semibold disabled:opacity-50">
+                  Choose timeslots
                 </button>
-                <button
-                  disabled={!selected.length || saving}
-                  onClick={handleNextStep}
-                  className="px-5 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors font-['Uber_Move_Text']"
-                >
-                  <span>Next: Choose Timeslot</span>
-                  <span>→</span>
+                <button onClick={() => importSelected([activeTimeslotId])} disabled={!selected.length || saving}
+                  className="min-h-10 rounded-xl bg-black px-3 text-xs font-bold text-white disabled:opacity-50">
+                  {saving ? 'Adding…' : 'Add to timeline'}
                 </button>
               </div>
             </footer>
@@ -359,20 +394,20 @@ export default function AddContentModal({
               </div>
             </div>
 
-            <footer className="p-4 border-t border-neutral-200 flex justify-between items-center">
+            <footer className="p-4 border-t border-neutral-200 flex flex-wrap gap-2 justify-between items-center">
               <button
                 onClick={() => setStep(1)}
                 className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-semibold hover:bg-neutral-50 cursor-pointer font-['Uber_Move_Text']"
               >
                 ← Back
               </button>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button onClick={onClose} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-semibold hover:bg-neutral-50 cursor-pointer font-['Uber_Move_Text']">
                   Cancel
                 </button>
                 <button
                   disabled={saving || !targetTimeslotIds.length}
-                  onClick={importSelected}
+                  onClick={() => importSelected(targetTimeslotIds)}
                   className="px-5 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors font-['Uber_Move_Text']"
                 >
                   {saving ? 'Importing…' : `Add to ${targetTimeslotIds.length} Timeslot${targetTimeslotIds.length !== 1 ? 's' : ''} (${selected.length} items)`}

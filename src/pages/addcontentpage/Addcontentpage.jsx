@@ -3,7 +3,7 @@ import Inputtextbox from '../../components/inputtextbox/Inputtextbox'
 import Uploadbutton from '../../components/uploadbutton/Uploadbutton'
 import Submitbutton from '../../components/submitbutton/Submitbutton'
 import { uploadMedia } from '../../serverRequests/resumableMediaUpload'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 
 export default function Addcontentpage() {
@@ -21,6 +21,7 @@ export default function Addcontentpage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const screenId = params.get('screen')
+  const { state } = useLocation()
   const libraryPath = screenId ? `/contentlist?screen=${encodeURIComponent(screenId)}` : '/manage_contents'
 
   const isVideo = Boolean(content && (content.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(content.name)))
@@ -54,7 +55,7 @@ export default function Addcontentpage() {
     }
     setIsSubmitting(true)
     setUploadProgress(0)
-    setStatusText(screenId ? 'Uploading to the screen library...' : 'Uploading to your shared content library...')
+    setStatusText('Uploading to your global library…')
     setErrorMessage('')
 
     let login_key = getCookie('login_key') || 'adminpassword'
@@ -63,7 +64,6 @@ export default function Addcontentpage() {
       title: contentTitle.trim(),
       description: ContentDescription.trim(),
       file: content,
-      screenId,
       onProgress: (percent) => {
         setUploadProgress(percent)
         if (percent < 99) setStatusText(`Uploading media (${percent}%)…`)
@@ -72,9 +72,9 @@ export default function Addcontentpage() {
     })
       .then(() => {
         setUploadProgress(100)
-        setStatusText("Upload complete! Redirecting to content library...")
+        setStatusText("Saved to the global library.")
         setTimeout(() => {
-          navigate(libraryPath)
+          navigate(libraryPath, { replace: true, state: screenId ? { timeline: state?.timeline || {} } : null })
         }, 600)
       })
       .catch((err) => {
@@ -92,10 +92,9 @@ export default function Addcontentpage() {
     <>
         <form onSubmit={HandleSubmit} className='p-4 sm:p-6 md:p-8 max-w-2xl w-full mx-auto bg-white rounded-2xl shadow-xs border border-slate-200/80 my-2 sm:my-4 space-y-6'>
           <div>
-            <h2 className='text-lg sm:text-xl font-bold text-slate-800 tracking-tight'>{screenId ? 'Upload to Screen Library' : 'Upload / Create Content'}</h2>
+            <h2 className='text-lg sm:text-xl font-bold text-slate-800 tracking-tight'>Upload to Global Library</h2>
             <p className='text-xs text-slate-500 mt-1'>
-              {screenId ? 'Uploads are saved to this screen library and the global library. Add the media to the timeline when you’re ready.'
-                : 'Add an image or video to your shared content library, then import it into any mirror.'}
+              Upload an image or video to the global library. You can add it to any screen timeline.
               {' '}Files up to 5,000 MB. To resume after a refresh, select the same file and use the same upload details.
             </p>
           </div>

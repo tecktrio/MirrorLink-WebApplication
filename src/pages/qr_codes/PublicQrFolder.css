@@ -31,6 +31,17 @@ body { margin: 0; }
 .qr-public-slide img, .qr-public-slide video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qr-public-slide img { user-select: none; -webkit-user-drag: none; }
 .qr-image-loading { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+.qr-media-error {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+}
 .qr-slide-nav {
   position: absolute;
   left: 50%;

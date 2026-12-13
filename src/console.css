@@ -32,6 +32,9 @@
 .ml-console-main :is(button.bg-black,a.bg-black,button.bg-neutral-900,.qr-primary), .ml-auth-card .ml-auth-submit, .ml-price-card .ml-button-dark {
   background: var(--sp-accent) !important; color: white !important;
 }
+.ml-console-main :is(button.bg-black,a.bg-black,button.bg-neutral-900,.qr-primary,.sp-primary):not(:disabled) :is(span,small,strong,b) {
+  color: inherit !important;
+}
 .ml-console-main :is(button,a):disabled { cursor: not-allowed; }
 .ml-console-main .bg-amber-50 { background: #ffded2; }
 .ml-console-main .qr-workspace, .ml-console-main .ml-subscription-page { background: transparent; max-width: 100%; }

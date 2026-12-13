@@ -24,8 +24,7 @@ export default function TimelineEditor({
   onInsertAt,
   onUpdateDuration,
   onRemoveItem,
-  onReorder,
-  onDropLibraryItem
+  onReorder
 }) {
   const [selectedClipId, setSelectedClipId] = useState(null)
   const [draggedIdx, setDraggedIdx] = useState(null)
@@ -107,10 +106,15 @@ export default function TimelineEditor({
 
   // Auto-scroll timeline to active slide when it changes
   useEffect(() => {
-    if (timelineScrollRef.current && resolvedIndex >= 0) {
-      const activeElement = timelineScrollRef.current.querySelector(`[data-clip-index="${resolvedIndex}"]`)
+    const track = timelineScrollRef.current
+    if (track && resolvedIndex >= 0) {
+      const activeElement = track.querySelector(`[data-clip-index="${resolvedIndex}"]`)
       if (activeElement) {
-        activeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+        const clip = activeElement.getBoundingClientRect()
+        const viewport = track.getBoundingClientRect()
+        if (clip.left < viewport.left || clip.right > viewport.right) {
+          track.scrollBy({ left: clip.left - viewport.left - (viewport.width - clip.width) / 2, behavior: 'smooth' })
+        }
       }
     }
   }, [resolvedIndex])
@@ -140,35 +144,6 @@ export default function TimelineEditor({
     e.preventDefault()
     e.stopPropagation()
 
-    // 1. Check if dropped from available library
-    let libraryPayload = null
-    try {
-      const rawJson = e.dataTransfer.getData('application/json')
-      const rawText = e.dataTransfer.getData('text/plain')
-      const raw = rawJson || rawText
-      if (raw) {
-        libraryPayload = JSON.parse(raw)
-      }
-    } catch (_) {}
-
-    // Fallback: window global set during dragstart in same browser window
-    if (!libraryPayload?.contentId && window.__mirrorlink_dragged_media) {
-      libraryPayload = {
-        contentId: window.__mirrorlink_dragged_media._id,
-        title: window.__mirrorlink_dragged_media.content_title
-      }
-    }
-
-    if (libraryPayload?.contentId && onDropLibraryItem) {
-      const pos = typeof targetIndex === 'number' ? targetIndex : items.length
-      onDropLibraryItem(libraryPayload, pos)
-      window.__mirrorlink_dragged_media = null
-      setDraggedIdx(null)
-      setDragOverIdx(null)
-      return
-    }
-
-    // 2. Internal timeline reorder
     if (draggedIdx === null || draggedIdx === targetIndex) {
       setDraggedIdx(null)
       setDragOverIdx(null)
@@ -214,36 +189,13 @@ export default function TimelineEditor({
     <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-2xs font-['Uber_Move_Text']">
       {/* Empty State */}
       {items.length === 0 ? (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault()
-            e.dataTransfer.dropEffect = 'copy'
-            setDragOverIdx('empty')
-          }}
-          onDragLeave={() => setDragOverIdx(null)}
-          onDrop={(e) => handleDrop(e, 0)}
-          className={`p-8 text-center flex flex-col items-center justify-center transition-all ${
-            dragOverIdx === 'empty' ? 'bg-neutral-100 border-2 border-dashed border-black' : ''
-          }`}
-        >
+        <div className="p-4 text-center flex flex-col items-center">
           <div className="w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-2">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
             </svg>
           </div>
           <h4 className="text-sm font-bold text-black mb-0.5 font-['Uber_Move']">Empty Timeline</h4>
-          <p className="text-xs text-neutral-500 max-w-sm mb-3">
-            Drag media from the Available Library or click below to start sequencing.
-          </p>
-          <button
-            onClick={() => onInsertAt && onInsertAt(0)}
-            className="px-4 py-2 bg-black hover:bg-neutral-800 text-white text-xs font-bold rounded-lg shadow-xs transition-colors cursor-pointer flex items-center gap-2"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Insert First Content</span>
-          </button>
         </div>
       ) : (
         <div className="p-2 sm:p-2.5 space-y-2">
@@ -275,7 +227,7 @@ export default function TimelineEditor({
               </div>
 
               {/* Operations: Duration Controls, Reorder & Delete */}
-              <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
+              <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
                 {/* Duration Stepper & Quick Presets */}
                 {selectedClip.content_format?.toLowerCase() !== 'mp4' ? (
                   <div className="flex items-center gap-1 bg-white border border-neutral-200 rounded-lg p-0.5 shadow-2xs text-xs">
@@ -287,7 +239,7 @@ export default function TimelineEditor({
                         const next = Math.max(1, current - 1)
                         onUpdateDuration && onUpdateDuration(selectedClip._id, next, selectedClip.content_title)
                       }}
-                      className="w-6 h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 sm:w-6 sm:h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
                       title="Decrease duration by 1 second"
                     >
                       -
@@ -302,7 +254,7 @@ export default function TimelineEditor({
                         const next = current + 1
                         onUpdateDuration && onUpdateDuration(selectedClip._id, next, selectedClip.content_title)
                       }}
-                      className="w-6 h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 sm:w-6 sm:h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
                       title="Increase duration by 1 second"
                     >
                       +
@@ -341,7 +293,7 @@ export default function TimelineEditor({
                     type="button"
                     disabled={selectedClipIndex <= 0}
                     onClick={() => handleShift(selectedClipIndex, -1)}
-                    className="px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                    className="min-h-9 sm:min-h-0 px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                     title="Move earlier in timeline"
                   >
                     <span>◀ Move</span>
@@ -350,7 +302,7 @@ export default function TimelineEditor({
                     type="button"
                     disabled={selectedClipIndex >= items.length - 1}
                     onClick={() => handleShift(selectedClipIndex, 1)}
-                    className="px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                    className="min-h-9 sm:min-h-0 px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                     title="Move later in timeline"
                   >
                     <span>Move ▶</span>
@@ -364,7 +316,7 @@ export default function TimelineEditor({
                     onRemoveItem && onRemoveItem(selectedClip._id, selectedClip.content_title)
                     setSelectedClipId(null)
                   }}
-                  className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                  className="min-h-9 sm:min-h-0 px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                   title="Delete this selected clip from timeline"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -412,7 +364,7 @@ export default function TimelineEditor({
           {/* Horizontal Multitrack Container */}
           <div className="flex border border-t-0 border-neutral-200 rounded-b-xl overflow-hidden bg-neutral-50/50">
             {/* Left Track Header (V1 Video Track) */}
-            <div className="w-20 sm:w-24 shrink-0 bg-neutral-100 border-r border-neutral-200 p-2 flex flex-col justify-between select-none">
+            <div className="hidden sm:flex w-24 shrink-0 bg-neutral-100 border-r border-neutral-200 p-2 flex-col justify-between select-none">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="px-1.5 py-0.5 bg-black text-white font-mono font-black text-[9px] rounded">
@@ -447,7 +399,7 @@ export default function TimelineEditor({
                   handleDrop(e, items.length)
                 }
               }}
-              className="flex-1 overflow-x-auto pb-4 pt-3 px-3 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-neutral-100"
+              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-2 sm:pb-4 sm:pt-3 sm:px-3 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-neutral-100"
             >
               <div className="inline-flex items-center min-w-full py-2">
                 {/* Beginning Insertion Button (+ before index 0) */}
@@ -468,7 +420,7 @@ export default function TimelineEditor({
                   <button
                     type="button"
                     onClick={() => onInsertAt && onInsertAt(0)}
-                    className={`w-7 h-7 rounded-full border-2 border-dashed transition-all flex items-center justify-center shadow-2xs cursor-pointer z-10 ${
+                    className={`w-9 h-9 sm:w-7 sm:h-7 rounded-full border-2 border-dashed transition-all flex items-center justify-center shadow-2xs cursor-pointer z-10 ${
                       dragOverIdx === 'insert-0'
                         ? 'border-black bg-black text-white scale-125'
                         : 'border-neutral-300 group-hover:border-black bg-white group-hover:bg-black text-neutral-400 group-hover:text-white hover:scale-110'
@@ -492,7 +444,9 @@ export default function TimelineEditor({
                   return (
                     <React.Fragment key={clip._id || index}>
                       {/* Timeline Clip Card - Only keep the content */}
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={Boolean(isSelected)}
                         data-clip-index={index}
                         draggable={true}
                         onDragStart={(e) => handleDragStart(e, index)}
@@ -514,7 +468,7 @@ export default function TimelineEditor({
                             onSelectSlide(index, clip._id)
                           }
                         }}
-                        className={`relative shrink-0 w-36 sm:w-44 h-24 rounded-xl border-2 transition-all duration-200 select-none cursor-pointer overflow-hidden shadow-2xs bg-black ${
+                        className={`relative shrink-0 w-24 h-16 sm:w-36 sm:h-24 rounded-xl border-2 transition-all duration-200 select-none cursor-pointer overflow-hidden shadow-2xs bg-black ${
                           isSelected
                             ? 'ring-3 ring-black border-black shadow-md scale-102 z-10'
                             : isResolved
@@ -528,14 +482,6 @@ export default function TimelineEditor({
                         {/* Pure Content Only */}
                         {isVideo && !clip.thumbnail_url ? (
                           <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
-                            <video
-                              src={clip.preview_url || clip.content_url}
-                              className="w-full h-full object-cover pointer-events-none"
-                              preload="metadata"
-                              muted
-                              playsInline
-                              draggable={false}
-                            />
                             <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
                               <div className="w-7 h-7 rounded-full bg-white/90 text-black flex items-center justify-center shadow-xs text-xs">
                                 ▶
@@ -564,7 +510,11 @@ export default function TimelineEditor({
                             )}
                           </div>
                         )}
-                      </div>
+                        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/75 px-1.5 py-0.5 text-[10px] text-white pointer-events-none">
+                          <span className="min-w-0 flex-1 truncate">{clip.content_title || `Clip ${index + 1}`}</span>
+                          <span className="shrink-0 font-mono">{clip.computedDuration}s</span>
+                        </div>
+                      </button>
 
                       {/* IN-BETWEEN TRANSITION & INSERT ZONE */}
                       {(() => {
@@ -606,7 +556,7 @@ export default function TimelineEditor({
                                       leftId: clip._id,
                                       rightId: nextClip._id,
                                       activeTransId,
-                                      x: rect.left + rect.width / 2,
+                                      x: Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2)),
                                       y: rect.top,
                                       openUpwards: rect.top > 250
                                     })
@@ -646,7 +596,7 @@ export default function TimelineEditor({
                                       leftId: clip._id,
                                       rightId: nextClip ? nextClip._id : null,
                                       activeTransId: 'none',
-                                      x: rect.left + rect.width / 2,
+                                      x: Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2)),
                                       y: rect.top,
                                       openUpwards: rect.top > 250
                                     })

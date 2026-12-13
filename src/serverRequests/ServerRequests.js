@@ -269,9 +269,6 @@ function GET_AVAILABLE_CONTENTS_ON_SITE(login_key, mirror_id) {
     return AUTH_REQUEST({ service: 'GetContentsForThisMirror', login_key, mirror_id });
 }
 
-export const ADD_TO_SCREEN_LIBRARY = (login_key, mirror_id, content_ids) =>
-    AUTH_REQUEST({ service: 'AddToScreenLibrary', login_key, mirror_id, content_ids });
-
 function GET_MIRROR(login_key, mirror_id) {
     return new Promise((resolve, reject) => {
         try {
