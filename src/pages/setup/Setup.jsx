@@ -1,7 +1,7 @@
 import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useOutletContext } from "react-router-dom";
-import MirrorListing from "../mirrorlinsting/MirrorLIsting";
+import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import SiteAnalytics from "./SiteAnalytics";
 import AddSiteModal from "../../components/AddSiteModal/AddSiteModal";
 import {
   GET_AVAILABLE_SITES,
@@ -13,6 +13,7 @@ import { CookieContext } from "../../Contexts/CookieContext";
 export default function Setup() {
   const { getCookie, setCookie } = useContext(CookieContext);
   const location = useLocation();
+  const navigate = useNavigate();
   const setOpenSiteName = useOutletContext();
   const [availableSiteList, setAvailableSiteList] = useState([]);
   const [allMirrors, setAllMirrors] = useState([]);
@@ -52,33 +53,43 @@ export default function Setup() {
       .then(sitesRes => {
         if (current !== siteRequest.current) return;
         const sites = sitesRes?.data || [];
-        const max = sitesRes?.max_sites || sitesRes?.limits?.sites || 1;
+        const max = sitesRes?.max_sites ?? sitesRes?.limits?.sites ?? null;
         setAvailableSiteList(sites);
         setMaxSites(max);
-        setIsLimitReached(Boolean(sitesRes?.limit_reached ?? sites.length >= max));
+        setIsLimitReached(Boolean(sitesRes?.limit_reached ?? (max != null && sites.length >= max)));
 
         // Keep selected site if it still exists in the list
         const cookieSiteId = getCookie("site_id");
         if (cookieSiteId && sites.some((s) => String(s._id) === String(cookieSiteId))) {
-          setSelectedsite((prev) => prev || cookieSiteId);
+          setSelectedsite(cookieSiteId);
+        } else {
+          if (cookieSiteId) {
+            setCookie("site_id", "");
+            navigate("/setup", { replace: true });
+          }
+          setSelectedsite("");
         }
       })
       .catch(() => current === siteRequest.current && setSitesError(true))
       .finally(() => current === siteRequest.current && setLoading(false));
-  }, [login_key, getCookie]);
+  }, [login_key, getCookie, navigate, setCookie]);
 
   const loadData = () => {
     loadSites();
     loadMirrors();
   };
 
+  const requestedSiteId = location.state?.selectedSiteId;
   useEffect(() => {
     loadSites();
-    loadMirrors();
-  }, [loadSites, loadMirrors]);
+  }, [loadSites, requestedSiteId]);
 
   useEffect(() => {
-    if (!getCookie("site_id")) setSelectedsite("");
+    loadMirrors();
+  }, [loadMirrors]);
+
+  useEffect(() => {
+    setSelectedsite(getCookie("site_id") || "");
   }, [location.key, getCookie]);
 
   const handleSelectSite = (siteId) => {
@@ -143,20 +154,9 @@ export default function Setup() {
       )}
 
       {selectedsite && activeSiteObj ? (
-        /* ============================================================ */
-        /* LEVEL 2: INSIDE SELECTED SITE -> MIRRORS MANAGEMENT         */
-        /* ============================================================ */
-        <div className="sp-detail">
-          <MirrorListing
-            key={selectedsite}
-            description={activeSiteObj.site_description}
-            onBack={handleBackToSites}
-            onEdit={() => { setSiteToEdit(activeSiteObj); setIsAddSiteModalOpen(true); }}
-            onDelete={() => handleDeleteSite(activeSiteObj._id, activeSiteObj.site_name)}
-            site_id={selectedsite}
-            site_name={activeSiteObj.site_name}
-            onCountChange={loadData}
-          />
+        <div className="space-y-4">
+          <h1 className="break-words text-xl font-bold">{openSiteName}</h1>
+          <SiteAnalytics key={selectedsite} siteId={String(selectedsite)} loginKey={login_key} />
         </div>
       ) : (
         /* ============================================================ */
@@ -218,9 +218,9 @@ export default function Setup() {
           {/* Section Header Card */}
           <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-black tracking-tight">Sites & Locations</h2>
+              <h2 className="text-xl font-bold text-black tracking-tight">Select a site</h2>
               <p className="text-xs text-neutral-500 mt-1">
-                Select a location to manage its displays and presentation playlists.
+                Choose a site to see its broadcasters, token screens, and QR folders.
               </p>
             </div>
             <button
@@ -343,9 +343,11 @@ export default function Setup() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-neutral-900 group-hover:text-black text-sm truncate">
+                            <button type="button"
+                              onClick={event => { event.stopPropagation(); handleSelectSite(site._id); }}
+                              className="truncate text-left text-sm font-semibold text-neutral-900 hover:underline">
                               {site.site_name}
-                            </span>
+                            </button>
                             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
                               {mirrorsLoading ? <Skeleton width={72} /> : mirrorsError ? "—" : mirrorCount + (mirrorCount === 1 ? " Screen" : " Screens")}
                             </span>

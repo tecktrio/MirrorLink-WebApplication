@@ -150,6 +150,7 @@ function FolderQrSetup({ folder, busy, onSave, onDelete, onPreview }) {
 export default function QrCodes() {
   const { getCookie } = useContext(CookieContext)
   const loginKey = getCookie('login_key')
+  const siteId = getCookie('site_id')
   const { folderId, section } = useParams()
   const navigate = useNavigate()
   const [folders, setFolders] = useState([])
@@ -161,6 +162,7 @@ export default function QrCodes() {
   const previewDialog = useRef(null)
   const previewStage = useRef(null)
   const page = folderId ? folderPath(folderId) + (section ? `/${section}` : '') : '/qr-codes'
+  const visibleFolders = siteId ? folders.filter(entry => entry.site_id === siteId) : folders
   const folder = folders.find(entry => entry._id === folderId)
   const creating = folderId === 'new' && !section
   const editing = Boolean(folder && section === 'setup')
@@ -204,7 +206,7 @@ export default function QrCodes() {
     setPending(true)
     setFeedback(null)
     try {
-      const { data } = await SAVE_QR_FOLDER(loginKey, draft, create)
+      const { data } = await SAVE_QR_FOLDER(loginKey, draft, create, create ? siteId : undefined)
       setFolders(current => [data, ...current.filter(entry => entry._id !== data._id)])
       const destination = folderPath(data._id)
       setFeedback({ page: destination, message: create ? 'Folder created.' : editing ? 'QR setup saved.' : 'Folder contents updated.' })
@@ -250,11 +252,11 @@ export default function QrCodes() {
       </header>
       {!loading && !loadError && <section className="qr-panel" aria-labelledby="qr-folders-heading">
         <h2 id="qr-folders-heading">Folders</h2>
-        {folders.length ? <ul className="qr-folder-grid">{folders.map(entry =>
+        {visibleFolders.length ? <ul className="qr-folder-grid">{visibleFolders.map(entry =>
           <li key={entry._id}><Link className="qr-folder-button" to={folderPath(entry._id)}>
             <FolderIcon /><span><strong>{entry.name}</strong><small>{entry.items.length} {entry.items.length === 1 ? 'item' : 'items'}</small></span>
           </Link></li>
-        )}</ul> : <p className="qr-muted">No saved folders yet.</p>}
+        )}</ul> : <p className="qr-muted">No QR folders at this site.</p>}
       </section>}
     </>}
     {loading && !creating && <SkeletonRows label="Loading folders" />}

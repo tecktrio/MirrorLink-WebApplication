@@ -65,7 +65,7 @@ function TokenControls({ screen, onUpdate, busy }) {
   const [draft, setDraft] = useState(null);
   const number = screen.display.number;
   return (
-    <article className={`${panel} space-y-3`}>
+    <article id={`token-${screen.id}`} className={`${panel} space-y-3`}>
       <div className="space-y-1">
         <h2 className="break-words font-bold">{screen.name}</h2>
         {screen.description && <p className="break-words text-xs text-neutral-600">{screen.description}</p>}
@@ -100,6 +100,7 @@ function TokenControls({ screen, onUpdate, busy }) {
 
 export default function TokensPage() {
   const loginKey = Cookies.get("login_key");
+  const siteId = Cookies.get("site_id");
   const [screens, setScreens] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -113,7 +114,7 @@ export default function TokensPage() {
 
   useEffect(() => {
     let active = true;
-    GET_TOKEN_SCREENS(loginKey).then(data => {
+    GET_TOKEN_SCREENS(loginKey, siteId).then(data => {
       if (!active) return;
       setScreens(data.screens);
       setTemplates(data.templates);
@@ -121,7 +122,7 @@ export default function TokensPage() {
     }).catch(err => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loginKey]);
+  }, [loginKey, siteId]);
 
   const run = async (action, complete) => {
     if (busyRef.current) return false;
@@ -157,13 +158,18 @@ export default function TokensPage() {
   const create = event => {
     event.preventDefault();
     run(
-      () => ADD_TOKEN_SCREEN(loginKey, { ...details, number: Number(details.number), template_id: templateId }),
+      () => ADD_TOKEN_SCREEN(loginKey, { ...details, number: Number(details.number), template_id: templateId, site_id: siteId }),
       data => {
         setScreens(current => [data.screen, ...current]);
         drawer.current.close();
       },
     );
   };
+
+  useEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    if (anchor.startsWith("token-")) document.getElementById(anchor)?.scrollIntoView?.({ block: "nearest" });
+  }, [screens.length]);
 
   const changeDetails = (key, value) => setDetails(current => ({ ...current, [key]: value }));
 
@@ -175,7 +181,7 @@ export default function TokensPage() {
       </header>
       {error && !step && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {loading && <p role="status" className="text-sm">Loading token screens…</p>}
-      {!loading && !error && !screens.length && <p className="text-sm text-neutral-600">No token screens yet.</p>}
+      {!loading && !error && !screens.length && <p className="text-sm text-neutral-600">No token screens at this site.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {screens.map(screen => (
           <TokenControls key={screen.id} screen={screen} busy={busy}

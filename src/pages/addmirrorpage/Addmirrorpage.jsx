@@ -28,10 +28,11 @@ export default function Addmirrorpage() {
     GET_ALL_MIRRORS(login_key)
       .then((res) => {
         const data = res?.data || []
-        const max = res?.max_mirrors || res?.limits?.max_mirrors || 1
-        setCurrentMirrorsCount(data.length)
+        const max = res?.max_mirrors ?? res?.limits?.max_mirrors ?? null
+        const total = res?.mirrors_count ?? data.length
+        setCurrentMirrorsCount(total)
         setMaxMirrors(max)
-        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
+        setIsLimitReached(Boolean(res?.limit_reached ?? (max != null && total >= max)))
       })
       .catch((err) => {
         console.error("Error checking mirror limits:", err)

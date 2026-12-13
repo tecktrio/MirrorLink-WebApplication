@@ -111,6 +111,7 @@ function App() {
                                   path="/manage_contents"
                                   element={<AccountRequired><ManageContents /></AccountRequired>}
                                 />
+                                <Route path="/broadcasters" element={<AccountRequired><ManageMirrors /></AccountRequired>} />
                                 <Route path="/tokens" element={<AccountRequired><TokensPage /></AccountRequired>} />
                                 <Route path="/qr-codes/:folderId?/:section?" element={<AccountRequired><QrCodes /></AccountRequired>} />
                                 <Route

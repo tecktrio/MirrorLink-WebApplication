@@ -1,17 +1,35 @@
 import Skeleton, { SkeletonRows } from '../../components/Skeleton'
 import React, { useContext, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import AddMirrorModal from '../../components/AddMirrorModal/AddMirrorModal'
 import Addbutton from '../../components/addbutton/Addbutton'
 import SearchBar from '../../components/SearchBar/SearchBar'
+import MirrorListing from '../mirrorlinsting/MirrorLIsting'
 import Listitem from '../../components/listitem/Listitem'
 import { DELETE_MIRROR, GET_ALL_MIRRORS } from '../../serverRequests/ServerRequests'
 import { CookieContext } from '../../Contexts/CookieContext'
 
 export default function ManageMirrors() {
+  const { getCookie } = useContext(CookieContext)
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const siteId = getCookie('site_id')
+
+  if (siteId && params.get('scope') === 'site') {
+    return <MirrorListing key={siteId} site_id={siteId}
+      backLabel="All broadcasters" onBack={() => navigate('/broadcasters')} />
+  }
+
+  return <AllBroadcasters siteId={siteId} />
+}
+
+function AllBroadcasters({ siteId }) {
   const [mirrorlist, setMirrorlist] = useState([])
   const [filteredList, setFilteredList] = useState([])
   const [loading, setLoading] = useState(true)
+  const [addOpen, setAddOpen] = useState(false)
   const [maxMirrors, setMaxMirrors] = useState(1)
+  const [totalScreens, setTotalScreens] = useState(0)
   const [isLimitReached, setIsLimitReached] = useState(false)
   const { getCookie, setCookie } = useContext(CookieContext)
   const navigate = useNavigate()
@@ -22,11 +40,13 @@ export default function ManageMirrors() {
     GET_ALL_MIRRORS(login_key)
       .then((res) => {
         const data = res?.data || []
-        const max = res?.max_mirrors || res?.limits?.max_mirrors || 1
+        const max = res?.max_mirrors ?? res?.limits?.max_mirrors ?? null
         setMirrorlist(data)
         setFilteredList(data)
+        const total = res?.mirrors_count ?? data.length
         setMaxMirrors(max)
-        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
+        setTotalScreens(total)
+        setIsLimitReached(Boolean(res?.limit_reached ?? (max !== null && total >= max)))
         setLoading(false)
       })
       .catch((err) => {
@@ -39,17 +59,14 @@ export default function ManageMirrors() {
 
   const handleConfigureMirror = (id) => {
     setCookie("mirror_id", id, 1)
-    navigate('/contentsformirror')
+    navigate(`/contentlist?screen=${encodeURIComponent(id)}`)
   }
 
   const deleteMirror = (id) => {
     if (!window.confirm("Are you sure you want to delete this mirror screen?")) return;
     let login_key = getCookie("login_key") || 'adminpassword'
     DELETE_MIRROR(login_key, id)
-      .then(() => {
-        setMirrorlist((prev) => prev.filter((m) => m._id !== id))
-        setFilteredList((prev) => prev.filter((m) => m._id !== id))
-      })
+      .then(loadMirrors)
       .catch((error) => {
         console.error("Error deleting mirror:", error)
       })
@@ -61,21 +78,26 @@ export default function ManageMirrors() {
 
   return (
     <div className='space-y-6'>
+      <AddMirrorModal isOpen={addOpen} siteId={siteId}
+        onClose={() => setAddOpen(false)} onMirrorAdded={loadMirrors} disabled={isLimitReached} />
       {/* Top Header */}
       <div className='bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
         <div>
-          <h2 className='text-xl font-bold text-slate-800 tracking-tight'>Manage Mirrors</h2>
+          <h2 className='text-xl font-bold text-slate-800 tracking-tight'>Broadcasters</h2>
           <p className='text-xs text-slate-500 mt-1'>
-            Configure physical screens, view screen credentials, and monitor display clients
+            Manage broadcast screens across all your sites.
           </p>
         </div>
-        <Addbutton
-          label='Add New Mirror'
-          goto='/addmirror'
-          disabled={loading || isLimitReached}
-          disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
-          className='w-full sm:w-auto justify-center'
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          {siteId && <Link className="text-sm font-semibold underline" to="/broadcasters?scope=site">Selected site</Link>}
+          <Addbutton
+            label='Add Broadcaster'
+            onClick={() => setAddOpen(true)}
+            disabled={loading || isLimitReached}
+            disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+            className='w-full sm:w-auto justify-center'
+          />
+        </div>
       </div>
 
       {isLimitReached && (
@@ -102,16 +124,16 @@ export default function ManageMirrors() {
                 <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' />
               </svg>
             </div>
-            <h4 className='text-sm font-bold text-black mb-1'>No Mirrors Registered</h4>
+            <h4 className='text-sm font-bold text-black mb-1'>No Broadcasters</h4>
             <p className='text-xs text-neutral-500 max-w-sm mb-4'>
               {mirrorlist.length === 0 ? "You have not registered any mirror screens yet." : "No mirror matches your search keyword."}
             </p>
             {mirrorlist.length === 0 && (
               <Addbutton
-                label='Create Your First Mirror'
-                goto='/addmirror'
+                label='Add Broadcaster'
+                onClick={() => setAddOpen(true)}
                 disabled={loading || isLimitReached}
-                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${mirrorlist.length}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
               />
             )}
           </div>
@@ -139,7 +161,7 @@ export default function ManageMirrors() {
             {/* Google Drive Table Rows */}
             <div className='divide-y divide-neutral-100'>
               {filteredList.map((data, key) => {
-                const details = `${data.mirror_description || 'Mirror Screen'} • ID: ${data.username || '—'} • Key: ${data.password || '—'}`
+                const details = `${data.mirror_description || 'Broadcast screen'}`
                 return (
                   <div
                     key={data._id || key}

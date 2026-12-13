@@ -71,13 +71,15 @@ export const RENAME_MIRROR = (login_key, mirror_id, mirror_name) =>
     AUTH_REQUEST({ service: 'RenameMirror', login_key, mirror_id, mirror_name }, { quiet: true });
 export const PAIR_MIRROR = (login_key, mirror_id, code) =>
     AUTH_REQUEST({ service: 'PairMirror', login_key, mirror_id, code }, { quiet: true });
-export const LIST_QR_FOLDERS = login_key => AUTH_REQUEST({ service: 'ListQrFolders', login_key });
-export const SAVE_QR_FOLDER = (login_key, folder, create) =>
-    AUTH_REQUEST({ service: 'SaveQrFolder', login_key, folder_id: folder._id, folder, create });
+export const LIST_QR_FOLDERS = (login_key, site_id) => AUTH_REQUEST({ service: 'ListQrFolders', login_key, site_id });
+export const SAVE_QR_FOLDER = (login_key, folder, create, site_id) =>
+    AUTH_REQUEST({ service: 'SaveQrFolder', login_key, folder_id: folder._id, folder, create, site_id });
 export const DELETE_QR_FOLDER = (login_key, folder_id) =>
     AUTH_REQUEST({ service: 'DeleteQrFolder', login_key, folder_id });
 
-export const GET_TOKEN_SCREENS = login_key => AUTH_REQUEST({ service: 'GetTokenScreens', login_key });
+export const GET_SITE_ANALYTICS = (login_key, site_id, period) =>
+    AUTH_REQUEST({ service: 'GetSiteAnalytics', login_key, site_id, period }, { quiet: true });
+export const GET_TOKEN_SCREENS = (login_key, site_id) => AUTH_REQUEST({ service: 'GetTokenScreens', login_key, site_id });
 export const SAVE_TOKEN_TEMPLATE = (login_key, template) =>
     AUTH_REQUEST({ ...template, service: 'SaveTokenTemplate', login_key });
 export const ADD_TOKEN_SCREEN = (login_key, screen) =>

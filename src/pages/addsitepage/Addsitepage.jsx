@@ -26,10 +26,10 @@ export default function Addsitepage() {
     GET_AVAILABLE_SITES(login_key)
       .then((res) => {
         const data = res?.data || []
-        const max = res?.max_sites || res?.limits?.sites || 1
+        const max = res?.max_sites ?? res?.limits?.sites ?? null
         setCurrentSitesCount(data.length)
         setMaxSites(max)
-        setIsLimitReached(Boolean(res?.limit_reached ?? data.length >= max))
+        setIsLimitReached(Boolean(res?.limit_reached ?? (max != null && data.length >= max)))
       })
       .catch((err) => {
         console.error('Error checking site limits:', err)

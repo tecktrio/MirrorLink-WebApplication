@@ -15,11 +15,10 @@ import SelectMirror from "../SelectMirror/SelectMirror";
 import ScreenSetupDialog from "./ScreenSetupDialog";
 import AddMirrorModal from "../../components/AddMirrorModal/AddMirrorModal";
 
-export default function MirrorListing({ site_id, site_name = "Selected Site", onCountChange, description, onBack, onEdit, onDelete }) {
+export default function MirrorListing({ site_id, site_name = "Selected Site", onCountChange, description, onBack, backLabel = "All sites", onEdit, onDelete }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const [sort, setSort] = useState(0);
-  const [siteLimit, setSiteLimit] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [screenDialog, setScreenDialog] = useState(null);
   const [mirrorlist, setMirrorlist] = useState([]);
@@ -46,7 +45,6 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
         .then((res) => {
           const list = res.data || [];
           const max = res.max_mirrors ?? res.limits?.max_mirrors ?? null;
-          setSiteLimit(res.max_mirrors_per_site ?? res.limits?.mirrors_per_site ?? null);
           const total = res?.total_mirrors_count != null ? res.total_mirrors_count : list.length;
           setMirrorlist(list);
           setMaxMirrors(max);
@@ -68,7 +66,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
 
   const handleConfigureMirror = (id) => {
     setCookie("mirror_id", id, 1);
-    navigate(Navigate_To_Contentlist);
+    navigate(`${Navigate_To_Contentlist}?screen=${encodeURIComponent(id)}`);
   };
 
   const handleDeleteMirror = (id, mirrorName) => {
@@ -95,22 +93,20 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
     return matches && (filter === "All" || Boolean(item.contents?.length) === (filter === "With Playlist"));
   });
   if (sort) visible.sort((a, b) => sort * String(a.mirror_name).localeCompare(String(b.mirror_name), undefined, { numeric: true }));
-  const siteFull = siteLimit != null && mirrorlist.length >= siteLimit;
-  const limit = siteFull ? siteLimit : maxMirrors;
   const count = loading ? <Skeleton width={28} /> : loadError ? "—" : mirrorlist.length;
   const refresh = <button aria-label="Refresh screens" disabled={loading} onClick={fetchMirrors}><ConsoleIcon name="Refresh" /></button>;
-  const edit = <button onClick={onEdit}><ConsoleIcon name="Edit" />Edit Location</button>;
-  const remove = <button className="sp-delete" onClick={onDelete}>Delete Site</button>;
+  const edit = onEdit && <button onClick={onEdit}><ConsoleIcon name="Edit" />Edit Location</button>;
+  const remove = onDelete && <button className="sp-delete" onClick={onDelete}>Delete Site</button>;
   return (
     <>
     <div className="sp-location">
       <div className="sp-tools">
-        <button onClick={onBack} aria-label="All Sites">‹ <span>All Sites</span></button>
+        <button onClick={onBack} aria-label={backLabel}>‹ <span>{backLabel}</span></button>
         <span className="sp-wide">/</span>
-        <div className="sp-title"><small>All Sites</small><b>{site_name}</b></div>
+        <div className="sp-title"><small>{backLabel}</small><b>{site_name}</b></div>
         <div className="sp-wide">{edit}{remove}</div>
-        <div className="sp-small">{refresh}<details><summary aria-label="Location actions">⋮</summary>
-          <div onClick={e => { e.currentTarget.parentElement.open = false; }}>{edit}{remove}</div></details></div>
+        <div className="sp-small">{refresh}{(edit || remove) && <details><summary aria-label="Location actions">⋮</summary>
+          <div onClick={e => { e.currentTarget.parentElement.open = false; }}>{edit}{remove}</div></details>}</div>
       </div>
       <section className="sp-summary">
         <div className="sp-identity">
@@ -120,10 +116,8 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
         </div>
         <div className="sp-metrics">
           <div>Assigned<code>{count} screens</code></div>
-          <div>Plan Allowance<code>{loading ? <Skeleton width={78} /> : loadError ? "—" :
-            siteFull ? mirrorlist.length + " / " + siteLimit + " at site" :
-            maxMirrors == null ? (siteLimit == null ? "Unlimited" : mirrorlist.length + " / " + siteLimit + " at site") :
-            totalMirrors + " / " + maxMirrors + " used"}</code></div>
+          <div>Account screen allowance<code>{loading ? <Skeleton width={78} /> : loadError ? "—" :
+            maxMirrors == null ? "Unlimited" : totalMirrors + " / " + maxMirrors + " used"}</code></div>
           <div className="sp-wide">{refresh}</div>
         </div>
       </section>
@@ -138,17 +132,17 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
       )}
 
       <div className="sp-heading">
-        <div><h3>Assigned Mirrors <small>{count}</small></h3>
+        <div><h3>Broadcasters <small>{count}</small></h3>
           <p>Displays and screens configured to broadcast here</p></div>
         <div className="sp-controls">
           <button className="sp-primary" onClick={() => setIsAddMirrorModalOpen(true)} disabled={loading || loadError || isLimitReached}>
-            ＋ Add Mirror {isLimitReached && <small>Limit reached</small>}
+            ＋ Add Broadcaster {isLimitReached && <small>Limit reached</small>}
           </button>
           <button onClick={openModal}>Assign Existing</button>
         </div>
       </div>
       {isLimitReached && !loading && !loadError && <div className="sp-warning">
-        <ConsoleIcon name="Alert" /><span><b>Plan limit reached:</b> Your plan allows {limit == null ? "no more screens" : "up to " + limit + " screen" + (limit === 1 ? "" : "s")}{siteFull && " at this site"}. Upgrade to connect more displays.</span>
+        <ConsoleIcon name="Alert" /><span><b>Plan limit reached:</b> Your account allows up to {maxMirrors} screen{maxMirrors === 1 ? "" : "s"} across all sites. Upgrade to connect more displays.</span>
         <Link className="sp-primary" to="/pricing">Upgrade Plan →</Link>
       </div>}
       <div className="sp-filters">
@@ -220,7 +214,7 @@ export default function MirrorListing({ site_id, site_name = "Selected Site", on
         siteId={site_id}
         siteName={site_name}
         disabled={loading || isLimitReached}
-        disabledMessage={`Your plan allows up to ${limit} mirror screen${limit > 1 ? 's' : ''}. Upgrade your plan to add more mirrors.`}
+        disabledMessage={`Your account allows up to ${maxMirrors} screen${maxMirrors === 1 ? '' : 's'} across all sites.`}
         onMirrorAdded={(mirrorName) => {
           fetchMirrors();
           if (onCountChange) onCountChange();

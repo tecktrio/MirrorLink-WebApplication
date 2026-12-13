@@ -9,7 +9,7 @@ import "./LoginPage.css";
 
 export default function Loginpage() {
   const { DEBUG_LEVEL } = useContext(DebugLevelLoginContext);
-  const { setCookie } = useContext(CookieContext);
+  const { setCookie, removeCookie } = useContext(CookieContext);
   const { formdata, setformdata } = useContext(FormDataContext);
   const [username, setusername] = useState(formdata?.email || "");
   const [password, setpassword] = useState("");
@@ -25,13 +25,14 @@ export default function Loginpage() {
     setmessage("");
 
     MAKE_LOGIN(username, password)
-      .then(({ key, planActive }) => {
+      .then(({ key }) => {
         if (DEBUG_LEVEL === 3) console.log("Login Successful");
         setIsSubmitting(false);
         setCookie("login_key", key, 30);
         setCookie("username", username, 30);
-        const nextPath = new URLSearchParams(window.location.search).get("next");
-        navigate(nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/setup");
+        removeCookie("site_id");
+        removeCookie("mirror_id");
+        navigate("/setup", { replace: true });
       })
       .catch((error) => {
         console.error("Login failed:", error);
