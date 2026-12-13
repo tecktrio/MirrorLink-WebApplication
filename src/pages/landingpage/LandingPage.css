@@ -890,3 +890,72 @@ html {
     transform: none;
   }
 }
+
+/* Landing-only contrast. The hero and how-it-works panels stay dark in both themes. */
+.ml-landing.ml-landing--home {
+  --ml-copy: var(--theme-text);
+  --ml-copy-muted: var(--theme-muted);
+  --ml-green: var(--theme-accent);
+  --ml-green-on-dark: #a5efba;
+  --ml-control-bg: #f3faf5;
+  --ml-badge-bg: #edf7ef;
+}
+
+.ml-landing.ml-landing--home :is(.ml-sim-header h2, .ml-story-meta h3, .ml-story-quote,
+  .ml-story-author strong, .ml-footer .ml-brand, .ml-app-card h3) {
+  color: var(--ml-copy);
+}
+
+.ml-landing.ml-landing--home :is(.ml-sim-header p, .ml-section-head > p, .ml-app-card > p,
+  .ml-stories-sub, .ml-plan-intro > p, .ml-float-card small, .ml-footer > span) {
+  color: var(--ml-copy-muted);
+}
+
+.ml-landing.ml-landing--home :is(.ml-eyebrow, .ml-card-number, .ml-card-tag,
+  .ml-mock-caption strong, .ml-mock-caption span, .ml-story-author span,
+  .ml-launch-free, .ml-footer a) {
+  color: var(--ml-green);
+}
+
+.ml-landing.ml-landing--home .ml-eyebrow > span { background: currentColor; }
+
+.ml-landing.ml-landing--home :is(.ml-story-metric, .ml-story-tag) {
+  background: var(--ml-badge-bg);
+  border-color: var(--theme-divider);
+  color: var(--ml-green);
+}
+
+.ml-landing.ml-landing--home .ml-plan-label .ml-button-dark {
+  background: var(--ml-control-bg);
+  color: var(--ml-green) !important;
+}
+.ml-landing.ml-landing--home .ml-plan-label .ml-button-dark :is(span, svg) {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+.ml-landing.ml-landing--home :is(.ml-hero h1 span, .ml-hero-btn-free, .ml-hero .ml-eyebrow,
+  .ml-how .ml-eyebrow, .ml-step-number) {
+  color: var(--ml-green-on-dark);
+}
+.ml-landing.ml-landing--home :is(.ml-how-left > p, .ml-step p) { color: #e5efe7; }
+.ml-landing.ml-landing--home .ml-hero .ml-float-card small { color: #515b55; }
+
+.ml-landing.ml-landing--home .ml-app-card,
+.ml-landing.ml-landing--home .ml-app-card:hover {
+  background: var(--theme-surface) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ml-landing.ml-landing--home {
+    --ml-control-bg: #202823;
+    --ml-badge-bg: #202823;
+  }
+
+  .ml-landing.ml-landing--home .ml-story-card { background: var(--theme-surface); }
+  .ml-landing.ml-landing--home :is(.ml-demo-copy-btn, .ml-demo-launch-btn,
+    .ml-text-link, .ml-final-actions .ml-button, .ml-app-card > a) {
+    background: var(--ml-control-bg);
+    color: var(--ml-copy) !important;
+  }
+}

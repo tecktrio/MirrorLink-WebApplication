@@ -155,7 +155,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="ml-landing">
+    <div className="ml-landing ml-landing--home">
       <header className="ml-nav ml-landing-header">
         <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home">
           <svg className="ml-landing-logo" viewBox="100 160 610 480" aria-hidden="true">
