@@ -80,24 +80,17 @@ function AllBroadcasters({ siteId }) {
     <div className='space-y-6'>
       <AddMirrorModal isOpen={addOpen} siteId={siteId}
         onClose={() => setAddOpen(false)} onMirrorAdded={loadMirrors} disabled={isLimitReached} />
-      {/* Top Header */}
-      <div className='bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
-        <div>
-          <h2 className='text-xl font-bold text-slate-800 tracking-tight'>Broadcasters</h2>
-          <p className='text-xs text-slate-500 mt-1'>
-            Manage broadcast screens across all your sites.
-          </p>
+      <div className='flex items-center gap-2 sm:gap-3'>
+        <div className='min-w-0 flex-1 sm:max-w-md'>
+          <SearchBar data={mirrorlist} setSearch={setFilteredList} placeholder='Search mirrors by name or ID...' />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {siteId && <Link className="text-sm font-semibold underline" to="/broadcasters?scope=site">Selected site</Link>}
-          <Addbutton
-            label='Add Broadcaster'
-            onClick={() => setAddOpen(true)}
-            disabled={loading || isLimitReached}
-            disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
-            className='w-full sm:w-auto justify-center'
-          />
-        </div>
+        <Addbutton
+          label='Add Broadcaster'
+          onClick={() => setAddOpen(true)}
+          disabled={loading || isLimitReached}
+          disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+          className='shrink-0 justify-center'
+        />
       </div>
 
       {isLimitReached && (
@@ -107,12 +100,8 @@ function AllBroadcasters({ siteId }) {
         </div>
       )}
 
-      {/* Search & Stats Filter */}
-      <div className='flex items-stretch sm:items-center justify-between gap-4 flex-col sm:flex-row'>
-        <SearchBar data={mirrorlist} setSearch={setFilteredList} placeholder='Search mirrors by name or ID...' />
-        <span className='text-xs font-semibold text-slate-500 shrink-0'>
-          {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {mirrorlist.length} screens</>}
-        </span>
+      <div className='text-xs font-semibold text-slate-500'>
+        {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {mirrorlist.length} screens</>}
       </div>
 
       {/* List */}
@@ -125,17 +114,9 @@ function AllBroadcasters({ siteId }) {
               </svg>
             </div>
             <h4 className='text-sm font-bold text-black mb-1'>No Broadcasters</h4>
-            <p className='text-xs text-neutral-500 max-w-sm mb-4'>
+            <p className='text-xs text-neutral-500 max-w-sm'>
               {mirrorlist.length === 0 ? "You have not registered any mirror screens yet." : "No mirror matches your search keyword."}
             </p>
-            {mirrorlist.length === 0 && (
-              <Addbutton
-                label='Add Broadcaster'
-                onClick={() => setAddOpen(true)}
-                disabled={loading || isLimitReached}
-                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
-              />
-            )}
           </div>
         ) : (
           <div className='bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden'>
