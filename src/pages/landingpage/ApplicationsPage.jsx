@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 import { capabilities } from "./capabilities";
 import "./ApplicationsPage.css";
 
@@ -29,7 +30,10 @@ export default function ApplicationsPage() {
       <header className="sp-applications-header">
         <div className="sp-applications-wrap">
           <Link className="sp-applications-home" to="/" aria-label="ScreenPilot home">ScreenPilot</Link>
-          <PublicAccountActions className="sp-applications-account" />
+          <div className="ml-public-nav-actions">
+            <ThemeToggle />
+            <PublicAccountActions className="sp-applications-account" />
+          </div>
         </div>
       </header>
       <main className="sp-applications-wrap sp-applications-main">

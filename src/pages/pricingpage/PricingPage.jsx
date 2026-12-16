@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import { SERVER_URL, GET_PLAN_DETAILS, GET_SUBSCRIPTION_DETAILS, CONVERT_CURRENCY } from "../../serverRequests/ServerRequests";
 import "./PricingPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 
 const commonBenefits = ["Unlimited content", "Menus, streaming, queue displays and ad management", "All core features included"];
 const BUSINESS_ID = "mirrorlink-business-monthly";
@@ -210,6 +211,7 @@ export default function PricingPage() {
         </Link>
         <div className="ml-pricing-nav-right">
           <Link to="/">Back to home <b>↗</b></Link>
+          <ThemeToggle />
           <PublicAccountActions />
         </div>
       </header>

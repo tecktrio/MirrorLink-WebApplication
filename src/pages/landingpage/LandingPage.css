@@ -960,18 +960,17 @@ html {
   background: var(--theme-surface) !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-landing.ml-landing--home {
-    --ml-control-bg: #202823;
-    --ml-badge-bg: #202823;
-  }
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home {
+  --ml-control-bg: #202823;
+  --ml-badge-bg: #202823;
+}
 
-  .ml-landing.ml-landing--home .ml-story-card { background: var(--theme-surface); }
-  .ml-landing.ml-landing--home :is(.ml-demo-copy-btn, .ml-demo-launch-btn,
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-story-card { background: var(--theme-surface); }
+
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home :is(.ml-demo-copy-btn, .ml-demo-launch-btn,
     .ml-text-link, .ml-final-actions .ml-button, .ml-app-card > a) {
-    background: var(--ml-control-bg);
-    color: var(--ml-copy) !important;
-  }
+  background: var(--ml-control-bg);
+  color: var(--ml-copy) !important;
 }
 
 /* Soft, compact corners on landing-page controls and visible card surfaces. */
@@ -1040,15 +1039,13 @@ html {
   --ml-inverse-focus: #a5efba;
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-landing.ml-landing--home {
-    --ml-inverse-surface: #fff;
-    --ml-inverse-text: #111;
-    --ml-inverse-hover: #edf0ee;
-    --ml-inverse-rule: #d9dedb;
-    --ml-inverse-control: #88928c;
-    --ml-inverse-focus: #17643d;
-  }
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home {
+  --ml-inverse-surface: #fff;
+  --ml-inverse-text: #111;
+  --ml-inverse-hover: #edf0ee;
+  --ml-inverse-rule: #d9dedb;
+  --ml-inverse-control: #88928c;
+  --ml-inverse-focus: #17643d;
 }
 
 .ml-landing.ml-landing--home .ml-how {
@@ -1111,11 +1108,9 @@ html {
   --ml-flat-control: #88928c;
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-landing.ml-landing--home {
-    --ml-flat-rule: #363a37;
-    --ml-flat-control: #626863;
-  }
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home {
+  --ml-flat-rule: #363a37;
+  --ml-flat-control: #626863;
 }
 
 .ml-landing.ml-landing--home,
@@ -1154,28 +1149,20 @@ html {
   --ml-flat-control: var(--ml-inverse-control);
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-landing.ml-landing--home .ml-landing-header {
-    border-bottom-color: var(--ml-flat-rule);
-  }
-
-  .ml-landing.ml-landing--home .ml-landing-header :is(a.ml-nav-cta, .ml-account-signout),
-  .ml-landing.ml-landing--home .ml-landing-header :is(a.ml-nav-cta, .ml-account-signout):hover,
-  .ml-landing.ml-landing--home .ml-hero-actions .ml-button-light,
-  .ml-landing.ml-landing--home .ml-hero-actions .ml-button-light:hover,
-  .ml-landing.ml-landing--home :is(.ml-demo-copy-btn, .ml-demo-launch-btn, .ml-app-card > a, .ml-final-actions .ml-text-link) {
-    border-color: var(--ml-flat-control);
-  }
-
-  .ml-landing.ml-landing--home :is(.ml-section-head, .ml-stories-head, .ml-plan-intro) {
-    border-bottom-color: var(--ml-flat-rule) !important;
-  }
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-landing-header {
+  border-bottom-color: var(--ml-flat-rule);
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-landing.ml-landing--home .ml-app-card {
-    border-color: var(--ml-flat-rule) !important;
-  }
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-landing-header :is(a.ml-nav-cta, .ml-account-signout), :where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-landing-header :is(a.ml-nav-cta, .ml-account-signout):hover, :where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-hero-actions .ml-button-light, :where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-hero-actions .ml-button-light:hover, :where(:root[data-theme="dark"]) .ml-landing.ml-landing--home :is(.ml-demo-copy-btn, .ml-demo-launch-btn, .ml-app-card > a, .ml-final-actions .ml-text-link) {
+  border-color: var(--ml-flat-control);
+}
+
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home :is(.ml-section-head, .ml-stories-head, .ml-plan-intro) {
+  border-bottom-color: var(--ml-flat-rule) !important;
+}
+
+:where(:root[data-theme="dark"]) .ml-landing.ml-landing--home .ml-app-card {
+  border-color: var(--ml-flat-rule) !important;
 }
 
 /* Keep the capability link styled as the card's single action. */

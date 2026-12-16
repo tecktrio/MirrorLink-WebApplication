@@ -3,9 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        var saved;
+        try { saved = localStorage.getItem("screenpilot-theme"); } catch (error) {}
+        var dark = saved === "dark" ||
+          (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#090909" : "#ffffff";
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg?v=original" />
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
 
@@ -159,9 +168,7 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      @media (prefers-color-scheme: dark) {
-        body { background-color: #090909; color: #f4f6f4; }
-      }
+      :root[data-theme="dark"] body { background-color: #090909; color: #f4f6f4; }
 
       h1, h2, h3, h4, h5, h6, .font-heading, .ml-brand, .ml-console-brand {
         font-family: "Uber Move", "Uber Move Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

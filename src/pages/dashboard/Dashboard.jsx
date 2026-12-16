@@ -5,6 +5,7 @@ import { CHECK_PLAN, GET_AVAILABLE_SITES } from "../../serverRequests/ServerRequ
 import AddSiteModal from "../../components/AddSiteModal/AddSiteModal";
 import SitePicker from "./SitePicker";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 import "./Dashboard.css";
 import ConsoleIcon from "../../components/ConsoleIcon";
 
@@ -176,6 +177,7 @@ export default function Dashboard() {
         <nav className="ml-console-nav" aria-label="Account and library">
           {renderLinks(accountSections)}
         </nav>
+        <ThemeToggle showLabel />
         <PublicAccountActions className="ml-console-account" accountDetails={
           accountPlan?.loginKey === loginKey && accountPlan?.name ? (
             <Link to="/subscription" className="ml-console-account-plan" onClick={closeMenu}>

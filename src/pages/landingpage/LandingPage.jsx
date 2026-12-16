@@ -6,6 +6,7 @@ import "./LandingPage.css";
 import { capabilities } from "./capabilities";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const liveScreenUrl = "https://screen.bigburry.com?mirror_id=6b015e6b4a848008d26ee739";
@@ -132,7 +133,10 @@ export default function LandingPage() {
           </svg>
           <span>ScreenPilot</span>
         </a>
-        <PublicAccountActions className="ml-nav-cta" />
+        <div className="ml-public-nav-actions">
+          <ThemeToggle />
+          <PublicAccountActions className="ml-nav-cta" />
+        </div>
       </header>
 
       <main id="top">

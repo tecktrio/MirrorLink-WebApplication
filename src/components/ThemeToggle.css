@@ -1,0 +1,42 @@
+.ml-public-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(6px, 1.5vw, 16px);
+  min-width: 0;
+}
+
+.ml-landing-header > .ml-public-nav-actions {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ml-theme-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--theme-control-line);
+  border-radius: 8px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.ml-theme-toggle:hover {
+  background: var(--theme-hover);
+}
+
+.ml-theme-toggle:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.ml-console-sidebar-footer > .ml-theme-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 12px;
+  margin-block: 8px;
+}

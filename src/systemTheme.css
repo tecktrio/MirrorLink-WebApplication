@@ -146,278 +146,252 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --theme-canvas: #101512;
-    --theme-surface: #18201b;
-    --theme-raised: #222c26;
-    --theme-line: #464d48;
-    --theme-control-line: #818c84;
-    --theme-accent-hover: #1a5738;
-    --theme-shadow: 0 8px 24px #0003;
-    --theme-text: #f4f6f4;
-    --theme-muted: #bbc9c0;
-    --theme-accent: #80e4a0;
-    --theme-divider: var(--theme-line);
-    --theme-hover: #273a2e;
-    --sp-accent: #17643d;
-    --theme-danger: #ffb4ad;
-    --theme-danger-bg: #482522;
-    --theme-success: #a6dfbd;
-    --theme-success-bg: #21382c;
-    --theme-warning: #f5d599;
-    --theme-warning-bg: #392d1d;
-    --theme-info: #dfc5ff;
-    --theme-info-bg: #352748;
-    --sp-ink: var(--theme-text);
-    --sp-wash: var(--theme-raised);
-    --sp-line: var(--theme-line);
-    --sp-canvas: var(--theme-canvas);
-  }
+:root:where(:root[data-theme="dark"]) {
+  color-scheme: dark;
+  --theme-canvas: #101512;
+  --theme-surface: #18201b;
+  --theme-raised: #222c26;
+  --theme-line: #464d48;
+  --theme-control-line: #818c84;
+  --theme-accent-hover: #1a5738;
+  --theme-shadow: 0 8px 24px #0003;
+  --theme-text: #f4f6f4;
+  --theme-muted: #bbc9c0;
+  --theme-accent: #80e4a0;
+  --theme-divider: var(--theme-line);
+  --theme-hover: #273a2e;
+  --sp-accent: #17643d;
+  --theme-danger: #ffb4ad;
+  --theme-danger-bg: #482522;
+  --theme-success: #a6dfbd;
+  --theme-success-bg: #21382c;
+  --theme-warning: #f5d599;
+  --theme-warning-bg: #392d1d;
+  --theme-info: #dfc5ff;
+  --theme-info-bg: #352748;
+  --sp-ink: var(--theme-text);
+  --sp-wash: var(--theme-raised);
+  --sp-line: var(--theme-line);
+  --sp-canvas: var(--theme-canvas);
+}
 
-  body,
-  .ml-console,
-  .ml-landing,
-  .ml-auth-page,
-  .ml-pricing-page,
-  .ml-privacy-shell,
-  .ml-privacy-page,
-  .bg-\[\#f4f4f2\] {
-    background-color: var(--theme-canvas);
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) body,
+  :where(:root[data-theme="dark"]) .ml-console,
+  :where(:root[data-theme="dark"]) .ml-landing,
+  :where(:root[data-theme="dark"]) .ml-auth-page,
+  :where(:root[data-theme="dark"]) .ml-pricing-page,
+  :where(:root[data-theme="dark"]) .ml-privacy-shell,
+  :where(:root[data-theme="dark"]) .ml-privacy-page,
+  :where(:root[data-theme="dark"]) .bg-\[\#f4f4f2\] {
+  background-color: var(--theme-canvas);
+  color: var(--theme-text);
+}
 
-  h1, h2, h3, h4, h5, h6, .font-heading,
-  .ml-console :is(h1, h2, h3, h4, h5, h6) {
-    color: inherit;
-  }
+:where(:root[data-theme="dark"]) h1, :where(:root[data-theme="dark"]) h2, :where(:root[data-theme="dark"]) h3, :where(:root[data-theme="dark"]) h4, :where(:root[data-theme="dark"]) h5, :where(:root[data-theme="dark"]) h6, :where(:root[data-theme="dark"]) .font-heading, :where(:root[data-theme="dark"]) .ml-console :is(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+}
 
-  img[src="/logo.png"] {
-    filter: invert(1);
-    mix-blend-mode: screen;
-  }
+:where(:root[data-theme="dark"]) img[src="/logo.png"] {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
 
-  .bg-white,
-  .bg-white\/90, .bg-white\/95, .bg-white\/80,
-  .focus\:bg-white:focus,
-  .hover\:bg-white:hover,
-  .bg-neutral-50, .bg-slate-50,
-  [class^="bg-neutral-50/"], [class*=" bg-neutral-50/"],
-  .bg-gray-50,
-  .ml-console-main .bg-neutral-50,
-  .ml-console-main .bg-slate-50 {
-    background-color: var(--theme-surface) !important;
-  }
+:where(:root[data-theme="dark"]) .bg-white,
+  :where(:root[data-theme="dark"]) .bg-white\/90,
+  :where(:root[data-theme="dark"]) .bg-white\/95,
+  :where(:root[data-theme="dark"]) .bg-white\/80,
+  :where(:root[data-theme="dark"]) .focus\:bg-white:focus,
+  :where(:root[data-theme="dark"]) .hover\:bg-white:hover,
+  :where(:root[data-theme="dark"]) .bg-neutral-50,
+  :where(:root[data-theme="dark"]) .bg-slate-50,
+  :where(:root[data-theme="dark"]) [class^="bg-neutral-50/"],
+  :where(:root[data-theme="dark"]) [class*=" bg-neutral-50/"],
+  :where(:root[data-theme="dark"]) .bg-gray-50,
+  :where(:root[data-theme="dark"]) .ml-console-main .bg-neutral-50,
+  :where(:root[data-theme="dark"]) .ml-console-main .bg-slate-50 {
+  background-color: var(--theme-surface) !important;
+}
 
-  .bg-neutral-100, .bg-neutral-200,
-  [class^="bg-neutral-100/"], [class*=" bg-neutral-100/"],
-  [class^="bg-neutral-200/"], [class*=" bg-neutral-200/"],
-  .bg-neutral-300, .bg-slate-100,
-  .hover\:bg-neutral-50:hover, .hover\:bg-neutral-100:hover,
-  .hover\:bg-gray-50:hover, .hover\:bg-slate-50:hover,
-  .hover\:bg-neutral-50\/80:hover, .hover\:bg-neutral-50\/90:hover,
-  .hover\:bg-neutral-200:hover, .hover\:bg-neutral-300:hover,
-  [class*="hover:bg-neutral-100/"]:hover, [class*="hover:bg-neutral-200/"]:hover {
-    background-color: var(--theme-raised) !important;
-  }
+:where(:root[data-theme="dark"]) .bg-neutral-100, :where(:root[data-theme="dark"]) .bg-neutral-200, :where(:root[data-theme="dark"]) [class^="bg-neutral-100/"], :where(:root[data-theme="dark"]) [class*=" bg-neutral-100/"], :where(:root[data-theme="dark"]) [class^="bg-neutral-200/"], :where(:root[data-theme="dark"]) [class*=" bg-neutral-200/"], :where(:root[data-theme="dark"]) .bg-neutral-300, :where(:root[data-theme="dark"]) .bg-slate-100, :where(:root[data-theme="dark"]) .hover\:bg-neutral-50:hover, :where(:root[data-theme="dark"]) .hover\:bg-neutral-100:hover, :where(:root[data-theme="dark"]) .hover\:bg-gray-50:hover, :where(:root[data-theme="dark"]) .hover\:bg-slate-50:hover, :where(:root[data-theme="dark"]) .hover\:bg-neutral-50\/80:hover, :where(:root[data-theme="dark"]) .hover\:bg-neutral-50\/90:hover, :where(:root[data-theme="dark"]) .hover\:bg-neutral-200:hover, :where(:root[data-theme="dark"]) .hover\:bg-neutral-300:hover, :where(:root[data-theme="dark"]) [class*="hover:bg-neutral-100/"]:hover, :where(:root[data-theme="dark"]) [class*="hover:bg-neutral-200/"]:hover {
+  background-color: var(--theme-raised) !important;
+}
 
-  .hover\:bg-black:hover,
-  .group:hover .group-hover\:bg-black {
-    background-color: var(--theme-accent-hover) !important;
-  }
+:where(:root[data-theme="dark"]) .hover\:bg-black:hover,
+  :where(:root[data-theme="dark"]) .group:hover .group-hover\:bg-black {
+  background-color: var(--theme-accent-hover) !important;
+}
 
-  .text-black,
-  .hover\:text-black:hover,
-  .group:hover .group-hover\:text-black,
-  .text-neutral-700, .text-neutral-800, .text-neutral-900,
-  .text-slate-700, .text-slate-800, .text-slate-900,
-  .text-gray-700 {
-    color: var(--theme-text) !important;
-  }
+:where(:root[data-theme="dark"]) .text-black,
+  :where(:root[data-theme="dark"]) .hover\:text-black:hover,
+  :where(:root[data-theme="dark"]) .group:hover .group-hover\:text-black,
+  :where(:root[data-theme="dark"]) .text-neutral-700,
+  :where(:root[data-theme="dark"]) .text-neutral-800,
+  :where(:root[data-theme="dark"]) .text-neutral-900,
+  :where(:root[data-theme="dark"]) .text-slate-700,
+  :where(:root[data-theme="dark"]) .text-slate-800,
+  :where(:root[data-theme="dark"]) .text-slate-900,
+  :where(:root[data-theme="dark"]) .text-gray-700 {
+  color: var(--theme-text) !important;
+}
 
-  .text-neutral-300, .text-neutral-400, .text-neutral-500, .text-neutral-600,
-  .hover\:text-neutral-700:hover, .group:hover .group-hover\:text-neutral-600,
-  .hover\:text-slate-600:hover,
-  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400,
-  input::placeholder, textarea::placeholder {
-    color: var(--theme-muted);
-  }
+:where(:root[data-theme="dark"]) .text-neutral-300, :where(:root[data-theme="dark"]) .text-neutral-400, :where(:root[data-theme="dark"]) .text-neutral-500, :where(:root[data-theme="dark"]) .text-neutral-600, :where(:root[data-theme="dark"]) .hover\:text-neutral-700:hover, :where(:root[data-theme="dark"]) .group:hover .group-hover\:text-neutral-600, :where(:root[data-theme="dark"]) .hover\:text-slate-600:hover, :where(:root[data-theme="dark"]) .text-slate-400, :where(:root[data-theme="dark"]) .text-slate-500, :where(:root[data-theme="dark"]) .text-slate-600, :where(:root[data-theme="dark"]) .text-gray-400, :where(:root[data-theme="dark"]) input::placeholder, :where(:root[data-theme="dark"]) textarea::placeholder {
+  color: var(--theme-muted);
+}
 
-  .border, .border-t, .border-b, .border-l, .border-r,
-  [class*="border-neutral-"], [class*="border-slate-"], .border-gray-300,
-  .ml-console-main [class*="border-neutral-"],
-  .ml-console-main [class*="border-slate-"],
-  [class*="divide-neutral-"] > :not([hidden]) ~ :not([hidden]) {
-    border-color: var(--theme-line) !important;
-  }
+:where(:root[data-theme="dark"]) .border, :where(:root[data-theme="dark"]) .border-t, :where(:root[data-theme="dark"]) .border-b, :where(:root[data-theme="dark"]) .border-l, :where(:root[data-theme="dark"]) .border-r, :where(:root[data-theme="dark"]) [class*="border-neutral-"], :where(:root[data-theme="dark"]) [class*="border-slate-"], :where(:root[data-theme="dark"]) .border-gray-300, :where(:root[data-theme="dark"]) .ml-console-main [class*="border-neutral-"], :where(:root[data-theme="dark"]) .ml-console-main [class*="border-slate-"], :where(:root[data-theme="dark"]) [class*="divide-neutral-"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--theme-line) !important;
+}
 
-  .border-black, .focus\:border-black:focus { border-color: var(--theme-accent) !important; }
-  .ring-black, .focus\:ring-black:focus { --tw-ring-color: var(--theme-accent); }
-  :focus-visible { outline-color: var(--theme-accent); }
-  ::-webkit-scrollbar-thumb { background: var(--theme-line); }
-  ::-webkit-scrollbar-thumb:hover { background: var(--theme-muted); }
+:where(:root[data-theme="dark"]) .border-black, :where(:root[data-theme="dark"]) .focus\:border-black:focus { border-color: var(--theme-accent) !important; }
 
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
-  textarea, select {
-    background-color: var(--theme-surface);
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) .ring-black, :where(:root[data-theme="dark"]) .focus\:ring-black:focus { --tw-ring-color: var(--theme-accent); }
 
-  .bg-red-50, .bg-red-100, .hover\:bg-red-50:hover, .hover\:bg-red-100:hover, .qr-error, .ml-login-error, .ml-message-error,
-  .ml-console .ml-subscription-error {
-    background-color: var(--theme-danger-bg) !important;
-    color: var(--theme-danger) !important;
-  }
-  .bg-emerald-50, .bg-emerald-100, .bg-green-50, .qr-status, .ml-message-success,
-  .ml-console .ml-subscription-pill.is-active {
-    background-color: var(--theme-success-bg) !important;
-    color: var(--theme-success) !important;
-  }
-  .bg-violet-50, .bg-violet-100, .ml-message-info {
-    background-color: var(--theme-info-bg);
-    color: var(--theme-info);
-  }
-  :is(.text-red-500, .text-red-600, .text-red-700, .hover\:text-red-600:hover, .sp-location .sp-delete, .qr-workspace .qr-danger) { color: var(--theme-danger); }
-  :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-700) { color: var(--theme-success); }
-  :is(.text-amber-600, .text-amber-800, .text-amber-900, .text-amber-950, .hover\:text-amber-950:hover) { color: var(--theme-warning); }
-  :is(.text-violet-700, .text-violet-800, .hover\:text-violet-700:hover) { color: var(--theme-info); }
-  :is(.border-red-200, .border-amber-200, .border-amber-300, .border-emerald-200, .border-green-200) { border-color: var(--theme-line); }
+:where(:root[data-theme="dark"]) :focus-visible { outline-color: var(--theme-accent); }
 
-  .ml-console-header, .ml-console-footer, .ml-console-plan-status,
-  .ml-console-plan-status:is(.is-active, .is-inactive),
-  .ml-account-panel, .ml-auth-card, .ml-privacy-card, .ml-price-card,
-  .ml-pricing-page :is(.ml-country-search-input, .ml-country-dropdown, .ml-price-nav, .ml-price-foot, .ml-pricing-footer),
-  .ml-auth-page .ml-auth-field input,
-  .ml-console .sp-location details > div,
-  .ml-subscription-card, .ml-subscription-status,
-  .sp-summary, .sp-empty, .sp-list, .sp-warning, .sp-filters label,
-  .sp-location :is(button, summary, details),
-  .qr-workspace :is(.qr-panel, .qr-folder-button, .qr-button, .qr-library-card, input, select),
-  .hold-on-upload, .hold-on-upload-control {
-    background-color: var(--theme-surface);
-    border-color: var(--theme-line);
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) ::-webkit-scrollbar-thumb { background: var(--theme-line); }
 
-  .ml-auth-page :is(.ml-account-panel, .ml-account-name),
-  .ml-pricing-page :is(.ml-country-option, .ml-country-search-clear:hover, .ml-price-foot a, .ml-skip-subscription),
-  .ml-auth-page :is(.ml-footer a, .ml-nav-links a),
-  .ml-console :is(.ml-console-brand, .ml-console-nav a, .ml-console-footer a, .ml-account-name),
-  .ml-auth-card :is(h2, label, .ml-auth-field > span, .ml-auth-caption strong),
-  .ml-pricing-page :is(h1, h2, .ml-price-amount, .ml-price-brand, .ml-price-nav a),
-  .ml-privacy-shell :is(h1, h2, strong),
-  .ml-subscription-page :is(strong, .ml-subscription-price),
-  .qr-workspace :is(.qr-panel label, .qr-breadcrumb [aria-current="page"]) {
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) ::-webkit-scrollbar-thumb:hover { background: var(--theme-muted); }
 
-  .ml-auth-page :is(.ml-auth-caption, .ml-auth-foot, .ml-hero-note, .ml-footer),
-  .ml-pricing-page :is(.ml-price-heading p, .ml-price-tax, .ml-price-kicker, .ml-price-terms, .ml-included, li),
-  .ml-privacy-shell :is(.ml-privacy-meta, .ml-privacy-section p, .ml-privacy-section li),
-  .ml-subscription-page :is(.ml-subscription-heading p, .ml-subscription-kicker, .ml-subscription-details > div > span, .ml-subscription-details > div > small, .ml-subscription-reference, .ml-subscription-footnote),
-  .sp-location :is(p, .sp-description, .sp-spec span),
-  .qr-workspace :is(.qr-muted, .qr-folder-button small, .qr-items small, .qr-library-card small, .qr-text-controls label > span) {
-    color: var(--theme-muted);
-  }
+:where(:root[data-theme="dark"]) input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), :where(:root[data-theme="dark"]) textarea, :where(:root[data-theme="dark"]) select {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
 
-  .ml-console .ml-console-nav a[aria-current],
-  .ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
-  .qr-workspace :is(.qr-public-link, .qr-breadcrumb a, .qr-folder-button svg),
-  .sp-location .sp-metrics code {
-    color: var(--theme-accent);
-  }
+:where(:root[data-theme="dark"]) .bg-red-50, :where(:root[data-theme="dark"]) .bg-red-100, :where(:root[data-theme="dark"]) .hover\:bg-red-50:hover, :where(:root[data-theme="dark"]) .hover\:bg-red-100:hover, :where(:root[data-theme="dark"]) .qr-error, :where(:root[data-theme="dark"]) .ml-login-error, :where(:root[data-theme="dark"]) .ml-message-error, :where(:root[data-theme="dark"]) .ml-console .ml-subscription-error {
+  background-color: var(--theme-danger-bg) !important;
+  color: var(--theme-danger) !important;
+}
 
-  .ml-pricing-page :is(.ml-country-detected-badge, .ml-country-option:hover, .ml-country-option.is-selected, .ml-price-card li > span),
-  .ml-console .sp-filters button[aria-pressed="true"],
-  .ml-price-card.is-active-plan, .ml-country-selector, .ml-subscription-details > div:nth-child(even),
-  .sp-identity i, .sp-columns, .sp-columns button, .sp-heading small,
-  .qr-workspace :is(.qr-file-preview, .qr-library-card[data-selected="true"]) {
-    background-color: var(--theme-raised);
-    border-color: var(--theme-line);
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) .bg-emerald-50, :where(:root[data-theme="dark"]) .bg-emerald-100, :where(:root[data-theme="dark"]) .bg-green-50, :where(:root[data-theme="dark"]) .qr-status, :where(:root[data-theme="dark"]) .ml-message-success, :where(:root[data-theme="dark"]) .ml-console .ml-subscription-pill.is-active {
+  background-color: var(--theme-success-bg) !important;
+  color: var(--theme-success) !important;
+}
 
-  :is(.ml-console, .ml-auth-page, .ml-pricing-page) .ml-account-signout {
-    background: var(--theme-surface);
-    border-color: var(--theme-line);
-    color: var(--theme-text) !important;
-  }
+:where(:root[data-theme="dark"]) .bg-violet-50, :where(:root[data-theme="dark"]) .bg-violet-100, :where(:root[data-theme="dark"]) .ml-message-info {
+  background-color: var(--theme-info-bg);
+  color: var(--theme-info);
+}
 
-  :is(.ml-console, .ml-auth-page, .ml-pricing-page) .ml-account-signout:hover {
-    background: var(--theme-hover);
-  }
+:where(:root[data-theme="dark"]) :is(.text-red-500, .text-red-600, .text-red-700, .hover\:text-red-600:hover, .sp-location .sp-delete, .qr-workspace .qr-danger) { color: var(--theme-danger); }
 
-  .ml-pricing-page .ml-subscribe-button.is-current {
-    background-color: var(--theme-success-bg);
-    border-color: var(--theme-success);
-    color: var(--theme-success);
-  }
+:where(:root[data-theme="dark"]) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-700) { color: var(--theme-success); }
 
-  .ml-pricing-page .ml-country-search-input:focus,
-  .ml-auth-page .ml-auth-field input:focus {
-    background-color: var(--theme-surface);
-    border-color: var(--theme-accent);
-  }
+:where(:root[data-theme="dark"]) :is(.text-amber-600, .text-amber-800, .text-amber-900, .text-amber-950, .hover\:text-amber-950:hover) { color: var(--theme-warning); }
 
-  .ml-console-main :is(input, select, textarea):focus {
-    border-color: var(--theme-accent) !important;
-    --tw-ring-color: var(--theme-accent) !important;
-  }
+:where(:root[data-theme="dark"]) :is(.text-violet-700, .text-violet-800, .hover\:text-violet-700:hover) { color: var(--theme-info); }
 
-  .ml-auth-page .ml-auth-field input::placeholder,
-  .ml-pricing-page .ml-country-search-input::placeholder,
-  .ml-pricing-page :is(.ml-country-header, .ml-country-search-clear),
-  .ml-landing .ml-launch-free {
-    color: var(--theme-muted);
-  }
+:where(:root[data-theme="dark"]) :is(.border-red-200, .border-amber-200, .border-amber-300, .border-emerald-200, .border-green-200) { border-color: var(--theme-line); }
 
-  .ml-console .ml-console-plan-status:is(.is-active, .is-inactive) { border-color: var(--theme-line); }
-  .ml-console .sp-location :is(button, summary):hover,
-  .qr-workspace :is(.qr-button, .qr-folder-button):hover { background-color: var(--theme-hover); }
-  .ml-console :is(.sp-location .sp-delete, .qr-workspace .qr-danger) { color: var(--theme-danger); }
-  .ml-console .sp-location .sp-primary,
-  .ml-console .qr-workspace .qr-primary { background-color: var(--sp-accent); color: white; }
-  .ml-console .sp-location button:disabled { background-color: var(--theme-raised); color: var(--theme-muted); }
-  .ml-console-main .overflow-hidden:has(> .divide-y > .group),
-  .ml-console-main .overflow-hidden:has(> .divide-y > .group) > .divide-y > .group {
-    background-color: var(--theme-surface);
-  }
+:where(:root[data-theme="dark"]) .ml-console-header, :where(:root[data-theme="dark"]) .ml-console-footer, :where(:root[data-theme="dark"]) .ml-console-plan-status, :where(:root[data-theme="dark"]) .ml-console-plan-status:is(.is-active, .is-inactive), :where(:root[data-theme="dark"]) .ml-account-panel, :where(:root[data-theme="dark"]) .ml-auth-card, :where(:root[data-theme="dark"]) .ml-privacy-card, :where(:root[data-theme="dark"]) .ml-price-card, :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-search-input, .ml-country-dropdown, .ml-price-nav, .ml-price-foot, .ml-pricing-footer), :where(:root[data-theme="dark"]) .ml-auth-page .ml-auth-field input, :where(:root[data-theme="dark"]) .ml-console .sp-location details > div, :where(:root[data-theme="dark"]) .ml-subscription-card, :where(:root[data-theme="dark"]) .ml-subscription-status, :where(:root[data-theme="dark"]) .sp-summary, :where(:root[data-theme="dark"]) .sp-empty, :where(:root[data-theme="dark"]) .sp-list, :where(:root[data-theme="dark"]) .sp-warning, :where(:root[data-theme="dark"]) .sp-filters label, :where(:root[data-theme="dark"]) .sp-location :is(button, summary, details), :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-panel, .qr-folder-button, .qr-button, .qr-library-card, input, select), :where(:root[data-theme="dark"]) .hold-on-upload, :where(:root[data-theme="dark"]) .hold-on-upload-control {
+  background-color: var(--theme-surface);
+  border-color: var(--theme-line);
+  color: var(--theme-text);
+}
 
-  .ml-landing {
-    --ml-black: var(--theme-text);
-    --ml-muted: var(--theme-muted);
-    --ml-line: var(--theme-line);
-    --ml-glass-fill: var(--theme-surface);
-    --ml-glass-edge: var(--theme-line);
-    --ml-glass-shadow: none;
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-account-panel, .ml-account-name), :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-option, .ml-country-search-clear:hover, .ml-price-foot a, .ml-skip-subscription), :where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-footer a, .ml-nav-links a), :where(:root[data-theme="dark"]) .ml-console :is(.ml-console-brand, .ml-console-nav a, .ml-console-footer a, .ml-account-name), :where(:root[data-theme="dark"]) .ml-auth-card :is(h2, label, .ml-auth-field > span, .ml-auth-caption strong), :where(:root[data-theme="dark"]) .ml-pricing-page :is(h1, h2, .ml-price-amount, .ml-price-brand, .ml-price-nav a), :where(:root[data-theme="dark"]) .ml-privacy-shell :is(h1, h2, strong), :where(:root[data-theme="dark"]) .ml-subscription-page :is(strong, .ml-subscription-price), :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-panel label, .qr-breadcrumb [aria-current="page"]) {
+  color: var(--theme-text);
+}
 
-  .ml-landing :is(.ml-applications, .ml-stories, .ml-plan, .ml-final-cta, .ml-simulation-section, .ml-proof, .ml-footer) {
-    background: var(--theme-canvas) !important;
-    border-color: var(--theme-line);
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-auth-caption, .ml-auth-foot, .ml-hero-note, .ml-footer), :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-price-heading p, .ml-price-tax, .ml-price-kicker, .ml-price-terms, .ml-included, li), :where(:root[data-theme="dark"]) .ml-privacy-shell :is(.ml-privacy-meta, .ml-privacy-section p, .ml-privacy-section li), :where(:root[data-theme="dark"]) .ml-subscription-page :is(.ml-subscription-heading p, .ml-subscription-kicker, .ml-subscription-details > div > span, .ml-subscription-details > div > small, .ml-subscription-reference, .ml-subscription-footnote), :where(:root[data-theme="dark"]) .sp-location :is(p, .sp-description, .sp-spec span), :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-muted, .qr-folder-button small, .qr-items small, .qr-library-card small, .qr-text-controls label > span) {
+  color: var(--theme-muted);
+}
 
-  .ml-landing :is(.ml-plan-card, .ml-card-icon, .ml-story-tag, .ml-story-author, .ml-story-metric) {
-    background-color: var(--theme-raised);
-    border-color: var(--theme-line);
-  }
+:where(:root[data-theme="dark"]) .ml-console .ml-console-nav a[aria-current],
+  :where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
+  :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-public-link, .qr-breadcrumb a, .qr-folder-button svg),
+  :where(:root[data-theme="dark"]) .sp-location .sp-metrics code {
+  color: var(--theme-accent);
+}
 
-  .ml-landing :is(.ml-section-head, .ml-stories-head, .ml-story-body, .ml-plan-intro, .ml-plan-card, .ml-sim-header, .ml-final-cta, .ml-footer)
+:where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-detected-badge, .ml-country-option:hover, .ml-country-option.is-selected, .ml-price-card li > span), :where(:root[data-theme="dark"]) .ml-console .sp-filters button[aria-pressed="true"], :where(:root[data-theme="dark"]) .ml-price-card.is-active-plan, :where(:root[data-theme="dark"]) .ml-country-selector, :where(:root[data-theme="dark"]) .ml-subscription-details > div:nth-child(even), :where(:root[data-theme="dark"]) .sp-identity i, :where(:root[data-theme="dark"]) .sp-columns, :where(:root[data-theme="dark"]) .sp-columns button, :where(:root[data-theme="dark"]) .sp-heading small, :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-file-preview, .qr-library-card[data-selected="true"]) {
+  background-color: var(--theme-raised);
+  border-color: var(--theme-line);
+  color: var(--theme-text);
+}
+
+:where(:root[data-theme="dark"]) :is(.ml-console, .ml-auth-page, .ml-pricing-page) .ml-account-signout {
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+  color: var(--theme-text) !important;
+}
+
+:where(:root[data-theme="dark"]) :is(.ml-console, .ml-auth-page, .ml-pricing-page) .ml-account-signout:hover {
+  background: var(--theme-hover);
+}
+
+:where(:root[data-theme="dark"]) .ml-pricing-page .ml-subscribe-button.is-current {
+  background-color: var(--theme-success-bg);
+  border-color: var(--theme-success);
+  color: var(--theme-success);
+}
+
+:where(:root[data-theme="dark"]) .ml-pricing-page .ml-country-search-input:focus,
+  :where(:root[data-theme="dark"]) .ml-auth-page .ml-auth-field input:focus {
+  background-color: var(--theme-surface);
+  border-color: var(--theme-accent);
+}
+
+:where(:root[data-theme="dark"]) .ml-console-main :is(input, select, textarea):focus {
+  border-color: var(--theme-accent) !important;
+  --tw-ring-color: var(--theme-accent) !important;
+}
+
+:where(:root[data-theme="dark"]) .ml-auth-page .ml-auth-field input::placeholder,
+  :where(:root[data-theme="dark"]) .ml-pricing-page .ml-country-search-input::placeholder,
+  :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-header, .ml-country-search-clear),
+  :where(:root[data-theme="dark"]) .ml-landing .ml-launch-free {
+  color: var(--theme-muted);
+}
+
+:where(:root[data-theme="dark"]) .ml-console .ml-console-plan-status:is(.is-active, .is-inactive) { border-color: var(--theme-line); }
+
+:where(:root[data-theme="dark"]) .ml-console .sp-location :is(button, summary):hover, :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-button, .qr-folder-button):hover { background-color: var(--theme-hover); }
+
+:where(:root[data-theme="dark"]) .ml-console :is(.sp-location .sp-delete, .qr-workspace .qr-danger) { color: var(--theme-danger); }
+
+:where(:root[data-theme="dark"]) .ml-console .sp-location .sp-primary,
+  :where(:root[data-theme="dark"]) .ml-console .qr-workspace .qr-primary { background-color: var(--sp-accent); color: white; }
+
+:where(:root[data-theme="dark"]) .ml-console .sp-location button:disabled { background-color: var(--theme-raised); color: var(--theme-muted); }
+
+:where(:root[data-theme="dark"]) .ml-console-main .overflow-hidden:has(> .divide-y > .group),
+  :where(:root[data-theme="dark"]) .ml-console-main .overflow-hidden:has(> .divide-y > .group) > .divide-y > .group {
+  background-color: var(--theme-surface);
+}
+
+:where(:root[data-theme="dark"]) .ml-landing {
+  --ml-black: var(--theme-text);
+  --ml-muted: var(--theme-muted);
+  --ml-line: var(--theme-line);
+  --ml-glass-fill: var(--theme-surface);
+  --ml-glass-edge: var(--theme-line);
+  --ml-glass-shadow: none;
+}
+
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-applications, .ml-stories, .ml-plan, .ml-final-cta, .ml-simulation-section, .ml-proof, .ml-footer) {
+  background: var(--theme-canvas) !important;
+  border-color: var(--theme-line);
+  color: var(--theme-text);
+}
+
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-plan-card, .ml-card-icon, .ml-story-tag, .ml-story-author, .ml-story-metric) {
+  background-color: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-section-head, .ml-stories-head, .ml-story-body, .ml-plan-intro, .ml-plan-card, .ml-sim-header, .ml-final-cta, .ml-footer)
     :is(h2, h3, strong, .ml-brand, .ml-plan-price, .ml-story-quote, .ml-story-metric) { color: var(--theme-text); }
 
-  .ml-landing :is(.ml-section-head > p, .ml-stories-sub, .ml-app-card > p, .ml-story-meta, .ml-plan-intro > p,
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-section-head > p, .ml-stories-sub, .ml-app-card > p, .ml-story-meta, .ml-plan-intro > p,
     .ml-plan-label, .ml-plan-card li, .ml-plan-caption, .ml-plan-footnote, .ml-footer a, .ml-footer > span,
     .ml-eyebrow, .ml-card-tag, .ml-card-number, .ml-footer-credit, .ml-mock-caption span, .ml-story-author span) { color: var(--theme-muted); }
 
-  .ml-landing :is(.ml-app-card > a, .ml-demo-copy-btn, .ml-demo-launch-btn, .ml-text-link, .ml-final-actions .ml-button) {
-    color: var(--theme-text) !important;
-  }
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-app-card > a, .ml-demo-copy-btn, .ml-demo-launch-btn, .ml-text-link, .ml-final-actions .ml-button) {
+  color: var(--theme-text) !important;
+}
 
-  .ml-skeleton, .ml-media-pending {
-    background-image: linear-gradient(105deg, var(--theme-raised) 35%, var(--theme-hover) 50%, var(--theme-raised) 65%);
-  }
+:where(:root[data-theme="dark"]) .ml-skeleton, :where(:root[data-theme="dark"]) .ml-media-pending {
+  background-image: linear-gradient(105deg, var(--theme-raised) 35%, var(--theme-hover) 50%, var(--theme-raised) 65%);
 }
 
 :where(.ml-drawer-overlay) {
@@ -530,14 +504,12 @@ dialog.ml-drawer-panel::backdrop {
   color: var(--theme-warning);
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-console :is(.bg-gray-100, .bg-slate-200, .bg-gray-200, .bg-zinc-100) {
-    background-color: var(--theme-raised) !important;
-  }
+:where(:root[data-theme="dark"]) .ml-console :is(.bg-gray-100, .bg-slate-200, .bg-gray-200, .bg-zinc-100) {
+  background-color: var(--theme-raised) !important;
+}
 
-  .ml-console :is(.text-gray-800, .text-gray-900, .text-zinc-800, .text-zinc-900) {
-    color: var(--theme-text) !important;
-  }
+:where(:root[data-theme="dark"]) .ml-console :is(.text-gray-800, .text-gray-900, .text-zinc-800, .text-zinc-900) {
+  color: var(--theme-text) !important;
 }
 
 :is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-red-500, .text-red-600, .text-red-700) { color: var(--theme-danger); }
@@ -599,30 +571,28 @@ dialog.ml-drawer-panel::backdrop {
   font-weight: 700;
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-auth-page.ml-landing {
-    background: var(--theme-canvas);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page.ml-landing {
+  background: var(--theme-canvas);
+}
 
-  .ml-auth-page .ml-nav,
-  .ml-auth-page .ml-footer {
-    background: var(--theme-surface);
-    border-color: var(--theme-line);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page .ml-nav,
+  :where(:root[data-theme="dark"]) .ml-auth-page .ml-footer {
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+}
 
-  .ml-auth-page .ml-nav-links a {
-    color: var(--theme-text);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page .ml-nav-links a {
+  color: var(--theme-text);
+}
 
-  .ml-auth-page .ml-nav a.ml-nav-cta {
-    background: var(--theme-surface);
-    color: var(--theme-text) !important;
-    border-color: var(--theme-control-line);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page .ml-nav a.ml-nav-cta {
+  background: var(--theme-surface);
+  color: var(--theme-text) !important;
+  border-color: var(--theme-control-line);
+}
 
-  .ml-auth-page .ml-nav a.ml-nav-cta:hover {
-    background: var(--theme-hover);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page .ml-nav a.ml-nav-cta:hover {
+  background: var(--theme-hover);
 }
 
 @media (max-width: 560px) {
@@ -651,8 +621,6 @@ dialog.ml-drawer-panel::backdrop {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .ml-auth-page.ml-landing .ml-auth-card {
-    border-color: var(--theme-line);
-  }
+:where(:root[data-theme="dark"]) .ml-auth-page.ml-landing .ml-auth-card {
+  border-color: var(--theme-line);
 }

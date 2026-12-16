@@ -4,6 +4,7 @@ import Cookies from "js-cookie";
 import "../landingpage/LandingPage.css";
 import "./PrivacyPolicyPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
 
@@ -141,7 +142,10 @@ export default function PrivacyPolicyPage() {
           <Link to="/">Home</Link>
           <Link to="/pricing">Subscription plans</Link>
         </nav>
-        <PublicAccountActions className="ml-nav-cta" />
+        <div className="ml-public-nav-actions">
+          <ThemeToggle />
+          <PublicAccountActions className="ml-nav-cta" />
+        </div>
       </header>
 
       <main className="ml-privacy-main">
