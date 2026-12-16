@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { CookieContext } from "../../Contexts/CookieContext";
+import { ThemeProvider } from "../../Contexts/ThemeContext";
 import { CHECK_PLAN, GET_AVAILABLE_SITES } from "../../serverRequests/ServerRequests";
 import Dashboard from "./Dashboard";
 
@@ -29,7 +30,7 @@ afterEach(() => {
 
 function mountDashboard(path, siteId) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <ThemeProvider><MemoryRouter initialEntries={[path]}>
       <CookieContext.Provider value={{
         getCookie: name => ({ login_key: "test", site_id: siteId })[name],
         setCookie: jest.fn(),
@@ -42,7 +43,7 @@ function mountDashboard(path, siteId) {
           </Route>
         </Routes>
       </CookieContext.Provider>
-    </MemoryRouter>,
+    </MemoryRouter></ThemeProvider>,
   );
 }
 

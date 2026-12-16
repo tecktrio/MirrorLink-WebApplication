@@ -33,9 +33,6 @@
 .qr-text-controls label > span { color: #595959; font-weight: 400; }
 .qr-actions, .qr-presets, .qr-section-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .qr-section-heading { justify-content: space-between; gap: 12px; }
-.qr-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; overflow-wrap: anywhere; }
-.qr-breadcrumb a { text-decoration: underline; text-underline-offset: 3px; }
-.qr-breadcrumb [aria-current="page"] { font-weight: 650; }
 .qr-create-form { width: min(100%, 540px); }
 .qr-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
 
@@ -170,3 +167,5 @@
 
 .qr-panel .qr-code-toggle { display: flex; align-items: center; gap: 8px; }
 .qr-panel .qr-code-toggle input { width: 16px; min-height: 16px; accent-color: #505ac4; }
+
+.qr-back-link { justify-self: start; color: var(--theme-accent); text-decoration: underline; text-underline-offset: 3px; }

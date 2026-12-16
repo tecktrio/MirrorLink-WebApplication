@@ -1,11 +1,18 @@
-/* Keep ScreenPilot's web UI in regular weight, including public QR and portal
-   content. Heading sizes, semantic emphasis, colors, and icon glyphs stay intact. */
+:root {
+  --screenpilot-text-weight: 400;
+}
+
+:root[data-theme="light"] {
+  --screenpilot-text-weight: 500;
+}
+
+/* Apply the theme's text weight to the web UI while preserving icon fonts. */
 :root body,
 :root body :where(*):not(:where(svg, svg *, .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .material-icons, .material-symbols-outlined)) {
-  font-weight: 400 !important;
+  font-weight: var(--screenpilot-text-weight) !important;
 }
 
 :root body svg :is(text, tspan),
 :root body video::cue {
-  font-weight: 400 !important;
+  font-weight: var(--screenpilot-text-weight) !important;
 }

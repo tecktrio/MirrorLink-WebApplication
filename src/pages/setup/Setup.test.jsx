@@ -1,64 +1,41 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
-import { GET_AVAILABLE_SITES, GET_ALL_MIRRORS, GET_SITE_ANALYTICS } from '../../serverRequests/ServerRequests'
+import { GET_SITE_ANALYTICS } from '../../serverRequests/ServerRequests'
 import Setup from './Setup'
 
 jest.mock('../../serverRequests/ServerRequests', () => ({
-  GET_AVAILABLE_SITES: jest.fn(),
-  GET_ALL_MIRRORS: jest.fn(),
   GET_SITE_ANALYTICS: jest.fn(),
 }))
-jest.mock('../../components/AddSiteModal/AddSiteModal', () => () => null)
 
-function mountSetup() {
-  let resolveSites, resolveScreens, rejectScreens
-  GET_AVAILABLE_SITES.mockReturnValue(new Promise(resolve => { resolveSites = resolve }))
-  GET_ALL_MIRRORS.mockReturnValue(new Promise((resolve, reject) => {
-    resolveScreens = resolve
-    rejectScreens = reject
-  }))
-  const cookies = { login_key: 'test' }
+function mountSetup(siteId) {
+  const cookies = { login_key: 'test', site_id: siteId }
   render(<MemoryRouter>
-    <CookieContext.Provider value={{ getCookie: key => cookies[key], setCookie: (key, value) => { cookies[key] = value } }}>
+    <CookieContext.Provider value={{ getCookie: key => cookies[key] }}>
       <Setup />
     </CookieContext.Provider>
   </MemoryRouter>)
-  return { resolveSites, resolveScreens, rejectScreens }
 }
 
-const sites = { data: [{ _id: 'one', site_name: 'Lobby' }], max_sites: 3 }
-const screens = { data: [{ site_id: 'one' }, { site_id: 'one' }] }
-
-test('sites render before counts and never show a temporary zero', async () => {
-  const { resolveSites, resolveScreens } = mountSetup()
-  expect(screen.getByText('Select a site')).toBeTruthy()
-  await act(async () => resolveSites(sites))
-  expect(screen.getByText('Lobby')).toBeTruthy()
-  expect(screen.queryByText('0 Mirrors linked')).toBeNull()
-  expect(screen.getAllByRole('status').length).toBeGreaterThan(0)
-  await act(async () => resolveScreens(screens))
-  expect(screen.getByText('2 Mirrors linked')).toBeTruthy()
-  expect(screen.queryByRole('status')).toBeNull()
+test('shows the analytics loading state immediately for a selected site', () => {
+  GET_SITE_ANALYTICS.mockReturnValue(new Promise(() => {}))
+  mountSetup('one')
+  expect(screen.getByRole('heading', { level: 1, name: 'Site overview' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Viewer requests' })).toBeTruthy()
+  expect(screen.getByText('Loading viewer requests…')).toBeTruthy()
+  expect(screen.queryByText('Configured Sites')).toBeNull()
+  expect(screen.queryByText('Total Displays')).toBeNull()
 })
 
-test('screen total can arrive first', async () => {
-  const { resolveScreens } = mountSetup()
-  await act(async () => resolveScreens(screens))
-  expect(screen.getByText('2')).toBeTruthy()
-  expect(screen.getByLabelText('Loading sites')).toBeTruthy()
+test('shows a site selection prompt without mounting the old overview', () => {
+  GET_SITE_ANALYTICS.mockClear()
+  mountSetup()
+  expect(screen.getByText('Select a site to view its overview.')).toBeTruthy()
+  expect(screen.queryByText('Configured Sites')).toBeNull()
+  expect(GET_SITE_ANALYTICS).not.toHaveBeenCalled()
 })
 
-test('failed screen counts leave sites visible', async () => {
-  const { resolveSites, rejectScreens } = mountSetup()
-  await act(async () => { resolveSites(sites); rejectScreens(new Error('Offline')) })
-  expect(screen.getByText('Lobby')).toBeTruthy()
-  expect(screen.getByText('Count unavailable')).toBeTruthy()
-  expect(screen.queryByRole('status')).toBeNull()
-})
-
-
-test('selecting a site shows capacity and request analytics', async () => {
+test('shows capacity and request analytics for the selected site', async () => {
   GET_SITE_ANALYTICS.mockResolvedValue({
     period: '7d', bucket: 'day', total_requests: 20,
     capacity: { total: 4, available: 2, used: 2, broadcasting: 1, tokens: 1, account_used: 2, account_limit: 4 },
@@ -68,9 +45,7 @@ test('selecting a site shows capacity and request analytics', async () => {
     ],
     series: [{ time: '2026-12-14', requests: 20 }],
   })
-  const { resolveSites, resolveScreens } = mountSetup()
-  await act(async () => { resolveSites(sites); resolveScreens(screens) })
-  fireEvent.click(screen.getByRole('button', { name: 'Lobby' }))
+  mountSetup('one')
   expect(await screen.findByText('75%')).toBeTruthy()
   expect(GET_SITE_ANALYTICS).toHaveBeenCalledWith('test', 'one', '7d')
   fireEvent.change(screen.getByLabelText('Screen activity'), { target: { value: 'a' } })

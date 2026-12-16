@@ -9,8 +9,11 @@
 .ml-console :is(h1,h2,h3,h4,h5,h6) { color: var(--sp-ink); letter-spacing: -.02em; }
 .ml-console-footer { border-color: var(--sp-line); background: white; }
 .ml-console-with-sidebar { display: grid; grid-template-columns: 216px minmax(0, 1fr); }
-.ml-console-page-top { display: none; align-items: center; gap: 12px; margin-bottom: 16px; }
-.ml-console-page-top:has(.ml-console-breadcrumb) { display: flex; }
+.ml-console-page-top { display: none; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.ml-console-page-top:has(.ml-console-page-actions:not(:empty), .ml-console-page-tabs:not(:empty)) { display: flex; }
+.ml-console-page-tabs { flex: 1; min-width: 0; }
+.ml-console-page-tabs:empty { display: none; }
+.ml-console-page-actions { min-width: 0; margin-inline-start: auto; }
 .ml-console-menu-button {
   display: inline-grid;
   flex: 0 0 auto;

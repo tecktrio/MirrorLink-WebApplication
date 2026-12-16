@@ -49,7 +49,7 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
   border-bottom-color: var(--theme-accent);
 }
 
-.ml-console-main :is(.qr-public-link, .qr-breadcrumb a),
+.ml-console-main .qr-public-link,
 .ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
 .ml-landing .ml-text-link,
 .ml-privacy-shell .ml-privacy-section a {
@@ -288,7 +288,7 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
   color: var(--theme-text);
 }
 
-:where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-account-panel, .ml-account-name), :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-option, .ml-country-search-clear:hover, .ml-price-foot a, .ml-skip-subscription), :where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-footer a, .ml-nav-links a), :where(:root[data-theme="dark"]) .ml-console :is(.ml-console-brand, .ml-console-nav a, .ml-console-footer a, .ml-account-name), :where(:root[data-theme="dark"]) .ml-auth-card :is(h2, label, .ml-auth-field > span, .ml-auth-caption strong), :where(:root[data-theme="dark"]) .ml-pricing-page :is(h1, h2, .ml-price-amount, .ml-price-brand, .ml-price-nav a), :where(:root[data-theme="dark"]) .ml-privacy-shell :is(h1, h2, strong), :where(:root[data-theme="dark"]) .ml-subscription-page :is(strong, .ml-subscription-price), :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-panel label, .qr-breadcrumb [aria-current="page"]) {
+:where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-account-panel, .ml-account-name), :where(:root[data-theme="dark"]) .ml-pricing-page :is(.ml-country-option, .ml-country-search-clear:hover, .ml-price-foot a, .ml-skip-subscription), :where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-footer a, .ml-nav-links a), :where(:root[data-theme="dark"]) .ml-console :is(.ml-console-brand, .ml-console-nav a, .ml-console-footer a, .ml-account-name), :where(:root[data-theme="dark"]) .ml-auth-card :is(h2, label, .ml-auth-field > span, .ml-auth-caption strong), :where(:root[data-theme="dark"]) .ml-pricing-page :is(h1, h2, .ml-price-amount, .ml-price-brand, .ml-price-nav a), :where(:root[data-theme="dark"]) .ml-privacy-shell :is(h1, h2, strong), :where(:root[data-theme="dark"]) .ml-subscription-page :is(strong, .ml-subscription-price), :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-panel label) {
   color: var(--theme-text);
 }
 
@@ -298,7 +298,7 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 
 :where(:root[data-theme="dark"]) .ml-console .ml-console-nav a[aria-current],
   :where(:root[data-theme="dark"]) .ml-auth-page :is(.ml-auth-foot a, .ml-login-forgot a),
-  :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-public-link, .qr-breadcrumb a, .qr-folder-button svg),
+  :where(:root[data-theme="dark"]) .qr-workspace :is(.qr-public-link, .qr-folder-button svg),
   :where(:root[data-theme="dark"]) .sp-location .sp-metrics code {
   color: var(--theme-accent);
 }
@@ -529,6 +529,19 @@ dialog.ml-drawer-panel::backdrop {
   --console-panel-radius: 12px;
 }
 
+:root[data-theme="dark"] .ml-console {
+  --theme-canvas: #000;
+  --theme-surface: #000;
+  --theme-raised: #141414;
+  --theme-hover: #202020;
+  --theme-line: #484848;
+  --theme-control-line: #818181;
+  --theme-divider: var(--theme-line);
+  --sp-canvas: var(--theme-canvas);
+  --sp-wash: var(--theme-raised);
+  --sp-line: var(--theme-line);
+}
+
 .ml-console .ml-console-main :is(
   div.rounded-xl, div.rounded-2xl, div.rounded-3xl,
   section.rounded-xl, section.rounded-2xl, section.rounded-3xl,
@@ -545,6 +558,58 @@ dialog.ml-drawer-panel::backdrop {
   .ml-console-nav a, .ml-console-plan-status, .ml-account-signout
 ) {
   border-radius: var(--console-control-radius) !important;
+}
+
+.screen-setup-tabs > [role="tab"] {
+  --console-control-radius: 0;
+  position: relative;
+}
+
+.screen-setup-tabs > [role="tab"]:first-child {
+  padding-inline-start: 0;
+}
+
+.ml-console .screen-timeslot-picker {
+  font-size: 11px !important;
+}
+
+.screen-publish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.screen-timeline-fullscreen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: #000;
+  color: #fff;
+}
+
+.screen-timeline-fullscreen-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+
+.screen-setup-tabs > [role="tab"] + [role="tab"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--theme-divider);
+  pointer-events: none;
 }
 
 .ml-console .ml-console-main :is(button, a[class*="rounded"], [role="button"], .qr-button, .qr-folder-button, .sp-primary) {

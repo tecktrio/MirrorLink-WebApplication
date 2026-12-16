@@ -63,12 +63,16 @@ function nextPlayableIndex(items, index, startOffset) {
   return -1;
 }
 
-export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading, previewStyle }) {
-  const [playing, setPlaying] = useState(false);
+export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading, previewStyle, autoPlay = false, suspended = false }) {
+  const [playing, setPlaying] = useState(autoPlay);
   const [repeat, setRepeat] = useState(0);
   const item = items[index];
   const canPlay = !loading && items.some(playable);
   const duration = Number(item?.duration) > 0 ? Number(item.duration) : Number(defaultDuration) || 5;
+
+  useEffect(() => {
+    if (playing && canPlay && !playable(item)) onSelect(nextPlayableIndex(items, index, 0));
+  }, [canPlay, index, item, items, onSelect, playing]);
 
   const advance = useCallback(() => {
     const next = nextPlayableIndex(items, index, 1);
@@ -92,7 +96,7 @@ export default function TimelinePreview({ items, index, onSelect, defaultDuratio
       <div style={previewStyle} className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
         {previewable ? (
           <PreviewClip key={`${index}:${item._id}:${mediaSource(item)}:${repeat}`}
-            item={item} playing={playing} duration={duration} onAdvance={advance} />
+            item={item} playing={playing && !suspended} duration={duration} onAdvance={advance} />
         ) : (
           <p className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
             {loading ? "Loading the timeline…" : canPlay ? "Select a playable clip or press Play." : "This timeline has no playable clips."}

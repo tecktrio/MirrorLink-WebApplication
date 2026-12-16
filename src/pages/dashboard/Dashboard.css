@@ -58,8 +58,3 @@
   .ml-console-main { padding: 18px 12px 34px; }
   .ml-console-footer { padding: 14px 12px; gap: 12px; flex-wrap: wrap; }
 }
-
-.ml-console-breadcrumb { font-size: 12px; color: var(--theme-text); }
-.ml-console-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
-.ml-console-breadcrumb li + li::before { content: "/" / ""; margin-inline-end: 10px; color: var(--theme-muted); }
-.ml-console-breadcrumb a { color: var(--theme-accent); text-decoration: underline; text-underline-offset: 3px; }

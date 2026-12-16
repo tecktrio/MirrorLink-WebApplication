@@ -1,0 +1,16 @@
+.ml-publish-screen-button {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.ml-publish-screen-button:hover:not(:disabled) {
+  background-color: var(--theme-raised);
+}
+
+:root[data-theme="dark"] .ml-publish-screen-button {
+  background-color: #000;
+}
+
+:root[data-theme="dark"] .ml-publish-screen-button:hover:not(:disabled) {
+  border-color: var(--theme-control-line);
+}

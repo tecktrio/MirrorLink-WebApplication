@@ -1,3 +1,5 @@
+:root[data-theme="light"] .site-overview-heading { font-weight: 600 !important; }
+
 .site-analytics { display: grid; gap: 16px; }
 .site-analytics-header, .site-analytics-controls {
   display: flex;

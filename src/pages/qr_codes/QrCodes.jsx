@@ -235,12 +235,11 @@ export default function QrCodes() {
   }
 
   return <div className="qr-workspace">
-    {folderId && <nav className="qr-breadcrumb" aria-label="QR folder navigation">
-      <Link to="/qr-codes">QR Codes</Link>
-      {(editing || adding) && <><span aria-hidden="true">/</span><Link to={folderPath(folderId)}>{folder.name}</Link></>}
-      {(creating || editing || browsing || adding) && <><span aria-hidden="true">/</span>
-        <span aria-current="page">{creating ? 'New folder' : editing ? 'QR setup' : adding ? 'Add from library' : folder.name}</span></>}
-    </nav>}
+    {folderId && (
+      <Link className="qr-back-link" to={editing || adding ? folderPath(folderId) : '/qr-codes'}>
+        {editing || adding ? 'Back to folder' : 'Back to QR Codes'}
+      </Link>
+    )}
     {loadError && <p className="qr-error" role="alert">{loadError}</p>}
     {feedback?.page === page && (feedback.error
       ? <p className="qr-error" role="alert">{feedback.error}</p>

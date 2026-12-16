@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { GET_SCREEN_UPDATE_STATUS, UPDATE_SCREEN } from '../../serverRequests/ServerRequests'
+import './ScreenUpdate.css'
 
 const updatedAtFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -10,7 +11,7 @@ function preparationPercent(job) {
   return Math.max(0, Math.min(99, Math.floor(Math.max(job?.percent ?? 0, itemProgress))))
 }
 
-export default function ScreenUpdate({ mirrorId, loginKey, disabled }) {
+export default function ScreenUpdate({ mirrorId, loginKey, disabled, children }) {
   const statusId = useId()
   const submitInFlight = useRef(false)
   const [submitting, setSubmitting] = useState(false)
@@ -76,13 +77,16 @@ export default function ScreenUpdate({ mirrorId, loginKey, disabled }) {
   return (
     <div className="flex min-w-0 flex-col items-end gap-1">
       {error && <p id={statusId} role="status" className="text-right text-xs text-red-700">{error}</p>}
-      <span aria-live="polite" className="inline-flex">
-        <button type="button" onClick={publish} disabled={disabled || updating || !loginKey}
-          aria-describedby={error ? statusId : undefined}
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-md border border-neutral-200 bg-white px-4 py-2 text-sm font-bold tabular-nums text-black hover:bg-neutral-100 disabled:cursor-default">
-          {updateLabel}
-        </button>
-      </span>
+      <div className="screen-publish-actions">
+        {children}
+        <span aria-live="polite" className="inline-flex">
+          <button type="button" onClick={publish} disabled={disabled || updating || !loginKey}
+            aria-describedby={error ? statusId : undefined}
+            className="ml-publish-screen-button inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-md border border-neutral-200 px-4 py-2 text-sm font-bold tabular-nums disabled:cursor-default">
+            {updateLabel}
+          </button>
+        </span>
+      </div>
       <p className="text-right text-xs text-neutral-600">
         Last updated at: {lastUpdate && Number.isFinite(lastUpdate.getTime())
           ? <time dateTime={lastUpdatedAt} title={job.lastUpdatedAtIsConfirmation ? 'Time the server first confirmed this older publish' : undefined}>

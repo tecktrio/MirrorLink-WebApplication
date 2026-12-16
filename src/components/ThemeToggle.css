@@ -35,8 +35,11 @@
 }
 
 .ml-console-sidebar-footer > .ml-theme-toggle {
-  width: 100%;
-  justify-content: flex-start;
-  padding-inline: 12px;
-  margin-block: 8px;
+  margin: 8px 0 8px 10px;
+  border: 0;
+  background: transparent;
+}
+
+.ml-console-sidebar-footer > .ml-theme-toggle:hover {
+  background: var(--theme-hover);
 }

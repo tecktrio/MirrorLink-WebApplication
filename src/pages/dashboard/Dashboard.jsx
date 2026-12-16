@@ -17,42 +17,30 @@ const accountSections = [
   ["/manage_contents", "Contents"], ["/subscription", "Plan", "Subscription"],
 ];
 
-const innerPages = {
-  "/manage_sites": ["/setup", "Sites"],
-  "/addsite": ["/setup", "Add site"],
-  "/manage_mirrors": ["/broadcasters", "Screens"],
-  "/addmirror": ["/broadcasters", "Add screen"],
-  "/selectmirror": ["/broadcasters", "Select screen"],
-  "/contentlist": ["/broadcasters", "Screen timeline"],
-  "/addcontent": ["/manage_contents", "Upload content"],
-  "/selectcontent": ["/manage_contents", "Select content"],
-  "/updatecontent": ["/manage_contents", "Update content"],
-  "/manage_menus": ["/manage_contents", "Menus"],
-  "/custom-menu": ["/manage_contents", "Menu editor"],
+const parentSections = {
+  "/manage_sites": "/setup",
+  "/addsite": "/setup",
+  "/manage_mirrors": "/broadcasters",
+  "/addmirror": "/broadcasters",
+  "/selectmirror": "/broadcasters",
+  "/contentlist": "/broadcasters",
+  "/addcontent": "/manage_contents",
+  "/selectcontent": "/manage_contents",
+  "/updatecontent": "/manage_contents",
+  "/manage_menus": "/manage_contents",
+  "/custom-menu": "/manage_contents",
 };
-
-function Breadcrumb({ items }) {
-  return (
-    <nav className="ml-console-breadcrumb" aria-label="Breadcrumb">
-      <ol>
-        {items.map(({ label, to }) => (
-          <li key={to || label}>
-            {to ? <Link to={to}>{label}</Link> : <span aria-current="page">{label}</span>}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
 
 export default function Dashboard() {
   const { getCookie, removeCookie, setCookie } = useContext(CookieContext);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const [openSiteName, setOpenSiteName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [sitePickerStep, setSitePickerStep] = useState(null);
   const sidebar = useRef(null);
+  const [pageActions, setPageActions] = useState(null);
+  const [pageTabs, setPageTabs] = useState(null);
+  const [mobileLayout, setMobileLayout] = useState(() => window.matchMedia("(max-width: 900px)").matches);
 
   const closeMenu = () => {
     if (sidebar.current?.open) sidebar.current.close();
@@ -60,7 +48,10 @@ export default function Dashboard() {
 
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 900px)");
-    const handleResize = event => { if (!event.matches) closeMenu(); };
+    const handleResize = event => {
+      setMobileLayout(event.matches);
+      if (!event.matches) closeMenu();
+    };
     mobile.addEventListener("change", handleResize);
     return () => mobile.removeEventListener("change", handleResize);
   }, []);
@@ -77,25 +68,24 @@ export default function Dashboard() {
 
   const [accountPlan, setAccountPlan] = useState(null);
   const [selectedSite, setSelectedSite] = useState(null);
-  const selectedSiteName = openSiteName || (selectedSite?.id === siteId ? selectedSite?.name : "");
+  const selectedSiteName = selectedSite?.id === siteId ? selectedSite?.name : "";
 
   useEffect(() => {
     if (!loginKey || !siteId) return;
-    if (openSiteName) {
-      if (selectedSite?.id !== siteId || selectedSite.name !== openSiteName) {
-        setSelectedSite({ id: siteId, name: openSiteName });
-      }
-      return;
-    }
     if (selectedSite?.id === siteId) return;
 
     let current = true;
     GET_AVAILABLE_SITES(loginKey).then(({ data }) => {
       const site = data?.find(entry => String(entry._id) === siteId);
-      if (current) setSelectedSite({ id: siteId, name: site?.site_name || "" });
+      if (!current) return;
+      if (!site) {
+        removeCookie("site_id");
+        removeCookie("mirror_id");
+      }
+      setSelectedSite({ id: siteId, name: site?.site_name || "" });
     }).catch(() => {});
     return () => { current = false; };
-  }, [loginKey, openSiteName, selectedSite, siteId]);
+  }, [loginKey, removeCookie, selectedSite, siteId]);
 
   useEffect(() => {
     if (!loginKey) return;
@@ -113,24 +103,10 @@ export default function Dashboard() {
   if (publicPage) return <Outlet />;
   if (loginKey && !siteId && basePath !== "/setup") return <Navigate to="/setup" replace />;
 
-  const siteDetail = basePath === "/setup" && openSiteName;
   const qrDetail = basePath === "/qr-codes" && pathname.replace(/\/$/, "").toLowerCase() !== basePath;
-  const timelineScreen = basePath === "/addcontent" && new URLSearchParams(search).get("screen");
-  const [rootPath, pageLabel] = siteDetail
-    ? ["/setup", openSiteName]
-    : timelineScreen
-      ? ["/broadcasters", "Upload content"]
-      : innerPages[basePath] || [basePath];
-  const rootSection = [...sections, ...accountSections].find(([to]) => to === rootPath);
-  const breadcrumbs = rootSection && !siteDetail ? [{
-    label: !siteId && rootPath === "/setup" ? "Select a site" : rootSection[2] || rootSection[1],
-    to: pageLabel ? rootPath : undefined,
-  }] : [];
-  if (timelineScreen) {
-    breadcrumbs.push({ label: "Screen timeline", to: `/contentlist?screen=${encodeURIComponent(timelineScreen)}` });
-  }
-  if (basePath === "/custom-menu") breadcrumbs.push({ label: "Menus", to: "/manage_menus" });
-  if (pageLabel) breadcrumbs.push({ label: pageLabel });
+  const timelineUpload = basePath === "/addcontent" && new URLSearchParams(search).get("screen");
+  const rootPath = timelineUpload ? "/broadcasters" : parentSections[basePath] || basePath;
+  const nestedPage = rootPath !== basePath || qrDetail;
 
   const renderLinks = links => links.map(([to, icon, label]) => (
     <Link key={to} to={to} onClick={event => {
@@ -140,7 +116,7 @@ export default function Dashboard() {
         setSitePickerStep("select");
       }
     }}
-      aria-current={to === rootPath ? (pageLabel || qrDetail ? "location" : "page") : undefined}>
+      aria-current={to === rootPath ? (nestedPage ? "location" : "page") : undefined}>
       <ConsoleIcon name={icon} />
       <span>{label || icon}</span>
     </Link>
@@ -177,7 +153,7 @@ export default function Dashboard() {
         <nav className="ml-console-nav" aria-label="Account and library">
           {renderLinks(accountSections)}
         </nav>
-        <ThemeToggle showLabel />
+        <ThemeToggle />
         <PublicAccountActions className="ml-console-account" accountDetails={
           accountPlan?.loginKey === loginKey && accountPlan?.name ? (
             <Link to="/subscription" className="ml-console-account-plan" onClick={closeMenu}>
@@ -206,12 +182,11 @@ export default function Dashboard() {
             const id = String(site._id);
             if (siteId !== id) {
               removeCookie("mirror_id");
-              setOpenSiteName("");
             }
             setCookie("site_id", id);
             setSelectedSite({ id, name: site.site_name });
             setSitePickerStep(null);
-            navigate("/setup", { state: { selectedSiteId: id } });
+            navigate("/setup");
           }} />
       )}
       {sitePickerStep === "add" && (
@@ -228,9 +203,10 @@ export default function Dashboard() {
               }}>
               <ConsoleIcon name="Menu" />
             </button>
-            {!qrDetail && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
+            <div className="ml-console-page-tabs" ref={setPageTabs} />
+            <div className="ml-console-page-actions" ref={setPageActions} />
           </div>
-          <Outlet context={setOpenSiteName} />
+          <Outlet context={{ pageActions, pageTabs: mobileLayout ? null : pageTabs }} />
         </main>
         <footer className="ml-console-footer"><span>ScreenPilot · Wireless display management</span><Link to="/subscription">Subscription details</Link><Link to="/privacy-policy">Privacy Policy</Link><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>
       </div>

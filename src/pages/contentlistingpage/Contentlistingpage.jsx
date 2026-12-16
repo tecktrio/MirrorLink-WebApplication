@@ -1,5 +1,6 @@
 import Skeleton from '../../components/Skeleton'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   GET_AVAILABLE_CONTENTS_ON_SITE,
   REMOVE_CONTENT_FROM_MIRROR,
@@ -14,9 +15,9 @@ import {
   UPDATE_MIRROR_TIMEZONE,
   UPDATE_MIRROR_TRANSITIONS
 } from '../../serverRequests/ServerRequests'
-import LiveVirtualScreen from '../../components/VirtualScreen/LiveVirtualScreen'
+import LiveVirtualScreen, { FullscreenTimelinePreview } from '../../components/VirtualScreen/LiveVirtualScreen'
 import ScreenUpdate from '../../components/VirtualScreen/ScreenUpdate'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
 import AddContentModal from '../../components/AddContentModal/AddContentModal'
 import Time24Input from '../../components/Time24Input/Time24Input'
@@ -72,8 +73,10 @@ function getTimeslotItems(contents, timelineMedia, slot) {
 
 export default function Contentlistingpage() {
   const { state } = useLocation()
+  const { pageActions, pageTabs } = useOutletContext() || {}
   const returnToTimeline = state?.timeline
   const [setupTab, setSetupTab] = useState('editor')
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [contentlist, setContentList] = useState([])
   const [filteredList, setFilteredList] = useState([])
   const [timeslots, setTimeslots] = useState([])
@@ -570,6 +573,20 @@ export default function Contentlistingpage() {
     setSetupTab(setupTabs[nextIndex].id)
   }
 
+  const tabs = (
+    <div role="tablist" aria-label="Screen setup" className="screen-setup-tabs flex border-b border-neutral-200">
+      {setupTabs.map(({ id, label }, index) => (
+        <button key={id} type="button" role="tab" id={`screen-tab-${id}`}
+          aria-controls={`screen-panel-${id}`} aria-selected={setupTab === id}
+          tabIndex={setupTab === id ? 0 : -1} onClick={() => setSetupTab(id)}
+          onKeyDown={event => handleTabKey(event, index)}
+          className={`min-h-11 min-w-0 border-b-2 px-3 py-2 text-xs font-bold ${setupTab === id
+            ? 'border-black text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <div className="space-y-3 font-['Uber_Move_Text']">
@@ -580,32 +597,14 @@ export default function Contentlistingpage() {
         </div>
       )}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <button type="button" onClick={() => navigate('/setup')} aria-label="Back to Setup"
-            className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white text-black hover:bg-neutral-100">
-            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 className="break-words text-xl font-bold">{liveStatus.mirror_name || 'Screen Setup'}</h1>
-        </div>
-        {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
-          loginKey={getCookie('login_key')} disabled={loading} />}
-      </header>
-
-      <div role="tablist" aria-label="Screen setup" className="flex flex-wrap gap-1 border-b border-neutral-200">
-        {setupTabs.map(({ id, label }, index) => (
-          <button key={id} type="button" role="tab" id={`screen-tab-${id}`}
-            aria-controls={`screen-panel-${id}`} aria-selected={setupTab === id}
-            tabIndex={setupTab === id ? 0 : -1} onClick={() => setSetupTab(id)}
-            onKeyDown={event => handleTabKey(event, index)}
-            className={`min-h-11 border-b-2 px-3 text-xs font-bold ${setupTab === id
-              ? 'border-black text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {mirror_id && pageActions && createPortal(
+        <ScreenUpdate key={mirror_id} mirrorId={mirror_id} loginKey={getCookie('login_key')} disabled={loading}>
+          <FullscreenTimelinePreview items={filteredList} index={resolvedIndex} defaultDuration={photoSpeed}
+            loading={loading} open={previewOpen} onOpenChange={setPreviewOpen} />
+        </ScreenUpdate>,
+        pageActions
+      )}
+      {pageTabs ? createPortal(tabs, pageTabs) : tabs}
 
       <section role="tabpanel" id="screen-panel-details" aria-labelledby="screen-tab-details" hidden={setupTab !== 'details'}>
         <div className="screen-setup-section space-y-3 p-3 sm:p-3.5">
@@ -671,24 +670,15 @@ export default function Contentlistingpage() {
       <section role="tabpanel" id="screen-panel-editor" aria-labelledby="screen-tab-editor" hidden={setupTab !== 'editor'}>
         {setupTab === 'editor' && (
           <div className="space-y-3">
-            <label className="flex flex-wrap items-center gap-2 text-xs font-bold">
-              Editing timeslot
-              <select value={selectedTimeslotId} disabled={loading || !timeslots.length}
-                onChange={event => selectTimeslot(event.target.value)}
-                className="max-w-full rounded-md border border-neutral-200 bg-white px-2.5 py-2">
-                {!timeslots.length && <option value={selectedTimeslotId}>Default Timeslot</option>}
-                {timeslots.map(slot => <option key={slot.id} value={slot.id}>{slot.name || 'Timeslot'}</option>)}
-              </select>
-            </label>
             <div className="flex min-w-0 flex-col gap-3">
               <div className="mx-auto w-full min-w-0 max-w-4xl">
-                {mirror_id && <LiveVirtualScreen key={mirror_id} viewerUrl={mirrorViewerUrl} mirror={liveStatus}
+                {mirror_id && <LiveVirtualScreen key={mirror_id} mirror={liveStatus} suspended={previewOpen}
                   items={filteredList} index={resolvedIndex} onSelect={setEditorIndex}
                   defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} />}
               </div>
 
               <div className="w-full min-w-0 space-y-2">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button type="button" disabled={loading || !mirror_id} onClick={() => openModal()}
                     className="min-h-10 rounded-lg bg-black px-3 text-xs font-bold text-white disabled:opacity-50">
                     Add content from library
@@ -698,6 +688,12 @@ export default function Contentlistingpage() {
                     className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold disabled:opacity-50">
                     Upload
                   </button>
+                  <select aria-label="Editing timeslot" value={selectedTimeslotId} disabled={loading || !timeslots.length}
+                    onChange={event => selectTimeslot(event.target.value)}
+                    className="screen-timeslot-picker max-w-full rounded-md border border-neutral-200 bg-white px-2.5 py-2">
+                    {!timeslots.length && <option value={selectedTimeslotId}>Default Timeslot</option>}
+                    {timeslots.map(slot => <option key={slot.id} value={slot.id}>{slot.name || 'Timeslot'}</option>)}
+                  </select>
                 </div>
                 {loading ? <Skeleton height={116} label="Loading timeline" /> : (
                   <TimelineEditor

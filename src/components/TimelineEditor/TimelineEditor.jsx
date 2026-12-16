@@ -6,8 +6,7 @@ import { getMediaThumbnailUrl, isVideoMedia } from '../../utils/mediaThumbnail'
  * TimelineEditor
  * 
  * Video / Presentation sequencer timeline editor for digital signage content playlists.
- * Clean, light-themed editor featuring timecode ruler, live playhead scrubber needle,
- * track header (V1), clip duration controls, reordering, and in-between "+" insert drop zones.
+ * Includes clip duration controls, reordering, and insert drop zones.
  */
 export default function TimelineEditor({
   items = [],
@@ -68,41 +67,9 @@ export default function TimelineEditor({
     }
   }, [activeTransitionPopover])
 
-  // Calculate cumulative timestamps for the time ruler
-  const timelineSchedule = items.map((item, index) => {
-    const dur = Number(item.duration) || Number(defaultDuration) || 5
-    return { ...item, computedDuration: dur }
-  })
-
-  // Total runtime in seconds
-  const totalRuntime = timelineSchedule.reduce((acc, curr) => acc + curr.computedDuration, 0)
-
-  // Format seconds to mm:ss
-  const formatTime = (seconds) => {
-    if (isNaN(seconds)) return '0:00'
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`
-  }
-
-  // Pre-calculate start and end time for each clip
-  let accumulatedTime = 0
-  const clipsWithTime = timelineSchedule.map((clip) => {
-    const startTime = accumulatedTime
-    accumulatedTime += clip.computedDuration
-    return {
-      ...clip,
-      startTime,
-      endTime: accumulatedTime
-    }
-  })
-
   // Resolve currently selected clip (only when explicitly selected by user)
   const selectedClip = selectedClipId ? (items.find((c) => String(c._id) === String(selectedClipId)) || null) : null
-  const selectedClipIndex = selectedClip ? items.findIndex((c) => String(c._id) === String(selectedClip._id)) : -1
-
-  // Current playhead elapsed time
-  const currentElapsed = clipsWithTime[resolvedIndex]?.startTime || 0
+  const selectedDuration = Number(selectedClip?.duration) || Number(defaultDuration) || 5
 
   // Auto-scroll timeline to active slide when it changes
   useEffect(() => {
@@ -167,26 +134,8 @@ export default function TimelineEditor({
     setDragOverIdx(null)
   }
 
-  const handleShift = (fromIndex, direction) => {
-    const toIndex = fromIndex + direction
-    if (toIndex < 0 || toIndex >= items.length) return
-    const updated = [...items]
-    const [moved] = updated.splice(fromIndex, 1)
-    updated.splice(toIndex, 0, moved)
-    if (onReorder) {
-      onReorder(updated)
-    }
-  }
-
-  // Time ruler ticks generation (every 5 seconds up to totalRuntime + 10s)
-  const rulerTicks = []
-  const maxTime = Math.max(totalRuntime + 5, 30)
-  for (let t = 0; t <= maxTime; t += 5) {
-    rulerTicks.push(t)
-  }
-
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-2xs font-['Uber_Move_Text']">
+    <div className="w-full min-w-0 font-['Uber_Move_Text']">
       {/* Empty State */}
       {items.length === 0 ? (
         <div className="p-4 text-center flex flex-col items-center">
@@ -198,194 +147,55 @@ export default function TimelineEditor({
           <h4 className="text-sm font-bold text-black mb-0.5 font-['Uber_Move']">Empty Timeline</h4>
         </div>
       ) : (
-        <div className="p-2 sm:p-2.5 space-y-2">
-          {/* Selected Clip Operations Inspector Bar */}
+        <div className="space-y-2">
           {selectedClip && (
-            <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-2 px-2.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 shadow-2xs">
-              {/* Selected Clip Info */}
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg overflow-hidden bg-neutral-900 shrink-0 border border-neutral-200 shadow-2xs flex items-center justify-center">
-                  {selectedClip.content_format?.toLowerCase() === 'mp4' ? (
-                    <div className="w-full h-full flex items-center justify-center text-white text-[10px] bg-black">▶</div>
-                  ) : (
-                    <LoadingMedia src={getMediaThumbnailUrl(selectedClip)} alt="" loading="eager" decoding="async" className="w-full h-full object-cover" />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-black text-white">
-                      Selected #{selectedClipIndex + 1}
-                    </span>
-                    <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded-full bg-neutral-200 text-neutral-700">
-                      {selectedClip.content_format?.toUpperCase() || 'MEDIA'}
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold text-black truncate max-w-xs sm:max-w-md mt-0.5" title={selectedClip.content_title}>
-                    {selectedClip.content_title || `Slide ${selectedClipIndex + 1}`}
-                  </p>
-                </div>
-              </div>
-
-              {/* Operations: Duration Controls, Reorder & Delete */}
-              <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
-                {/* Duration Stepper & Quick Presets */}
-                {selectedClip.content_format?.toLowerCase() !== 'mp4' ? (
-                  <div className="flex items-center gap-1 bg-white border border-neutral-200 rounded-lg p-0.5 shadow-2xs text-xs">
-                    <span className="text-[10px] font-bold text-neutral-500 pl-1.5 pr-0.5">Duration:</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = Number(selectedClip.duration) || defaultDuration
-                        const next = Math.max(1, current - 1)
-                        onUpdateDuration && onUpdateDuration(selectedClip._id, next, selectedClip.content_title)
-                      }}
-                      className="w-9 h-9 sm:w-6 sm:h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
-                      title="Decrease duration by 1 second"
-                    >
-                      -
-                    </button>
-                    <span className="font-mono font-bold text-black px-1 min-w-[28px] text-center text-[11px]">
-                      {Number(selectedClip.duration) || defaultDuration}s
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const current = Number(selectedClip.duration) || defaultDuration
-                        const next = current + 1
-                        onUpdateDuration && onUpdateDuration(selectedClip._id, next, selectedClip.content_title)
-                      }}
-                      className="w-9 h-9 sm:w-6 sm:h-6 rounded bg-neutral-100 hover:bg-neutral-200 text-black font-bold text-xs flex items-center justify-center transition-colors cursor-pointer"
-                      title="Increase duration by 1 second"
-                    >
-                      +
-                    </button>
-
-                    {/* Quick Presets */}
-                    <div className="hidden sm:flex items-center gap-0.5 pl-1 border-l border-neutral-100">
-                      {[2, 5, 10, 15, 30].map((preset) => {
-                        const currentDur = Number(selectedClip.duration) || defaultDuration
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => onUpdateDuration && onUpdateDuration(selectedClip._id, preset, selectedClip.content_title)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
-                              currentDur === preset
-                                ? 'bg-black text-white shadow-2xs'
-                                : 'text-neutral-500 hover:bg-neutral-100'
-                            }`}
-                          >
-                            {preset}s
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-neutral-600 shadow-2xs flex items-center gap-1">
-                    <span>🎬 Video Duration (Auto)</span>
-                  </div>
-                )}
-
-                {/* Shift Reorder */}
-                <div className="flex items-center gap-0.5 bg-white border border-neutral-200 rounded-lg p-0.5 shadow-2xs">
+            <section aria-label="Selected clip controls"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2">
+              {isVideoMedia(selectedClip) ? (
+                <span className="text-xs text-neutral-600">
+                  Duration: {Number(selectedClip.duration) > 0 ? `${selectedClip.duration}s` : 'Auto'}
+                </span>
+              ) : (
+                <div role="group" aria-label="Clip duration" className="inline-flex items-center gap-1 text-xs">
+                  <span className="text-neutral-600">Duration</span>
                   <button
                     type="button"
-                    disabled={selectedClipIndex <= 0}
-                    onClick={() => handleShift(selectedClipIndex, -1)}
-                    className="min-h-9 sm:min-h-0 px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                    title="Move earlier in timeline"
+                    aria-label="Decrease duration by one second"
+                    disabled={selectedDuration <= 1}
+                    onClick={() => onUpdateDuration?.(selectedClip._id, Math.max(1, selectedDuration - 1), selectedClip.content_title)}
+                    className="h-9 w-9 rounded border border-neutral-200 bg-white text-black hover:bg-neutral-100 disabled:opacity-50"
                   >
-                    <span>◀ Move</span>
+                    −
                   </button>
+                  <span className="min-w-8 text-center tabular-nums">{selectedDuration}s</span>
                   <button
                     type="button"
-                    disabled={selectedClipIndex >= items.length - 1}
-                    onClick={() => handleShift(selectedClipIndex, 1)}
-                    className="min-h-9 sm:min-h-0 px-2 py-0.5 rounded hover:bg-neutral-100 text-neutral-600 hover:text-black font-semibold text-[11px] flex items-center gap-0.5 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                    title="Move later in timeline"
+                    aria-label="Increase duration by one second"
+                    onClick={() => onUpdateDuration?.(selectedClip._id, selectedDuration + 1, selectedClip.content_title)}
+                    className="h-9 w-9 rounded border border-neutral-200 bg-white text-black hover:bg-neutral-100"
                   >
-                    <span>Move ▶</span>
+                    +
                   </button>
                 </div>
-
-                {/* Delete from Timeline Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    onRemoveItem && onRemoveItem(selectedClip._id, selectedClip.content_title)
-                    setSelectedClipId(null)
-                  }}
-                  className="min-h-9 sm:min-h-0 px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                  title="Delete this selected clip from timeline"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  <span>Delete Clip</span>
-                </button>
-
-                {/* Close/Deselect Button */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedClipId(null)}
-                  className="w-6 h-6 rounded-lg hover:bg-neutral-200/70 text-neutral-400 hover:text-black flex items-center justify-center transition-colors cursor-pointer text-xs font-bold"
-                  title="Deselect clip"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  onRemoveItem?.(selectedClip._id, selectedClip.content_title)
+                  setSelectedClipId(null)
+                }}
+                className="inline-grid h-9 w-9 shrink-0 place-items-center rounded border border-neutral-200 text-red-600 hover:bg-red-50"
+                aria-label="Delete selected clip"
+                title="Delete selected clip"
+              >
+                <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </section>
           )}
 
-          {/* Timecode Ruler */}
-          <div className="bg-neutral-100 border border-neutral-200 rounded-t-xl px-4 py-1.5 overflow-hidden select-none relative">
-            <div className="flex items-center justify-between font-mono text-[9px] text-neutral-500 tracking-wider">
-              {rulerTicks.map((tick) => (
-                <div key={tick} className="flex flex-col items-center">
-                  <span>{formatTime(tick)}</span>
-                  <div className="h-1.5 w-px bg-neutral-300 mt-0.5" />
-                </div>
-              ))}
-            </div>
-
-            {/* Live Playhead Needle Scrubber */}
-            <div
-              style={{
-                left: `${Math.min(100, Math.max(0, (currentElapsed / Math.max(totalRuntime, 1)) * 100))}%`
-              }}
-              className="absolute top-0 bottom-0 pointer-events-none transition-all duration-300 z-20 flex flex-col items-center"
-            >
-              <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-red-600" />
-              <div className="w-0.5 h-full bg-red-600 shadow-sm" />
-            </div>
-          </div>
-
-          {/* Horizontal Multitrack Container */}
-          <div className="flex border border-t-0 border-neutral-200 rounded-b-xl overflow-hidden bg-neutral-50/50">
-            {/* Left Track Header (V1 Video Track) */}
-            <div className="hidden sm:flex w-24 shrink-0 bg-neutral-100 border-r border-neutral-200 p-2 flex-col justify-between select-none">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="px-1.5 py-0.5 bg-black text-white font-mono font-black text-[9px] rounded">
-                    V1
-                  </span>
-                  <div className="flex items-center gap-1 text-neutral-400">
-                    <svg className="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                    </svg>
-                  </div>
-                </div>
-                <p className="text-[9px] font-bold text-neutral-600 truncate">
-                  Media Track
-                </p>
-              </div>
-
-              <div className="text-[8px] font-mono text-neutral-400">
-                1080p
-              </div>
-            </div>
-
+          <div className="flex w-full min-w-0">
             {/* Horizontal Timeline Track Container */}
             <div
               ref={timelineScrollRef}
@@ -399,7 +209,7 @@ export default function TimelineEditor({
                   handleDrop(e, items.length)
                 }
               }}
-              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain pb-2 pt-1 px-2 sm:pb-4 sm:pt-3 sm:px-3 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-neutral-100"
+              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain pb-2 pt-1 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-neutral-100"
             >
               <div className="inline-flex items-center min-w-full py-2">
                 {/* Beginning Insertion Button (+ before index 0) */}
@@ -434,7 +244,7 @@ export default function TimelineEditor({
                 </div>
 
                 {/* Sequence of Clips with In-Between '+' Insert Buttons */}
-                {clipsWithTime.map((clip, index) => {
+                {items.map((clip, index) => {
                   const isSelected = selectedClip && String(clip._id) === String(selectedClip._id)
                   const isResolved = index === resolvedIndex
                   const isDragOver = dragOverIdx === index
@@ -468,7 +278,7 @@ export default function TimelineEditor({
                             onSelectSlide(index, clip._id)
                           }
                         }}
-                        className={`relative shrink-0 w-24 h-16 sm:w-36 sm:h-24 rounded-xl border-2 transition-all duration-200 select-none cursor-pointer overflow-hidden shadow-2xs bg-black ${
+                        className={`relative shrink-0 w-28 h-[76px] sm:w-40 sm:h-28 rounded-xl border-2 transition-all duration-200 select-none cursor-pointer overflow-hidden shadow-2xs bg-black ${
                           isSelected
                             ? 'ring-3 ring-black border-black shadow-md scale-102 z-10'
                             : isResolved
@@ -512,14 +322,14 @@ export default function TimelineEditor({
                         )}
                         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/75 px-1.5 py-0.5 text-[10px] text-white pointer-events-none">
                           <span className="min-w-0 flex-1 truncate">{clip.content_title || `Clip ${index + 1}`}</span>
-                          <span className="shrink-0 font-mono">{clip.computedDuration}s</span>
+                          <span className="shrink-0 font-mono">{Number(clip.duration) || Number(defaultDuration) || 5}s</span>
                         </div>
                       </button>
 
                       {/* IN-BETWEEN TRANSITION & INSERT ZONE */}
                       {(() => {
-                        const hasNext = index < clipsWithTime.length - 1
-                        const nextClip = hasNext ? clipsWithTime[index + 1] : clipsWithTime[0]
+                        const hasNext = index < items.length - 1
+                        const nextClip = hasNext ? items[index + 1] : items[0]
                         const matchedTrans = nextClip ? (transitions || []).find(
                           (t) => String(t.left_content_id) === String(clip._id) && String(t.right_content_id) === String(nextClip._id)
                         ) : null

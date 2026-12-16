@@ -17,7 +17,7 @@ export default function ManageSites() {
   const [isLimitReached, setIsLimitReached] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [siteToEdit, setSiteToEdit] = useState(null)
-  const { getCookie, setCookie } = useContext(CookieContext)
+  const { getCookie, setCookie, removeCookie } = useContext(CookieContext)
   const navigate = useNavigate()
 
   const loadSites = () => {
@@ -48,6 +48,11 @@ export default function ManageSites() {
       .then(() => {
         setSitelist((prev) => prev.filter((s) => s._id !== id))
         setFilteredList((prev) => prev.filter((s) => s._id !== id))
+        if (getCookie('site_id') === String(id)) {
+          removeCookie('site_id')
+          removeCookie('mirror_id')
+          navigate('/setup')
+        }
       })
       .catch((err) => {
         console.error("Error deleting site:", err)
