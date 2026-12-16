@@ -87,6 +87,8 @@ export const ADD_TOKEN_SCREEN = (login_key, screen) =>
 export const UPDATE_TOKEN_NUMBER = (login_key, mirror_id, action, number) =>
     AUTH_REQUEST({ service: 'UpdateTokenNumber', login_key, mirror_id, action, number });
 
+export const GET_GOOGLE_LOGIN_CONFIG = () => AUTH_REQUEST({ service: 'GetGoogleLoginConfig' }, { quiet: true });
+export const MAKE_GOOGLE_LOGIN = credential => AUTH_REQUEST({ service: 'LoginWithGoogle', credential });
 export const REQUEST_EMAIL_OTP = (email, purpose) => AUTH_REQUEST({ service: 'request_otp', email, purpose });
 export const RESET_PASSWORD = (email, otp, password) => AUTH_REQUEST({ service: 'reset_password', email, otp, password });
 export const CHECK_PLAN = (login_key) => AUTH_REQUEST({ service: 'check_plan', login_key }, { quiet: true });

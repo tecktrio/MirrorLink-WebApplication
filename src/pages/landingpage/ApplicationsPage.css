@@ -1,0 +1,93 @@
+.sp-applications-page {
+  min-height: 100vh;
+  background: var(--theme-canvas);
+  color: var(--theme-text);
+  font-family: "Uber Move Text", "Uber Move", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.sp-applications-wrap { width: calc(100% - clamp(32px, 7vw, 128px)); margin-inline: auto; }
+.sp-applications-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  border-bottom: 1px solid var(--theme-divider);
+  background: var(--theme-surface);
+}
+.sp-applications-header .sp-applications-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.sp-applications-home { font-size: 20px; font-weight: 700; letter-spacing: -.04em; }
+.sp-applications-page a { color: var(--theme-text); text-decoration: none; }
+.sp-applications-header a.sp-applications-account,
+.sp-applications-header .sp-applications-account .ml-account-signout,
+.sp-applications-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid var(--theme-control-line);
+  border-radius: 8px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.sp-applications-header .sp-applications-account .ml-account-name { color: var(--theme-text); }
+.sp-applications-header .sp-applications-account .ml-account-avatar { background: var(--theme-raised); color: var(--theme-text); }
+.sp-applications-header a:hover, .sp-applications-header button:hover,
+.sp-applications-nav a:hover, .sp-applications-back:hover { color: var(--theme-accent); }
+.sp-applications-page :is(a, button):focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
+.sp-applications-main { padding-block: clamp(32px, 6vw, 72px) 56px; }
+.sp-applications-main h1 { margin: 0; font-size: clamp(38px, 7vw, 68px); font-weight: 700; line-height: 1.05; letter-spacing: -.045em; }
+.sp-applications-intro { margin: 12px 0 20px; color: var(--theme-muted); font-size: 17px; line-height: 1.6; }
+.sp-applications-nav { display: flex; flex-wrap: wrap; column-gap: 20px; margin-bottom: 28px; }
+.sp-applications-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.sp-applications-nav a[aria-current="location"] { color: var(--theme-accent); }
+.sp-applications-sections { display: grid; gap: clamp(38px, 6vw, 72px); }
+.sp-applications-section { scroll-margin-top: 84px; }
+.sp-applications-main h1:focus, .sp-applications-section:focus { outline: none; }
+.sp-applications-section h2 {
+  margin: 0 0 8px;
+  font-size: clamp(27px, 4vw, 39px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.sp-applications-section p {
+  width: 100%;
+  margin: 0;
+  color: var(--theme-muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.sp-applications-examples { display: grid; gap: clamp(28px, 4vw, 42px); margin-top: 24px; }
+.sp-application-entry h3 {
+  margin: 0 0 12px;
+  color: var(--theme-accent);
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+.sp-application-entry .sp-application-example {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--theme-divider);
+}
+.sp-application-example strong { color: var(--theme-text); }
+.sp-applications-back { margin-top: 20px; }
+@media (max-width: 640px) {
+  .sp-applications-main :is(.sp-applications-intro, .sp-applications-section p) {
+    text-align: justify;
+    text-align-last: start;
+    hyphens: auto;
+  }
+}
+@media (max-width: 560px) {
+  .sp-applications-header .sp-applications-account .ml-account-name { display: none; }
+}

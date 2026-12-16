@@ -112,7 +112,7 @@ body { margin: 0; }
 @media (prefers-color-scheme: dark) {
   .qr-public-page .qr-panel, .qr-slide-nav {
     background-color: #151515;
-    border-color: #346548;
+    border-color: #464d48;
     color: #f4f6f4;
   }
 }

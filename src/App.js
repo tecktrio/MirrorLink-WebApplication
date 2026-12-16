@@ -40,6 +40,7 @@ import { AuthenticationContextWrapper } from "./Contexts/AuthenticationContext";
 import Setup from "./pages/setup/Setup";
 import Developing from "./pages/Developing/Developing";
 import LandingPage from "./pages/landingpage/LandingPage";
+import ApplicationsPage from "./pages/landingpage/ApplicationsPage";
 import PricingPage from "./pages/pricingpage/PricingPage";
 import SelectMirror from "./pages/SelectMirror/SelectMirror";
 import SelectContent from "./pages/SelectContent/SelectContent";
@@ -79,6 +80,7 @@ function App() {
                       <DebugLevelContextProvider>
                         <Router>
                           <Routes>
+                            <Route path="/applications" element={<ApplicationsPage />} />
                             <Route path="/login" element={<Loginpage />} />
                             <Route path="/reset-password" element={<ResetPassword />} />
                             <Route

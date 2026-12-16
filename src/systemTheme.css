@@ -1,16 +1,27 @@
 /* Shared light palette. The media query below updates these tokens with the OS. */
 :root {
-  --theme-canvas: #fff;
+  color-scheme: light;
+  --theme-canvas: #f6f8f6;
   --theme-surface: #fff;
-  --theme-hover: #edf7ef;
-  --theme-muted: #515b55;
+  --theme-hover: #eaf3ed;
+  --theme-raised: #eff3f0;
+  --theme-line: #d7e1d9;
+  --theme-control-line: #7a8b80;
+  --theme-accent-hover: #104f30;
+  --theme-shadow: 0 1px 2px #142d1f0a, 0 8px 24px #142d1f06;
+  --theme-danger: #a52424;
+  --theme-success: #21613b;
+  --theme-info: #594085;
+  --theme-warning: #69420c;
+  --theme-warning-bg: #fff6e5;
+  --theme-muted: #4d5d54;
   --theme-text: #17221b;
   --theme-accent: #14643b;
-  --theme-divider: #a9d5b5;
+  --theme-divider: var(--theme-line);
   --sp-accent: #17643d;
   --sp-canvas: var(--theme-canvas);
-  --sp-line: #d8e1da;
-  --sp-wash: #f5f8f5;
+  --sp-line: var(--theme-line);
+  --sp-wash: var(--theme-raised);
   --sp-ink: var(--theme-text);
 }
 
@@ -63,15 +74,12 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 }
 
 .ml-landing :is(.ml-app-grid > .ml-app-card, .ml-story-card, .ml-plan-card),
-.ml-pricing-page .ml-price-card {
-  border: 0;
-  box-shadow: none;
-}
-
+.ml-pricing-page .ml-price-card,
 .ml-console-main :is(.sp-summary, .sp-list, .sp-empty, .qr-workspace .qr-panel, .ml-subscription-card) {
-  border-width: 0;
-  border-radius: 0 !important;
-  background-color: transparent;
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  border-radius: 12px !important;
+  box-shadow: var(--theme-shadow);
 }
 
 .ml-console-main :is(.sp-summary, .sp-heading, .qr-section-heading, .screen-setup-section),
@@ -93,11 +101,6 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 
 .ml-console-main .sp-row:last-child { border-bottom-width: 0; }
 .ml-console-main .sp-row .sp-identity { border-bottom-width: 0 !important; }
-
-.ml-console-main :is(.sp-summary, .sp-list, .sp-empty, .ml-subscription-card),
-.ml-privacy-shell .ml-privacy-card {
-  box-shadow: none;
-}
 
 .ml-console-main :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
   accent-color: var(--sp-accent);
@@ -146,21 +149,25 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --theme-canvas: #090909;
-    --theme-surface: #151515;
-    --theme-raised: #202020;
-    --theme-line: #3b3b3b;
+    --theme-canvas: #101512;
+    --theme-surface: #18201b;
+    --theme-raised: #222c26;
+    --theme-line: #464d48;
+    --theme-control-line: #818c84;
+    --theme-accent-hover: #1a5738;
+    --theme-shadow: 0 8px 24px #0003;
     --theme-text: #f4f6f4;
-    --theme-muted: #b7bdb9;
+    --theme-muted: #bbc9c0;
     --theme-accent: #80e4a0;
-    --theme-divider: #346548;
-    --theme-hover: #252525;
+    --theme-divider: var(--theme-line);
+    --theme-hover: #273a2e;
     --sp-accent: #17643d;
     --theme-danger: #ffb4ad;
     --theme-danger-bg: #482522;
     --theme-success: #a6dfbd;
     --theme-success-bg: #21382c;
     --theme-warning: #f5d599;
+    --theme-warning-bg: #392d1d;
     --theme-info: #dfc5ff;
     --theme-info-bg: #352748;
     --sp-ink: var(--theme-text);
@@ -192,7 +199,7 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
   }
 
   .bg-white,
-  .bg-white\/90,
+  .bg-white\/90, .bg-white\/95, .bg-white\/80,
   .focus\:bg-white:focus,
   .hover\:bg-white:hover,
   .bg-neutral-50, .bg-slate-50,
@@ -217,7 +224,7 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 
   .hover\:bg-black:hover,
   .group:hover .group-hover\:bg-black {
-    background-color: #2a1810 !important;
+    background-color: var(--theme-accent-hover) !important;
   }
 
   .text-black,
@@ -453,13 +460,199 @@ dialog.ml-drawer-panel::backdrop {
   .ml-drawer-panel { border-inline-start: 0; }
 }
 
-:is(.bg-amber-50, .sp-warning, .ml-subscription-status.is-inactive,
-  .ml-subscription-notice:not(.ml-subscription-error), .ml-auth-message:not(.ml-login-error)) {
-  background-color: #fff;
-  color: #292524;
+/* One styling vocabulary for shared controls. Media stages and public content artwork keep their own palettes. */
+.ml-console-nav a {
+  border-radius: 8px;
 }
 
-.bg-amber-50 a:hover,
+.ml-console .ml-console-nav a[aria-current] {
+  border-color: transparent;
+  border-inline-start-color: var(--theme-accent);
+}
+
+.ml-console-main :is(.rounded-lg, .qr-button, .qr-folder-button, button.bg-black),
+:is(.ml-auth-page, .ml-pricing-page, .ml-landing) :is(.ml-auth-submit, .ml-subscribe-button, .ml-button) {
+  border-radius: 8px !important;
+}
+
+.ml-console-main :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .qr-panel, .qr-library-card, .ml-subscription-card, .ml-subscription-status),
+:is(.ml-auth-page, .ml-pricing-page, .ml-landing) :is(.ml-auth-card, .ml-price-card) {
+  border-radius: 12px !important;
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-neutral-400, .text-neutral-500, .text-neutral-600,
+  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600) {
+  color: var(--theme-muted);
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select)::placeholder {
+  color: var(--theme-muted);
+  opacity: 1;
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(input, textarea, select)[class*="border"]:not(:disabled),
+.ml-auth-page .ml-auth-field input:not(:disabled),
+.ml-pricing-page .ml-country-search-input {
+  border-color: var(--theme-control-line) !important;
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page, .ml-landing, .ml-privacy-shell)
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.ml-console-main :is(button.bg-black, a.bg-black, button.bg-neutral-900, .qr-primary, .sp-primary):not(:disabled):hover,
+.ml-auth-card .ml-auth-submit:not(:disabled):hover,
+.ml-pricing-page .ml-price-card .ml-subscribe-button:not(:disabled, .is-current):hover {
+  background: var(--theme-accent-hover) !important;
+  color: white !important;
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) button:disabled:not([aria-pressed]) {
+  background-color: var(--theme-raised) !important;
+  color: var(--theme-muted) !important;
+  border-color: var(--theme-line) !important;
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) button:disabled:not([aria-pressed]) :is(.text-white, .text-neutral-700, span) {
+  color: inherit !important;
+}
+
+:is(.bg-amber-50, .sp-warning, .ml-subscription-status.is-inactive,
+  .ml-subscription-notice:not(.ml-subscription-error), .ml-auth-message:not(.ml-login-error)) {
+  background-color: var(--theme-warning-bg);
+  color: var(--theme-warning);
+}
+
+.bg-amber-50 :is(a, strong, b),
 .ml-console .ml-subscription-status.is-inactive strong {
-  color: #292524;
+  color: var(--theme-warning);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ml-console :is(.bg-gray-100, .bg-slate-200, .bg-gray-200, .bg-zinc-100) {
+    background-color: var(--theme-raised) !important;
+  }
+
+  .ml-console :is(.text-gray-800, .text-gray-900, .text-zinc-800, .text-zinc-900) {
+    color: var(--theme-text) !important;
+  }
+}
+
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-red-500, .text-red-600, .text-red-700) { color: var(--theme-danger); }
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-700) { color: var(--theme-success); }
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-violet-700, .text-violet-800) { color: var(--theme-info); }
+:is(.ml-console, .ml-auth-page, .ml-pricing-page) :is(.text-amber-600, .text-amber-800, .text-amber-900, .text-amber-950) { color: var(--theme-warning); }
+
+/* Auth pages share the public shell, but their solid green action needs white text. */
+.ml-auth-page .ml-auth-card .ml-auth-submit:not(:disabled),
+.ml-auth-page .ml-auth-card .ml-auth-submit:not(:disabled) :is(span, svg) {
+  color: #fff !important;
+}
+
+/* Shared Control Panel corners: controls are tighter than cards and dialogs. */
+.ml-console {
+  --console-control-radius: 8px;
+  --console-panel-radius: 12px;
+}
+
+.ml-console .ml-console-main :is(
+  div.rounded-xl, div.rounded-2xl, div.rounded-3xl,
+  section.rounded-xl, section.rounded-2xl, section.rounded-3xl,
+  article.rounded-xl, article.rounded-2xl, article.rounded-3xl,
+  .screen-setup-section, .sp-summary, .sp-list, .sp-empty, .qr-panel,
+  .qr-library-card, .ml-subscription-card, .ml-subscription-status,
+  dialog:not(.ml-drawer-panel), [role="dialog"]:not(.ml-drawer-panel)
+) {
+  border-radius: var(--console-panel-radius) !important;
+}
+
+.ml-console :is(button, summary, select, textarea, [role="button"],
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+  .ml-console-nav a, .ml-console-plan-status, .ml-account-signout
+) {
+  border-radius: var(--console-control-radius) !important;
+}
+
+.ml-console .ml-console-main :is(button, a[class*="rounded"], [role="button"], .qr-button, .qr-folder-button, .sp-primary) {
+  border-radius: var(--console-control-radius) !important;
+}
+
+/* The sign-in route is the public entrance to the Control Panel. */
+.ml-auth-page .ml-nav {
+  border-bottom-color: var(--theme-line);
+}
+
+.ml-auth-page .ml-nav-links {
+  align-items: center;
+}
+
+.ml-auth-page .ml-nav-links .ml-auth-nav-current {
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+  padding: 6px 10px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ml-auth-page.ml-landing {
+    background: var(--theme-canvas);
+  }
+
+  .ml-auth-page .ml-nav,
+  .ml-auth-page .ml-footer {
+    background: var(--theme-surface);
+    border-color: var(--theme-line);
+  }
+
+  .ml-auth-page .ml-nav-links a {
+    color: var(--theme-text);
+  }
+
+  .ml-auth-page .ml-nav a.ml-nav-cta {
+    background: var(--theme-surface);
+    color: var(--theme-text) !important;
+    border-color: var(--theme-control-line);
+  }
+
+  .ml-auth-page .ml-nav a.ml-nav-cta:hover {
+    background: var(--theme-hover);
+  }
+}
+
+@media (max-width: 560px) {
+  .ml-login-page .ml-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    height: auto;
+    min-height: 65px;
+    padding-block: 12px;
+  }
+
+  .ml-login-page .ml-nav-links {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 0;
+  }
+
+  .ml-login-page .ml-nav > .ml-nav-cta {
+    grid-row: 1;
+    grid-column: 2;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ml-auth-page.ml-landing .ml-auth-card {
+    border-color: var(--theme-line);
+  }
 }

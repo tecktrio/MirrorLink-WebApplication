@@ -63,7 +63,7 @@ function nextPlayableIndex(items, index, startOffset) {
   return -1;
 }
 
-export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading }) {
+export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading, previewStyle }) {
   const [playing, setPlaying] = useState(false);
   const [repeat, setRepeat] = useState(0);
   const item = items[index];
@@ -89,7 +89,7 @@ export default function TimelinePreview({ items, index, onSelect, defaultDuratio
   const previewable = !loading && playable(item);
   return (
     <>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
+      <div style={previewStyle} className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
         {previewable ? (
           <PreviewClip key={`${index}:${item._id}:${mediaSource(item)}:${repeat}`}
             item={item} playing={playing} duration={duration} onAdvance={advance} />

@@ -1,0 +1,47 @@
+export const capabilities = [
+  {
+    number: "01",
+    tag: "MANAGE DISPLAYS",
+    id: "broadcaster",
+    title: "Broadcaster",
+    text: "Manage digital signage across locations from one control panel. Broadcast videos, digital menu boards, and announcements, or schedule what plays on each display.",
+    icon: "▶",
+    examples: [
+      { title: "Digital menu boards and daily specials", description: "Schedule separate menus for breakfast, lunch, and dinner so the board changes when service does. Each display can show the prices, items, or specials that matter at that counter. Staff prepare the slides ahead of time rather than swapping signs during a rush.", example: "Maya, a café manager, schedules the breakfast board to switch at eleven. When Arun arrives at the counter a few minutes later, the screen already shows the lunch combos he can order." },
+      { title: "Retail promotions across multiple stores", description: "Plan promotions centrally and choose which screens should show each campaign. Send a common offer to every store while keeping branch-specific prices or clearance items on the relevant displays. Schedule each set of slides for the dates the promotion runs.", example: "Nina runs marketing for three clothing stores. She sends the weekend campaign to all three, then adds a clearance slide to the outlet’s checkout screen without showing it at the other branches." },
+      { title: "Lobby announcements and company news", description: "Give lobby screens a mix of visitor directions, welcome messages, and internal notices. Arrange slides so someone walking in can quickly see where to go, even if the reception desk is busy. Schedule a different set of announcements for staff later in the day.", example: "When a supplier team arrives, receptionist Jordan has already added a slide directing them to Meeting Room Two. A delivery driver sees the next slide and heads to the loading entrance instead of joining the reception queue." },
+      { title: "Event schedules and sponsor slides", description: "Use venue displays to show session times, room names, and sponsor slides. Give entrance screens a broad schedule and room screens more specific directions. If the programme changes, update the relevant slides rather than reprinting signs.", example: "Leena, who is coordinating a conference, moves an afternoon panel into a bigger room. She updates the lobby and corridor displays, and attendee Sam sees the new room on the way out of lunch." },
+      { title: "Safety notices on warehouse displays", description: "Use displays in work areas for shift handovers, training reminders, and dispatch cutoffs. Set up separate playlists for floors with different information needs. Keep messages short so staff can read them while moving through the area.", example: "Before the morning shift, warehouse lead Miguel schedules a notice about a closed loading bay. At the start of the shift, driver Priya sees the alternative bay on the dispatch screen and heads there." },
+    ],
+  },
+  {
+    number: "02",
+    tag: "SHARE BY QR CODE",
+    id: "qr-content-folders",
+    title: "QR Content Folders",
+    text: "Scan a QR code to open all the published content in a folder. Share multilingual QR menus for restaurants, or use QR codes to share event programmes, visitor guides, and promotions.",
+    icon: "▦",
+    examples: [
+      { title: "Restaurant menus in multiple languages", description: "Publish menus in the languages guests are most likely to use and keep the versions together in a QR Content Folder. A QR code at the table opens that folder on a guest’s phone. Guests can view the version they understand without waiting for a printed copy.", example: "At a restaurant in Kochi, host Anjali puts English and Malayalam menus behind one table QR code. Guest Daniel opens the English version while his father reads the Malayalam menu on his own phone." },
+      { title: "Event programmes and venue maps", description: "Group the event programme, venue map, and session information in one folder. Place the QR code at entrances or registration so visitors can open those materials directly on their phones. Make separate content items for the timetable and map so people can get to either quickly.", example: "At a film festival, volunteer Noah points visitor Asha to the QR sign by the entrance. She opens the programme, chooses a screening, and uses the floor map in the same folder to find the auditorium." },
+      { title: "Hotel guest guides and service information", description: "Put practical guest information in one folder, such as meal hours, Wi-Fi instructions, or nearby transport options. Use a room card or front-desk sign to share the QR code. Guests can refer back to the information instead of calling reception for routine questions.", example: "Hotel manager Farah adds a breakfast schedule and airport shuttle guide to the room QR folder. When guest Liam needs to leave early, he checks the guide on his phone before going downstairs." },
+      { title: "Product brochures in showrooms", description: "Organize brochures, specifications, and comparison sheets for a product range in a QR Content Folder. Place the code next to the display so visitors can review the materials on their phones. Staff can then help with questions that go beyond the printed specifications.", example: "In an appliance showroom, salesperson Kavya puts a QR sign beside three washing machines. Customer Omar scans it, compares the capacity figures, and asks Kavya about the one model that fits his laundry room." },
+      { title: "Exhibit guides and visitor information", description: "Publish short exhibit notes and maps in a folder that visitors can open from a sign. Include multiple language versions or information such as step-free access when useful. Visitors can read the material at their own pace without blocking the exhibit labels.", example: "Gallery guide Sofia puts a QR code next to the entrance map. Visitor Ravi opens the notes in his preferred language and checks the step-free route before continuing to the next room." },
+    ],
+  },
+  {
+    number: "03",
+    tag: "SHOW QUEUE NUMBERS",
+    id: "token-screens",
+    title: "Token Screens",
+    text: "Show the current queue number on a digital token display so people know when it’s their turn. Use token screens for hospital waiting rooms, restaurant waitlists and reservation check-ins, or service counters.",
+    icon: "#",
+    examples: [
+      { title: "Patient queues in clinics and hospitals", description: "Show the current token number on a waiting-room screen so patients can follow the queue. Reception staff can change the number when a clinician is ready. Using tokens instead of names keeps personal details off the display.", example: "At a clinic, receptionist Anika gives patient Joseph token A024. When the clinician is ready, Anika advances the display, and Joseph goes to reception without his name being announced." },
+      { title: "Restaurant reservation check-ins and waitlists", description: "Use a token screen for a restaurant waitlist or reservation check-in. The host manages the bookings separately and uses the display to call the next party when a table is ready. Guests can watch the display from the waiting area rather than asking for frequent updates.", example: "At a busy dinner service, host Elena gives customer Meera token 18. When the table is ready, Elena puts 18 on the screen and Meera brings her party back to the host stand." },
+      { title: "Order pickup at cafés and takeaway counters", description: "Display an order number when the order is ready to collect. Staff can update the number as they put items on the pickup counter. Customers have a visual cue in busy or noisy spaces where shouted numbers are easy to miss.", example: "At a café near a station, barista Tom finishes order 42 and updates the pickup screen. Customer Isha notices it while waiting by the door and collects her drinks without crowding the counter." },
+      { title: "Customer queues at banks and service desks", description: "Show the number currently being called at a bank or customer service desk. Staff advance the display when they can take the next visitor. People can sit or stand where they can see the screen instead of staying in a line at the counter.", example: "Customer Ben takes ticket B105 at a service centre and sits in the waiting area. Adviser Fatima calls B105 on the display, and Ben walks over when he sees his number." },
+      { title: "Vehicle drop-off and pickup at service centres", description: "Use token numbers to call customers back for a vehicle drop-off or pickup. Staff manage the handover separately and update the display once the bay or vehicle is ready. This is useful in a busy reception area serving several customers at once.", example: "At a repair centre, service adviser Chris gives customer Riya token 27 when she arrives to collect her car. Once the paperwork and keys are ready, Chris shows 27 on the screen and Riya returns to the desk." },
+    ],
+  },
+];

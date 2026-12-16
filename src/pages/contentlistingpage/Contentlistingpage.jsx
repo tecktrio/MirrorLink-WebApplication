@@ -23,10 +23,46 @@ import Time24Input from '../../components/Time24Input/Time24Input'
 import TimelineEditor from '../../components/TimelineEditor/TimelineEditor'
 
 const setupTabs = [
-  { id: 'details', label: 'Basic Details' },
   { id: 'editor', label: 'Editor' },
+  { id: 'details', label: 'Basic Details' },
   { id: 'schedule', label: 'Schedule & Settings' }
 ]
+
+function ScreenFormat({ width, height }) {
+  const w = Number(width)
+  const h = Number(height)
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null
+  const orientation = w === h ? 'Square' : w > h ? 'Landscape' : 'Portrait'
+  const scale = Math.min(92 / w, 58 / h)
+  const frameWidth = w * scale
+  const frameHeight = h * scale
+  const x = (118 - frameWidth) / 2
+  const y = (72 - frameHeight) / 2
+  const right = x + frameWidth
+  const bottom = y + frameHeight
+  const horizontalArrow = orientation === 'Portrait' ? 3 : 4
+  const verticalArrow = 3
+
+  return (
+    <div className="flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+      <svg viewBox="0 0 132 90" aria-hidden="true" className="h-20 w-28 shrink-0 text-neutral-600"
+        fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x={x} y={y} width={frameWidth} height={frameHeight} rx="4" className="fill-white" />
+        <path d={`M${x} ${bottom + 8}H${right}
+          m-${horizontalArrow} -3 ${horizontalArrow} 3 -${horizontalArrow} 3
+          M${x + horizontalArrow} ${bottom + 5} ${x} ${bottom + 8} ${x + horizontalArrow} ${bottom + 11}`} />
+        <path d={`M${right + 8} ${y}V${bottom}
+          m-${verticalArrow} -4 ${verticalArrow} 4 ${verticalArrow} -4
+          M${right + 5} ${y + 4} ${right + 8} ${y} ${right + 11} ${y + 4}`} />
+      </svg>
+      <div>
+        <p className="text-xs font-semibold text-neutral-600">Screen format</p>
+        <p className="text-sm font-bold text-neutral-900">{orientation}</p>
+        <p className="text-xs text-neutral-700">{w} × {h} px</p>
+      </div>
+    </div>
+  )
+}
 
 function getTimeslotItems(contents, timelineMedia, slot) {
   if (!slot) return contents
@@ -37,7 +73,7 @@ function getTimeslotItems(contents, timelineMedia, slot) {
 export default function Contentlistingpage() {
   const { state } = useLocation()
   const returnToTimeline = state?.timeline
-  const [setupTab, setSetupTab] = useState(returnToTimeline ? 'editor' : 'details')
+  const [setupTab, setSetupTab] = useState('editor')
   const [contentlist, setContentList] = useState([])
   const [filteredList, setFilteredList] = useState([])
   const [timeslots, setTimeslots] = useState([])
@@ -577,12 +613,12 @@ export default function Contentlistingpage() {
           {statusState === 'ready' && (
             <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
               <div><dt className="font-bold">Name</dt><dd>{liveStatus.mirror_name}</dd></div>
-              <div><dt className="font-bold">Resolution</dt><dd>{liveStatus.mirror_width} × {liveStatus.mirror_height}</dd></div>
               {liveStatus.mirror_description && (
                 <div><dt className="font-bold">Description</dt><dd>{liveStatus.mirror_description}</dd></div>
               )}
             </dl>
           )}
+          {statusState === 'ready' && <ScreenFormat width={liveStatus.mirror_width} height={liveStatus.mirror_height} />}
           {mirror_id && (
             <>
               <div className="space-y-1">
@@ -644,14 +680,14 @@ export default function Contentlistingpage() {
                 {timeslots.map(slot => <option key={slot.id} value={slot.id}>{slot.name || 'Timeslot'}</option>)}
               </select>
             </label>
-            <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-12">
-              <div className="min-w-0 xl:col-span-5">
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="mx-auto w-full min-w-0 max-w-4xl">
                 {mirror_id && <LiveVirtualScreen key={mirror_id} viewerUrl={mirrorViewerUrl} mirror={liveStatus}
                   items={filteredList} index={resolvedIndex} onSelect={setEditorIndex}
                   defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} />}
               </div>
 
-              <div className="min-w-0 xl:col-span-7 space-y-2">
+              <div className="w-full min-w-0 space-y-2">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={loading || !mirror_id} onClick={() => openModal()}
                     className="min-h-10 rounded-lg bg-black px-3 text-xs font-bold text-white disabled:opacity-50">

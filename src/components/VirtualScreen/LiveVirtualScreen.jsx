@@ -5,6 +5,17 @@ export default function LiveVirtualScreen({ viewerUrl, mirror, items, index, onS
   const [mode, setMode] = useState("live");
   const [expanded, setExpanded] = useState(false);
 
+  const width = Number(mirror?.mirror_width);
+  const height = Number(mirror?.mirror_height);
+  const aspect = Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0
+    ? width / height : 16 / 9;
+  const previewStyle = expanded ? undefined : {
+    aspectRatio: aspect,
+    width: `min(100%, ${60 * aspect}svh)`,
+    alignSelf: "center",
+    flex: "none",
+  };
+
   useEffect(() => {
     if (!expanded) return;
     const close = event => {
@@ -17,9 +28,9 @@ export default function LiveVirtualScreen({ viewerUrl, mirror, items, index, onS
   return (
     <section className={expanded
       ? "fixed inset-0 z-50 flex flex-col justify-center gap-3 bg-black p-4 text-white"
-      : "space-y-2 rounded-xl border border-neutral-200 bg-white p-3 text-black"}>
+      : "space-y-2 rounded-xl border border-neutral-200 bg-white p-2 text-black sm:p-3"}>
       <header className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <h4 className="font-bold">{mirror?.mirror_name || "Virtual Screen"}</h4>
+        <h4 className="min-w-0 break-words font-bold">{mirror?.mirror_name || "Virtual Screen"}</h4>
         <div role="group" aria-label="Virtual screen mode" className="flex gap-1">
           {["live", "edit"].map(option => (
             <button key={option} type="button" aria-pressed={mode === option}
@@ -34,16 +45,16 @@ export default function LiveVirtualScreen({ viewerUrl, mirror, items, index, onS
           {expanded ? "Exit fullscreen" : "Fullscreen"}
         </button>
       </header>
-      <div className={expanded ? "flex min-h-0 flex-1 flex-col gap-2" : "flex flex-col gap-2 [&>div:first-child]:aspect-video [&>div:first-child]:flex-none"}>
+      <div className={expanded ? "flex min-h-0 flex-1 flex-col gap-2" : "flex min-w-0 flex-col gap-2"}>
         {mode === "live" ? (
-          <div inert="" className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
+          <div inert="" style={previewStyle} className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
             <iframe src={viewerUrl} title="Live screen broadcast"
               tabIndex={-1} allow="autoplay; encrypted-media"
               className="pointer-events-none absolute inset-0 h-full w-full border-0" />
           </div>
         ) : (
           <TimelinePreview key={timeslotId} items={items} index={index} onSelect={onSelect}
-            defaultDuration={defaultDuration} loading={loading} />
+            defaultDuration={defaultDuration} loading={loading} previewStyle={previewStyle} />
         )}
       </div>
     </section>

@@ -10,31 +10,31 @@
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
 
     <!-- Primary SEO Meta Tags -->
-    <title>ScreenPilot by Bigburry | Cloud Digital Signage & Screen Management</title>
-    <meta name="title" content="ScreenPilot by Bigburry | Cloud Digital Signage & Screen Management" />
-    <meta
-      name="description"
-      content="Controller your Big Screens on multiple sites."
-      content="ScreenPilot by Bigburry is the all-in-one cloud digital signage platform. Broadcast live menus, ads, video transitions, queue tokens, and event displays wirelessly to TVs, LED walls, and mobile screens across multiple sites in real time."
-    />
-    <meta
-      name="keywords"
-      content="ScreenPilot, Bigburry, Screen Pilot by Bigburry, digital signage, cloud screen management, wireless display broadcasting, digital menu board, LED video wall controller, event stage screens, queue token display, digital signage software, smart TV signage, multiple site screen controller"
-    />
+    <title>ScreenPilot | Digital Signage, QR Menus &amp; Queue Displays</title>
+    <meta name="title" content="ScreenPilot | Digital Signage, QR Menus &amp; Queue Displays" />
+    <meta name="description" content="Manage digital signage across locations, share multilingual QR menus and other folder content, and show live queue numbers with ScreenPilot by Bigburry." />
     <meta name="author" content="Bigburry" />
     <meta name="application-name" content="ScreenPilot by Bigburry" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="canonical" href="https://screenpilot.bigburry.com/" />
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+        if (path === "/privacy") path = "/privacy-policy";
+        if (["/", "/applications", "/pricing", "/privacy-policy", "/login"].indexOf(path) === -1) return;
+
+        var canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        canonical.href = "https://screenpilot.bigburry.com" + path;
+        document.head.appendChild(canonical);
+      }());
+    </script>
 
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://screenpilot.bigburry.com/" />
     <meta property="og:site_name" content="ScreenPilot by Bigburry" />
-    <meta property="og:title" content="ScreenPilot by Bigburry | Cloud Digital Signage & Screen Management" />
-    <meta
-      property="og:description"
-      content="Broadcast live content across any screen in real time. Manage restaurant digital menus, wedding reels, public LED billboards, and queue boards from a single cloud dashboard."
-    />
+    <meta property="og:title" content="ScreenPilot | Digital Signage, QR Menus &amp; Queue Displays" />
+    <meta property="og:description" content="Manage digital signage across locations, share multilingual QR menus and other folder content, and show live queue numbers with ScreenPilot by Bigburry." />
     <meta property="og:image" content="%PUBLIC_URL%/logo.png" />
     <meta property="og:image:alt" content="ScreenPilot by Bigburry - Cloud Screen Management Platform" />
     <meta property="og:locale" content="en_US" />
@@ -44,11 +44,8 @@
     <meta name="twitter:site" content="@bigburry" />
     <meta name="twitter:creator" content="@bigburry" />
     <meta name="twitter:url" content="https://screenpilot.bigburry.com/" />
-    <meta name="twitter:title" content="ScreenPilot by Bigburry | Cloud Digital Signage" />
-    <meta
-      name="twitter:description"
-      content="Broadcast live menus, ads, videos, and presentations wirelessly to any TV or LED screen with ScreenPilot by Bigburry."
-    />
+    <meta name="twitter:title" content="ScreenPilot | Digital Signage, QR Menus &amp; Queue Displays" />
+    <meta name="twitter:description" content="Manage digital signage across locations, share multilingual QR menus and other folder content, and show live queue numbers with ScreenPilot by Bigburry." />
     <meta name="twitter:image" content="%PUBLIC_URL%/logo.png" />
     <meta name="twitter:image:alt" content="ScreenPilot by Bigburry Logo" />
 
@@ -69,7 +66,7 @@
               "priceCurrency": "USD",
               "description": "Free plan includes 1 Site, 1 Mirror Display, and unlimited content."
             },
-            "description": "Cloud digital signage and display network management system by Bigburry. Broadcast menus, ads, videos, and presentations to any screen wirelessly.",
+            "description": "Manage digital signage across locations, share multilingual QR menus and other folder content, and show live queue numbers with ScreenPilot by Bigburry.",
             "url": "https://screenpilot.bigburry.com",
             "publisher": {
               "@type": "Organization",

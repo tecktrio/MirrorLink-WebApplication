@@ -1,4 +1,5 @@
 import { loadPublicQrFolder } from './pages/qr_codes/loadPublicQrFolder'
+import './regularTypography.css'
 
 
 const root = document.getElementById('root')

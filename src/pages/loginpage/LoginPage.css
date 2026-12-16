@@ -12,3 +12,7 @@
 .ml-login-forgot{display:flex;justify-content:flex-end;margin:-7px 0 11px;font-size:10px}.ml-login-forgot a{color:#555;text-decoration:underline;text-underline-offset:3px}.ml-login-error{border-left-color:#a52b22;background:#fff7f6;color:#8e2b25}
 @media(max-width:850px){.ml-login-page .ml-auth-layout{gap:5vw}}
 @media(max-width:650px){.ml-login-page .ml-auth-layout{padding-top:48px;min-height:0}.ml-login-page .ml-auth-card{padding:29px 23px}.ml-login-page .ml-auth-card h2{font-size:27px;margin-top:24px}}
+.ml-google-sign-in{min-width:0;margin:16px 0 0;padding:0;border:0;text-align:center}
+.ml-google-sign-in p{margin:0 0 12px;color:#555;font-size:13px}
+.ml-google-sign-in > div{display:flex;justify-content:center}
+.ml-google-sign-in:disabled > div{pointer-events:none;opacity:.55}

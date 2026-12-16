@@ -1,0 +1,11 @@
+/* Keep ScreenPilot's web UI in regular weight, including public QR and portal
+   content. Heading sizes, semantic emphasis, colors, and icon glyphs stay intact. */
+:root body,
+:root body :where(*):not(:where(svg, svg *, .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, .material-icons, .material-symbols-outlined)) {
+  font-weight: 400 !important;
+}
+
+:root body svg :is(text, tspan),
+:root body video::cue {
+  font-weight: 400 !important;
+}

@@ -1,11 +1,12 @@
 import React, { useContext, useState } from "react";
 import { FormDataContext } from "../../Contexts/FormDataContexts";
-import { MAKE_LOGIN } from "../../serverRequests/ServerRequests";
+import { MAKE_GOOGLE_LOGIN, MAKE_LOGIN } from "../../serverRequests/ServerRequests";
 import { useNavigate, Link } from "react-router-dom";
 import { DebugLevelLoginContext } from "../../Contexts/DebugLevelContext";
 import { CookieContext } from "../../Contexts/CookieContext";
 import "../registerpage/RegisterPage.css";
 import "./LoginPage.css";
+import GoogleSignIn from "./GoogleSignIn";
 
 export default function Loginpage() {
   const { DEBUG_LEVEL } = useContext(DebugLevelLoginContext);
@@ -18,37 +19,48 @@ export default function Loginpage() {
 
   const navigate = useNavigate();
 
+  const finishLogin = (key, email) => {
+    if (DEBUG_LEVEL === 3) console.log("Login Successful");
+    setCookie("login_key", key, 30);
+    setCookie("username", email, 30);
+    removeCookie("site_id");
+    removeCookie("mirror_id");
+    navigate("/setup", { replace: true });
+  };
+
   const HandleLogin = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setformdata({ ...formdata, username, password });
     setIsSubmitting(true);
     setmessage("");
+    try {
+      const { key } = await MAKE_LOGIN(username, password);
+      finishLogin(key, username);
+    } catch {
+      setmessage("Invalid username or password. Please verify credentials.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-    MAKE_LOGIN(username, password)
-      .then(({ key }) => {
-        if (DEBUG_LEVEL === 3) console.log("Login Successful");
-        setIsSubmitting(false);
-        setCookie("login_key", key, 30);
-        setCookie("username", username, 30);
-        removeCookie("site_id");
-        removeCookie("mirror_id");
-        navigate("/setup", { replace: true });
-      })
-      .catch((error) => {
-        console.error("Login failed:", error);
-        setIsSubmitting(false);
-        setmessage("Invalid username or password. Please verify credentials.");
-      });
+  const handleGoogleLogin = async credential => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setmessage("");
+    try {
+      const { login_key, email } = await MAKE_GOOGLE_LOGIN(credential);
+      finishLogin(login_key, email);
+    } catch (error) {
+      setmessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <>
         <main className="ml-landing ml-auth-page ml-login-page">
-          <header className="ml-nav">
-            <Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></Link>
-            <nav className="ml-nav-links" aria-label="Main navigation"><Link to="/">Overview</Link><Link to="/pricing">Pricing</Link></nav>
-            <Link className="ml-nav-cta" to={`/register${window.location.search}`}>Create account <span className="ml-arrow">↗</span></Link>
-          </header>
           <section className="ml-auth-layout">
             <div className="ml-auth-intro">
               <div className="ml-eyebrow"><span /> YOUR SCREENS, IN SYNC</div>
@@ -65,6 +77,7 @@ export default function Loginpage() {
               <label className="ml-auth-field"><span>Password</span><input type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setpassword(event.target.value)} required /></label>
               <div className="ml-login-forgot"><Link to="/reset-password">Forgot password?</Link></div>
               <button className="ml-button ml-button-dark ml-auth-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "Signing in…" : "Sign in to ScreenPilot"}<span className="ml-arrow">→</span></button>
+              <GoogleSignIn onCredential={handleGoogleLogin} disabled={isSubmitting} />
               <p className="ml-auth-foot">New to ScreenPilot? <Link to={`/register${window.location.search}`}>Create an account</Link></p>
             </form>
           </section>

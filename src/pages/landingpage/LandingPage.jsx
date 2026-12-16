@@ -3,72 +3,13 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./LandingPage.css";
+import { capabilities } from "./capabilities";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const liveScreenUrl = "https://screen.bigburry.com?mirror_id=6b015e6b4a848008d26ee739";
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
-const servunioWidgetToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZ2VudF9pZCI6IjJkMTQzY2Q5LTExMmYtNGEzNC04MzVlLTYxMGNjMGMwNTgwYyIsIm9yZ19pZCI6IjZlZDIwMTNlLTU5ZDItNGE1MS1iYjk5LTkwNjY4NzdhNTExYiIsInJldmlzaW9uX2lkIjoiNjkwZjMxZjUtYzkyZS00ODRiLThiNDgtODEzOWZhYzhjMTBjIiwic2NvcGUiOiJXSURHRVRfRU1CRUQiLCJpYXQiOjE3OTY1NDQ4MjksImV4cCI6MTgyODA4MDgyOX0.gZ761C7r5ud_2dcIhl53i13yjPIO7LFIc-oodDmS6TQ";
-
-const applications = [
-  {
-    number: "01",
-    tag: "EVENTS & WEDDINGS",
-    title: "Bride & groom photos and videos",
-    text: "Show brides and grooms high-definition photos, romantic reels, and celebration videos live for guests during weddings and receptions.",
-    icon: "♡",
-  },
-  {
-    number: "02",
-    tag: "RESTAURANTS & CAFETERIA",
-    title: "Showing ads and dynamic menus",
-    text: "Display chef specials, combo discounts, real-time prices, and mouth-watering promo ads across counters and dining areas.",
-    icon: "☷",
-  },
-  {
-    number: "03",
-    tag: "PUBLIC LED SCREENS",
-    title: "Public ad LED billboard screens",
-    text: "Broadcast high-impact commercial campaigns, scheduled sponsor ads, and community notices on outdoor and indoor LED displays.",
-    icon: "↗",
-  },
-  {
-    number: "04",
-    tag: "ANNUAL DAY & STAGE",
-    title: "Annual day program bg displays",
-    text: "Run captivating backdrop loops, event schedules, ceremony visual themes, and speaker intros for school or corporate annual day programs.",
-    icon: "★",
-  },
-  {
-    number: "05",
-    tag: "CORPORATE & CONFERENCES",
-    title: "Wireless presentations",
-    text: "Stream keynote pitch decks, team slides, live briefings, and training materials cleanly to meeting room TVs without HDMI cables.",
-    icon: "▶",
-  },
-  {
-    number: "06",
-    tag: "MANUFACTURING & LOGISTICS",
-    title: "Manufacturing & logistics warnings",
-    text: "Show real-time safety warnings, hazard alerts, shift dispatch quotas, forklift zone alerts, and factory floor KPI stats instantly.",
-    icon: "⚠",
-  },
-  {
-    number: "07",
-    tag: "HEALTHCARE & CLINICS",
-    title: "Healthcare for showing next ticket",
-    text: "Display live queue numbers, next patient calling alerts, doctor room allocations, and waiting lounge guides in real time.",
-    icon: "＋",
-  },
-  {
-    number: "08",
-    tag: "RETAIL & SHOWROOMS",
-    title: "In-store product promos & flash sales",
-    text: "Highlight trending collections, limited-time discount banners, brand video lookbooks, and new arrivals directly at the point of sale.",
-    icon: "✦",
-  },
-];
 
 const clientStories = [
   {
@@ -119,17 +60,50 @@ function Arrow({ diagonal = false }) {
 }
 
 function HeroVideo() {
+  const [loadVideo, setLoadVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    let timer;
+    const schedule = () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      if (reducedMotion.matches) {
+        setPlaying(false);
+        setLoadVideo(false);
+      } else {
+        // Paint the foreground before requesting the decorative video.
+        frame = window.requestAnimationFrame(() => {
+          timer = window.setTimeout(() => setLoadVideo(true), 180);
+        });
+      }
+    };
+    schedule();
+    reducedMotion.addEventListener?.("change", schedule);
+    return () => {
+      reducedMotion.removeEventListener?.("change", schedule);
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
-    <div className="ml-hero-screen" aria-hidden="true">
-      <video
-        src="/hero.mp4"
-        poster="/hero.jpg"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-      />
+    <div className="ml-hero-screen" style={{ backgroundImage: "url(/hero.jpg)" }} aria-hidden="true">
+      {loadVideo && (
+        <video
+          className={playing ? "ml-hero-video--playing" : undefined}
+          src="/hero.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          onPlaying={() => setPlaying(true)}
+          onError={() => setPlaying(false)}
+        />
+      )}
     </div>
   );
 }
@@ -137,16 +111,6 @@ function HeroVideo() {
 export default function LandingPage() {
   const controlPanelPath = Cookies.get("login_key") ? "/setup" : "/login";
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://servunio.com/widget/servunio-widget.js";
-    script.dataset.token = servunioWidgetToken;
-    script.defer = true;
-    document.body.appendChild(script);
-
-    return () => script.remove();
-  }, []);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(demoScreenUrl);
@@ -168,30 +132,26 @@ export default function LandingPage() {
           </svg>
           <span>ScreenPilot</span>
         </a>
-        <nav className="ml-nav-links" aria-label="Main navigation">
-          <Link to="/pricing">Subscription plans</Link>
-          <a href="#client-stories">Client stories</a>
-        </nav>
         <PublicAccountActions className="ml-nav-cta" />
       </header>
 
       <main id="top">
         <section className="ml-hero">
-          <HeroVideo />
           <div className="ml-hero-copy">
-            <h1>Your screens.<br /><span>In sync.</span></h1>
-            <p className="ml-hero-description">Put the right content on every screen, wherever your business happens. Manage it all from one simple control panel.</p>
+            <h1>Screens everywhere.<br /><span className="ml-hero-accent">One control panel.</span></h1>
+            <p className="ml-hero-description">Manage digital signage across locations, share multilingual menus by QR code, and show live queue numbers from one control panel.</p>
             <div className="ml-hero-actions">
               <Link className="ml-button ml-button-dark" to={controlPanelPath}>Open control panel <Arrow /></Link>
               <a className="ml-button ml-button-light" href={demoScreenUrl} target="_blank" rel="noreferrer">
                 <div className="ml-hero-btn-col">
-                  <span className="ml-hero-btn-title">Try in your screen</span>
-                  <span className="ml-hero-btn-free">₹1/mo</span>
+                  <span className="ml-hero-btn-title">Try on your screen</span>
+                  <span className="ml-hero-btn-free">₹0 per month</span>
                 </div>
                 <Arrow diagonal />
               </a>
             </div>
           </div>
+          <HeroVideo />
         </section>
 
         <section className="ml-proof" aria-label="ScreenPilot benefits">
@@ -201,9 +161,8 @@ export default function LandingPage() {
         {/* Interactive Multi-Screen Landscape Simulation */}
         <section className="ml-simulation-section" id="simulation" aria-label="Live Display Network Simulation">
           <div className="ml-sim-header">
-            <div className="ml-eyebrow"><span /> LIVE MULTI-SCREEN SIMULATION</div>
-            <h2>Broadcast across any screen.<br />All in landscape. In real time.</h2>
-            <p>From huge video walls and medium digital displays to mobile screens in staff hands — see how one update syncs everywhere.</p>
+            <h2>One update. Every screen.</h2>
+            <p>See the same live broadcast on a large TV, a counter display, and a phone.</p>
           </div>
 
           {/* Device Mockups Stage (All in Landscape) */}
@@ -288,9 +247,9 @@ export default function LandingPage() {
               type="button"
               onClick={handleCopy}
               className="ml-demo-copy-btn"
-              aria-label="Copy screen unique link"
+              aria-label="Copy screen link"
             >
-              <span>{copied ? "Link Copied!" : "Copy Link"}</span>
+              <span>{copied ? "Link copied" : "Copy Link"}</span>
               <span className="ml-copy-icon">{copied ? "✓" : "⎘"}</span>
             </button>
             <a
@@ -301,22 +260,21 @@ export default function LandingPage() {
             >
               <div className="ml-launch-text-col">
                 <span className="ml-launch-title">Try it now</span>
-                <span className="ml-launch-free">₹1/mo</span>
+                <span className="ml-launch-free">₹0 per month</span>
               </div>
               <Arrow diagonal />
             </a>
           </div>
         </section>
 
-        <section className="ml-applications" id="applications">
+        <section className="ml-applications" id="applications" aria-labelledby="capabilities-heading">
           <div className="ml-section-head">
             <div>
-              <div className="ml-eyebrow"><span /> REAL-WORLD VERSATILITY</div>
-              <h2>Usecases</h2>
+              <h2 id="capabilities-heading">Capabilities</h2>
             </div>
           </div>
           <div className="ml-app-grid">
-            {applications.map((item) => (
+            {capabilities.map((item) => (
               <article className="ml-app-card" key={item.number}>
                 <div className="ml-card-top">
                   <span className="ml-card-number">{item.number}</span>
@@ -325,9 +283,13 @@ export default function LandingPage() {
                 <div className="ml-card-tag">{item.tag}</div>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
-                <a href="#how-it-works" aria-label={`Learn how ${item.title.toLowerCase()} works`}>
-                  See how it works <Arrow />
-                </a>
+                <Link
+                  className="ml-capability-link"
+                  to={`/applications#${item.id}`}
+                  aria-label={`Applications for ${item.title}`}
+                >
+                  Applications <Arrow />
+                </Link>
               </article>
             ))}
           </div>
@@ -336,9 +298,8 @@ export default function LandingPage() {
         <section className="ml-stories" id="client-stories" aria-label="Client stories">
           <div className="ml-section-head ml-stories-head">
             <div>
-              <div className="ml-eyebrow"><span /> CLIENT STORIES</div>
               <h2>Trusted in real restaurants.</h2>
-              <p className="ml-stories-sub">See how cafés and dining rooms use ScreenPilot to keep daily menus, specials, and promos effortlessly in sync.</p>
+              <p className="ml-stories-sub">See how restaurants use ScreenPilot to update menus and specials.</p>
             </div>
           </div>
           <div className="ml-stories-grid">
@@ -366,9 +327,8 @@ export default function LandingPage() {
 
         <section className="ml-plan" id="pricing">
           <div className="ml-plan-intro">
-            <div className="ml-eyebrow"><span /> TRANSPARENT PLANS. EVERYTHING INCLUDED.</div>
-            <h2>Room to grow,<br />built right in.</h2>
-            <p>Start at ₹1 per month for one site and one screen, choose Standard for two screens, or manage unlimited sites and screens with Business.</p>
+            <h2>Plans for every screen setup.</h2>
+            <p>Start at ₹0 per month for one site and one screen. Standard supports two screens. Business supports unlimited sites and screens.</p>
           </div>
           <div className="ml-plan-label">
             <Link className="ml-button ml-button-dark" to="/pricing">
@@ -380,7 +340,6 @@ export default function LandingPage() {
 
         <section className="ml-how" id="how-it-works">
           <div className="ml-how-left">
-            <div className="ml-eyebrow"><span /> SIMPLE BY DESIGN</div>
             <h2>From control<br />to screen.</h2>
             <p>Organize your displays, choose what to show, and let ScreenPilot take care of the connection.</p>
             <Link className="ml-button ml-button-light" to={controlPanelPath}>Get started <Arrow /></Link>
@@ -390,7 +349,7 @@ export default function LandingPage() {
               <span className="ml-step-number">01</span>
               <div className="ml-step-content">
                 <h3>Set up your screens</h3>
-                <p>Copy your screen unique link and search it on any of the browsers in your screens.</p>
+                <p>Copy the screen link and open it in a browser on your display.</p>
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -398,7 +357,7 @@ export default function LandingPage() {
                   aria-label="Copy screen link"
                 >
                   <span className="ml-copy-icon">{copied ? "✓" : "⎘"}</span>
-                  <span>{copied ? "Link Copied!" : "Copy screen link"}</span>
+                  <span>{copied ? "Link copied" : "Copy screen link"}</span>
                 </button>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
@@ -412,7 +371,7 @@ export default function LandingPage() {
               <span className="ml-step-number">02</span>
               <div className="ml-step-content">
                 <h3>Choose what to show</h3>
-                <p>Arrange menus, videos, announcements or queue updates.</p>
+                <p>Schedule menus, videos, and announcements on your displays, or use a dedicated token screen for queue numbers.</p>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -427,7 +386,7 @@ export default function LandingPage() {
               <span className="ml-step-number">03</span>
               <div className="ml-step-content">
                 <h3>Keep everything current</h3>
-                <p>Make an update in the control panel and share it with your screens.</p>
+                <p>Publish changes from the control panel to your screens.</p>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -439,7 +398,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="ml-final-cta"><div><div className="ml-eyebrow"><span /> READY WHEN YOU ARE</div><h2>Let's get your screens<br />connected.</h2></div><div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try in your screen <Arrow diagonal /></a></div></section>
+        <section className="ml-final-cta"><div><h2>Let's get your screens<br />connected.</h2></div><div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try on your screen <Arrow diagonal /></a></div></section>
       </main>
 
       <footer className="ml-footer"><a className="ml-brand" href="#top"><LoadingMedia src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>

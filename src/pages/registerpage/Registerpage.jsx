@@ -37,11 +37,6 @@ export default function RegisterPage() {
   };
 
   return <main className="ml-landing ml-auth-page">
-    <header className="ml-nav">
-      <Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></Link>
-      <nav className="ml-nav-links"><Link to="/">Overview</Link><Link to="/pricing">Pricing</Link></nav>
-      <Link className="ml-nav-cta" to="/login">Sign in <span className="ml-arrow">↗</span></Link>
-    </header>
     <section className="ml-auth-layout">
       <div className="ml-auth-intro">
         <div className="ml-eyebrow"><span /> YOUR SCREENS, IN SYNC</div>
