@@ -591,7 +591,7 @@ export default function Contentlistingpage() {
           <h1 className="break-words text-xl font-bold">{liveStatus.mirror_name || 'Screen Setup'}</h1>
         </div>
         {mirror_id && <ScreenUpdate key={mirror_id} mirrorId={mirror_id}
-          loginKey={getCookie('login_key')} media={timelineMedia} disabled={loading} />}
+          loginKey={getCookie('login_key')} disabled={loading} />}
       </header>
 
       <div role="tablist" aria-label="Screen setup" className="flex flex-wrap gap-1 border-b border-neutral-200">
