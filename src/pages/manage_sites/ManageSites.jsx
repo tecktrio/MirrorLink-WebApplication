@@ -8,6 +8,7 @@ import AddSiteModal from '../../components/AddSiteModal/AddSiteModal'
 import { DELETE_SITE, GET_AVAILABLE_SITES } from '../../serverRequests/ServerRequests'
 import { CookieContext } from '../../Contexts/CookieContext'
 import { useNavigate } from 'react-router-dom'
+import { rememberPreferredSite } from '../dashboard/sitePreference'
 
 export default function ManageSites() {
   const [sitelist, setSitelist] = useState([])
@@ -146,7 +147,13 @@ export default function ManageSites() {
                 <Listitem
                   key={data._id || key}
                   title={data.site_name}
-                  onOpen={() => { setCookie('site_id', data._id); navigate('/setup') }}
+                  onOpen={() => {
+                    const id = String(data._id)
+                    if (getCookie('site_id') !== id) removeCookie('mirror_id')
+                    setCookie('site_id', id)
+                    rememberPreferredSite(getCookie('username'), id)
+                    navigate('/setup')
+                  }}
                   description={data.site_description || "No description provided"}
                   owner="me"
                   dateModified="Site Location"

@@ -4,6 +4,7 @@ import { CookieContext } from "../../Contexts/CookieContext";
 import { CHECK_PLAN, GET_AVAILABLE_SITES } from "../../serverRequests/ServerRequests";
 import AddSiteModal from "../../components/AddSiteModal/AddSiteModal";
 import SitePicker from "./SitePicker";
+import { preferredSite, readPreferredSite, rememberPreferredSite } from "./sitePreference";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
 import "./Dashboard.css";
@@ -58,34 +59,48 @@ export default function Dashboard() {
 
   const basePath = `/${pathname.split("/")[1]}`.toLowerCase();
   const publicPage = ["/", "/pricing", "/privacy-policy", "/privacy"].includes(basePath);
-  const siteId = getCookie("site_id");
+  const siteId = getCookie("site_id") || "";
+  const accountName = getCookie("username");
   const billingPage = basePath === "/subscription";
   const loginKey = publicPage ? undefined : getCookie("login_key");
-  useEffect(() => {
-    closeMenu();
-    setSitePickerStep(loginKey && !siteId && basePath === "/setup" ? "select" : null);
-  }, [basePath, loginKey, pathname, search, siteId]);
-
   const [accountPlan, setAccountPlan] = useState(null);
   const [selectedSite, setSelectedSite] = useState(null);
-  const selectedSiteName = selectedSite?.id === siteId ? selectedSite?.name : "";
+  const [siteLoadError, setSiteLoadError] = useState(false);
+  const [siteLoadAttempt, setSiteLoadAttempt] = useState(0);
+  const siteReady = selectedSite?.loginKey === loginKey && selectedSite?.id === siteId;
+  const selectedSiteName = siteReady ? selectedSite.name : "";
 
   useEffect(() => {
-    if (!loginKey || !siteId) return;
-    if (selectedSite?.id === siteId) return;
+    closeMenu();
+  }, [pathname, search]);
 
+  useEffect(() => {
+    if (loginKey && siteReady && !siteId && basePath === "/setup") {
+      setSitePickerStep("select");
+    }
+  }, [basePath, loginKey, siteId, siteReady]);
+
+  useEffect(() => {
+    if (!loginKey || siteReady) return;
     let current = true;
+    setSiteLoadError(false);
     GET_AVAILABLE_SITES(loginKey).then(({ data }) => {
-      const site = data?.find(entry => String(entry._id) === siteId);
       if (!current) return;
-      if (!site) {
-        removeCookie("site_id");
+      if (!Array.isArray(data)) throw new Error("Invalid site list");
+
+      const site = preferredSite(data, siteId, readPreferredSite(accountName));
+      const id = site ? String(site._id) : "";
+      if (id !== siteId) {
         removeCookie("mirror_id");
+        if (id) setCookie("site_id", id);
+        else removeCookie("site_id");
       }
-      setSelectedSite({ id: siteId, name: site?.site_name || "" });
-    }).catch(() => {});
+      setSelectedSite({ loginKey, id, name: site?.site_name || "" });
+    }).catch(() => {
+      if (current) setSiteLoadError(true);
+    });
     return () => { current = false; };
-  }, [loginKey, removeCookie, selectedSite, siteId]);
+  }, [accountName, loginKey, removeCookie, setCookie, siteId, siteReady, siteLoadAttempt]);
 
   useEffect(() => {
     if (!loginKey) return;
@@ -101,7 +116,7 @@ export default function Dashboard() {
   }, [loginKey, billingPage]);
 
   if (publicPage) return <Outlet />;
-  if (loginKey && !siteId && basePath !== "/setup") return <Navigate to="/setup" replace />;
+  if (loginKey && siteReady && !siteId && basePath !== "/setup") return <Navigate to="/setup" replace />;
 
   const qrDetail = basePath === "/qr-codes" && pathname.replace(/\/$/, "").toLowerCase() !== basePath;
   const timelineUpload = basePath === "/addcontent" && new URLSearchParams(search).get("screen");
@@ -111,7 +126,7 @@ export default function Dashboard() {
   const renderLinks = links => links.map(([to, icon, label]) => (
     <Link key={to} to={to} onClick={event => {
       closeMenu();
-      if (to === "/setup" && loginKey && !siteId) {
+      if (to === "/setup" && loginKey && siteReady && !siteId) {
         event.preventDefault();
         setSitePickerStep("select");
       }
@@ -134,7 +149,7 @@ export default function Dashboard() {
           </button>
         )}
       </div>
-      <button type="button" className="ml-console-switch-site" aria-haspopup="dialog" disabled={!loginKey} onClick={() => {
+      <button type="button" className="ml-console-switch-site" aria-haspopup="dialog" disabled={!loginKey || !siteReady} onClick={() => {
         closeMenu();
         setSitePickerStep("select");
       }}>
@@ -184,13 +199,19 @@ export default function Dashboard() {
               removeCookie("mirror_id");
             }
             setCookie("site_id", id);
-            setSelectedSite({ id, name: site.site_name });
+            rememberPreferredSite(accountName, id);
+            setSelectedSite({ loginKey, id, name: site.site_name });
             setSitePickerStep(null);
             navigate("/setup");
           }} />
       )}
       {sitePickerStep === "add" && (
-        <AddSiteModal isOpen onClose={() => setSitePickerStep("select")} />
+        <AddSiteModal isOpen
+          onSiteAdded={() => {
+            setSitePickerStep(null);
+            setSelectedSite(null);
+          }}
+          onClose={() => setSitePickerStep(step => step === "add" ? "select" : step)} />
       )}
       <div className="min-w-0">
         <main className="ml-console-main">
@@ -206,7 +227,14 @@ export default function Dashboard() {
             <div className="ml-console-page-tabs" ref={setPageTabs} />
             <div className="ml-console-page-actions" ref={setPageActions} />
           </div>
-          <Outlet context={{ pageActions, pageTabs: mobileLayout ? null : pageTabs }} />
+          {loginKey && !siteReady ? (
+            siteLoadError ? (
+              <div role="alert" className="space-y-2 text-sm">
+                <p>Could not load your sites.</p>
+                <button type="button" className="underline" onClick={() => setSiteLoadAttempt(attempt => attempt + 1)}>Retry</button>
+              </div>
+            ) : <p role="status" className="text-sm">Loading sites…</p>
+          ) : <Outlet key={siteId} context={{ pageActions, pageTabs: mobileLayout ? null : pageTabs }} />}
         </main>
         <footer className="ml-console-footer"><span>ScreenPilot · Wireless display management</span><Link to="/subscription">Subscription details</Link><Link to="/privacy-policy">Privacy Policy</Link><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>
       </div>
