@@ -19,6 +19,8 @@ const paidTiers = [
 export default function PricingPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const confirmationDialog = useRef(null);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
   const [plans, setPlans] = useState([]);
@@ -120,7 +122,13 @@ export default function PricingPage() {
 
   useEffect(() => () => cleanupPopup(), []);
 
-  const startSubscription = async (selectedPlan) => {
+  useEffect(() => {
+    const dialog = confirmationDialog.current;
+    if (confirmation && !dialog.open) dialog.showModal();
+    if (!confirmation && dialog.open) dialog.close();
+  }, [confirmation]);
+
+  const startSubscription = async (selectedPlan, cancelCurrent) => {
     const loginKey = Cookies.get("login_key");
     if (!loginKey) {
       navigate("/login?next=/pricing");
@@ -133,9 +141,14 @@ export default function PricingPage() {
       const response = await fetchWithLoading(`${SERVER_URL}Billing`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ service: "create_subscription", login_key: loginKey, plan_id: selectedPlan.plan_id }),
+        body: JSON.stringify({ service: "create_subscription", login_key: loginKey, plan_id: selectedPlan.plan_id, cancel_current: cancelCurrent }),
       });
       const result = await response.json();
+      if (response.status === 409 && result.cancel_current) {
+        setConfirmation({ plan: selectedPlan, current: result.cancel_current, name: result.current_plan_name });
+        setLoading(false);
+        return;
+      }
       if (!response.ok) throw new Error(result.status_text || "Could not start autopay checkout.");
       if (!result.checkout_url) {
         cleanupPopup();
@@ -147,6 +160,7 @@ export default function PricingPage() {
         setMessage(result.status_text || "Your subscription is already set up.");
         return;
       }
+      if (cancelCurrent) setPlanActive(false);
       const checkout = new URL(result.checkout_url);
       if (checkout.protocol !== "https:" || !["rzp.io", "razorpay.com", "checkout.razorpay.com"].includes(checkout.host)) {
         throw new Error("Unexpected autopay checkout provider.");
@@ -175,7 +189,7 @@ export default function PricingPage() {
             if (details.plan) setCurrentPlan(details.plan);
             setPlanActive(true);
             setMessageType("success");
-            setMessage(`${selectedPlan.name} is active. Previous autopay (if any) has been cancelled.`);
+            setMessage(`${selectedPlan.name} is active.`);
             cleanupPopup();
             setLoading(false);
             return;
@@ -193,18 +207,41 @@ export default function PricingPage() {
       }, 5000);
     } catch (error) {
       cleanupPopup();
+      if (cancelCurrent) {
+        GET_SUBSCRIPTION_DETAILS(loginKey).then(details => {
+          setCurrentSubscription(details.subscription);
+          if (details.plan) setCurrentPlan(details.plan);
+          setPlanActive(Boolean(details.plan_active));
+        }).catch(() => {});
+      }
       setMessage(error.message || "Could not open autopay checkout.");
       setMessageType("error");
       setLoading(false);
     }
   };
 
-  const activePlanId = planActive ? (currentPlan?.plan_id || currentSubscription?.plan_id) : null;
-  const activePlanAmount = planActive ? Number(currentPlan?.amount ?? currentSubscription?.amount ?? 0) : 0;
+  const activePlanId = planActive ? (currentSubscription?.plan_id || currentPlan?.plan_id) : null;
   const displayedPlans = plans.length ? plans : paidTiers;
 
   return (
     <div className="ml-pricing-page">
+      <dialog ref={confirmationDialog} className="ml-plan-switch-dialog" aria-labelledby="ml-plan-switch-title"
+        onClose={() => setConfirmation(null)}>
+        {confirmation && (
+          <>
+            <h2 id="ml-plan-switch-title">Switch subscription</h2>
+            <p>Unsubscribe from {confirmation.name || "your current plan"} to continue with {confirmation.plan.name}. Your current plan ends immediately, and the new plan starts after setup is complete.</p>
+            <div>
+              <button type="button" className="ml-button ml-button-light" autoFocus onClick={() => setConfirmation(null)}>Keep current plan</button>
+              <button type="button" className="ml-button ml-button-dark" onClick={() => {
+                const { plan, current } = confirmation;
+                setConfirmation(null);
+                startSubscription(plan, current);
+              }}>Unsubscribe and continue</button>
+            </div>
+          </>
+        )}
+      </dialog>
       <header className="ml-price-nav">
         <Link className="ml-price-brand" to="/">
           <img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" />
@@ -301,12 +338,10 @@ export default function PricingPage() {
             const price = tier?.conversion;
             const amount = Number(price?.converted_amount ?? listedPlan.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
             const active = activePlanId === listedPlan.plan_id;
-            const isLowerPlan = Boolean(activePlanId && activePlanAmount > 0 && Number(listedPlan.amount || 0) < activePlanAmount);
-            const isUpgrade = Boolean(activePlanId && activePlanAmount > 0 && Number(listedPlan.amount || 0) > activePlanAmount);
             const featured = listedPlan.plan_id === BUSINESS_ID;
 
             return (
-              <section key={listedPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""} ${isLowerPlan ? "opacity-60" : ""}`} aria-labelledby={listedPlan.plan_id}>
+              <section key={listedPlan.plan_id} className={`ml-price-card ${featured ? "is-featured" : ""} ${active ? "is-active-plan" : ""}`} aria-labelledby={listedPlan.plan_id}>
                 <div className="ml-price-card-head">
                   <h2 id={listedPlan.plan_id}>{listedPlan.name}</h2>
                 </div>
@@ -328,8 +363,8 @@ export default function PricingPage() {
                 </ul>
                 {Cookies.get("login_key") ? (
                   <button className={`ml-subscribe-button ${active ? "is-current" : ""}`} type="button"
-                    disabled={plansLoading || accountLoading || isConverting || loading || active || isLowerPlan} onClick={() => startSubscription(listedPlan)}>
-                    {accountLoading ? <Skeleton width={120} /> : active ? "✓ Active Plan" : isLowerPlan ? "Lower plan unavailable" : !requiresCheckout ? "Activate free plan" : isUpgrade ? "Upgrade plan" : "Set up monthly autopay"}
+                    disabled={plansLoading || accountLoading || isConverting || loading || active} onClick={() => startSubscription(listedPlan)}>
+                    {accountLoading ? <Skeleton width={120} /> : active ? "✓ Active Plan" : !requiresCheckout ? "Activate free plan" : "Set up monthly autopay"}
                   </button>
                 ) : (
                   <Link className="ml-subscribe-button" to="/login?next=/pricing">

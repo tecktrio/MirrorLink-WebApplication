@@ -38,3 +38,5 @@
   .ml-subscription-details > div { min-height: 78px; }
   .ml-subscription-status { padding: 14px; }
 }
+
+.ml-subscription-upgrade { display: flex; justify-content: flex-end; margin-bottom: 12px; }

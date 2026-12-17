@@ -576,3 +576,15 @@
     padding: 0 19px;
   }
 }
+.ml-plan-switch-dialog {
+  width: min(460px, calc(100% - 32px));
+  border: 1px solid var(--theme-control-line);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+.ml-plan-switch-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.ml-plan-switch-dialog h2 { margin: 0 0 12px; font-size: 20px; }
+.ml-plan-switch-dialog p { color: var(--theme-muted); }
+.ml-plan-switch-dialog > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }

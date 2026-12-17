@@ -64,7 +64,7 @@ export default function SubscriptionPage() {
       <div className="ml-subscription-heading">
         <div className="ml-eyebrow"><span /> ACCOUNT &amp; BILLING</div>
         <h1>Subscription</h1>
-        <p>View your ScreenPilot account status, current plan and next renewal.</p>
+        <p>View your current plan and next renewal.</p>
       </div>
 
       {error ? <div className="ml-subscription-notice ml-subscription-error" role="alert">{error}</div> : null}
@@ -72,11 +72,9 @@ export default function SubscriptionPage() {
       {loading && <SkeletonRows label="Loading subscription" />}
       {!loading && !error && (
         <>
-          <article className={`ml-subscription-status ${active ? "is-active" : "is-inactive"}`}>
-            <span className="ml-subscription-status-icon" aria-hidden="true">{active ? "✓" : "!"}</span>
-            <div><span>ACCOUNT STATUS</span><strong>{active ? "Active" : (subscription.status ? subscription.status.replaceAll("_", " ") : "No active subscription")}</strong></div>
-            <Link to="/pricing">{active ? "Change or upgrade plan" : "View plans"} <span aria-hidden="true">→</span></Link>
-          </article>
+          <div className="ml-subscription-upgrade">
+            <Link className="ml-button ml-button-dark" to="/pricing">Upgrade</Link>
+          </div>
 
           <article className="ml-subscription-card">
             <div className="ml-subscription-card-head">
