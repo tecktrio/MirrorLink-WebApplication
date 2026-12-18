@@ -1,0 +1,23 @@
+.token-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+.token-preview .token-preview-number {
+  font-weight: var(--token-preview-weight) !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.token-preview-caption {
+  max-width: 94%;
+  margin-bottom: 1.125cqw;
+  font-size: 2.8125cqw;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

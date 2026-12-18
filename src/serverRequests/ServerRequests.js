@@ -53,15 +53,16 @@ function MAKE_LOGIN(username, password) {
 function AUTH_REQUEST(payload, { quiet = false } = {}) {
     const request = quiet ? fetch : fetchWithLoading;
     return request(ADMINISTRATOR_ROOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(async response => {
-            const contentType = response.headers.get('content-type') || '';
-            if (!contentType.includes('application/json')) {
-                throw new Error('The server returned an unexpected response. Please try again.');
-            }
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.status_text || 'Request failed');
-            return data;
-        });
+        .then(readAdministratorResponse);
+}
+async function readAdministratorResponse(response) {
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+        throw new Error('The server returned an unexpected response. Please try again.');
+    }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.status_text || 'Request failed');
+    return data;
 }
 export const UPDATE_SCREEN = (login_key, mirror_id) =>
     AUTH_REQUEST({ service: 'UpdateScreen', login_key, mirror_id }, { quiet: true });
@@ -80,6 +81,23 @@ export const DELETE_QR_FOLDER = (login_key, folder_id) =>
 export const GET_SITE_ANALYTICS = (login_key, site_id, period) =>
     AUTH_REQUEST({ service: 'GetSiteAnalytics', login_key, site_id, period }, { quiet: true });
 export const GET_TOKEN_SCREENS = (login_key, site_id) => AUTH_REQUEST({ service: 'GetTokenScreens', login_key, site_id });
+export const GET_TOKEN_SCREEN = (login_key, site_id, mirror_id) =>
+    AUTH_REQUEST({ service: 'GetTokenScreen', login_key, site_id, mirror_id });
+export const DELETE_TOKEN_SCREEN = (login_key, site_id, mirror_id) =>
+    AUTH_REQUEST({ service: 'DeleteTokenScreen', login_key, site_id, mirror_id });
+export const UPDATE_TOKEN_SCREEN = (login_key, site_id, mirror_id, settings, backgroundImage, removeBackground) => {
+    const body = new FormData();
+    body.append('service', 'UpdateTokenScreen');
+    body.append('login_key', login_key);
+    if (site_id) body.append('site_id', site_id);
+    body.append('mirror_id', mirror_id);
+    body.append('name', settings.name);
+    body.append('description', settings.description);
+    body.append('appearance', JSON.stringify(settings.appearance));
+    if (backgroundImage) body.append('background_image', backgroundImage);
+    if (removeBackground) body.append('remove_background', 'true');
+    return fetchWithLoading(ADMINISTRATOR_ROOT_URL, { method: 'POST', body }).then(readAdministratorResponse);
+};
 export const SAVE_TOKEN_TEMPLATE = (login_key, template) =>
     AUTH_REQUEST({ ...template, service: 'SaveTokenTemplate', login_key });
 export const ADD_TOKEN_SCREEN = (login_key, screen) =>

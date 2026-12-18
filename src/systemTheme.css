@@ -1,12 +1,12 @@
-/* Shared light palette. The media query below updates these tokens with the OS. */
+/* Shared light palette with dark overrides below. */
 :root {
   color-scheme: light;
   --theme-canvas: #f6f8f6;
   --theme-surface: #fff;
   --theme-hover: #eaf3ed;
   --theme-raised: #eff3f0;
-  --theme-line: #d7e1d9;
-  --theme-control-line: #7a8b80;
+  --theme-line: #e4e9e5;
+  --theme-control-line: #909992;
   --theme-accent-hover: #104f30;
   --theme-shadow: 0 1px 2px #142d1f0a, 0 8px 24px #142d1f06;
   --theme-danger: #a52424;
@@ -17,6 +17,7 @@
   --theme-muted: #4d5d54;
   --theme-text: #17221b;
   --theme-accent: #14643b;
+  --theme-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%234d5d54' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --theme-divider: var(--theme-line);
   --sp-accent: #17643d;
   --sp-canvas: var(--theme-canvas);
@@ -151,13 +152,14 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
   --theme-canvas: #101512;
   --theme-surface: #18201b;
   --theme-raised: #222c26;
-  --theme-line: #464d48;
-  --theme-control-line: #818c84;
+  --theme-line: #343a36;
+  --theme-control-line: #707a73;
   --theme-accent-hover: #1a5738;
   --theme-shadow: 0 8px 24px #0003;
   --theme-text: #f4f6f4;
   --theme-muted: #bbc9c0;
   --theme-accent: #80e4a0;
+  --theme-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23bbc9c0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --theme-divider: var(--theme-line);
   --theme-hover: #273a2e;
   --sp-accent: #17643d;
@@ -534,8 +536,8 @@ dialog.ml-drawer-panel::backdrop {
   --theme-surface: #000;
   --theme-raised: #141414;
   --theme-hover: #202020;
-  --theme-line: #484848;
-  --theme-control-line: #818181;
+  --theme-line: #303030;
+  --theme-control-line: #6d6d6d;
   --theme-divider: var(--theme-line);
   --sp-canvas: var(--theme-canvas);
   --sp-wash: var(--theme-raised);
@@ -688,4 +690,30 @@ dialog.ml-drawer-panel::backdrop {
 
 :where(:root[data-theme="dark"]) .ml-auth-page.ml-landing .ml-auth-card {
   border-color: var(--theme-line);
+}
+
+:root select:not([multiple], [size]:not([size="1"])) {
+  appearance: none;
+  padding-inline-end: var(--select-end-padding, 34px);
+  background-image: var(--theme-select-arrow);
+  background-position: calc(100% - var(--select-arrow-inset, 12px)) center;
+  background-repeat: no-repeat;
+  background-size: var(--select-arrow-size, 14px);
+}
+
+:root select:not([multiple], [size]:not([size="1"])):dir(rtl) {
+  background-position: var(--select-arrow-inset, 12px) center;
+}
+
+.time-picker-select {
+  --select-end-padding: 20px;
+  --select-arrow-inset: 6px;
+  --select-arrow-size: 11px;
+}
+
+@media (forced-colors: active) {
+  :root select:not([multiple], [size]:not([size="1"])) {
+    appearance: auto;
+    background-image: none;
+  }
 }

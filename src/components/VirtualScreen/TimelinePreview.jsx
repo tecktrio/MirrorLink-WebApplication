@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideoMedia } from "../../utils/mediaThumbnail";
+import Skeleton from "../Skeleton";
 
 function mediaSource(item) {
   return item?.preview_url || item?.content_url || (!isVideoMedia(item) && item?.thumbnail_url);
@@ -94,12 +95,14 @@ export default function TimelinePreview({ items, index, onSelect, defaultDuratio
   return (
     <>
       <div style={previewStyle} className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
-        {previewable ? (
+        {loading ? (
+          <div className="absolute inset-0"><Skeleton height="100%" label="Loading timeline preview" /></div>
+        ) : previewable ? (
           <PreviewClip key={`${index}:${item._id}:${mediaSource(item)}:${repeat}`}
             item={item} playing={playing && !suspended} duration={duration} onAdvance={advance} />
         ) : (
           <p className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
-            {loading ? "Loading the timeline…" : canPlay ? "Select a playable clip or press Play." : "This timeline has no playable clips."}
+            {canPlay ? "Select a playable clip or press Play." : "This timeline has no playable clips."}
           </p>
         )}
       </div>

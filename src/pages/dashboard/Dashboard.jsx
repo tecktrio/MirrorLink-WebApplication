@@ -9,6 +9,7 @@ import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
 import "./Dashboard.css";
 import ConsoleIcon from "../../components/ConsoleIcon";
+import { SkeletonRows } from "../../components/Skeleton";
 
 const sections = [
   ["/setup", "Home", "Site overview"],
@@ -118,10 +119,11 @@ export default function Dashboard() {
   if (publicPage) return <Outlet />;
   if (loginKey && siteReady && !siteId && basePath !== "/setup") return <Navigate to="/setup" replace />;
 
-  const qrDetail = basePath === "/qr-codes" && pathname.replace(/\/$/, "").toLowerCase() !== basePath;
+  const nestedSection = ["/qr-codes", "/tokens"].includes(basePath) &&
+    pathname.replace(/\/$/, "").toLowerCase() !== basePath;
   const timelineUpload = basePath === "/addcontent" && new URLSearchParams(search).get("screen");
   const rootPath = timelineUpload ? "/broadcasters" : parentSections[basePath] || basePath;
-  const nestedPage = rootPath !== basePath || qrDetail;
+  const nestedPage = rootPath !== basePath || nestedSection;
 
   const renderLinks = links => links.map(([to, icon, label]) => (
     <Link key={to} to={to} onClick={event => {
@@ -233,7 +235,7 @@ export default function Dashboard() {
                 <p>Could not load your sites.</p>
                 <button type="button" className="underline" onClick={() => setSiteLoadAttempt(attempt => attempt + 1)}>Retry</button>
               </div>
-            ) : <p role="status" className="text-sm">Loading sites…</p>
+            ) : <SkeletonRows label="Loading sites" />
           ) : <Outlet key={siteId} context={{ pageActions, pageTabs: mobileLayout ? null : pageTabs }} />}
         </main>
         <footer className="ml-console-footer"><span>ScreenPilot · Wireless display management</span><Link to="/subscription">Subscription details</Link><Link to="/privacy-policy">Privacy Policy</Link><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>

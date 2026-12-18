@@ -1,4 +1,4 @@
-import { LoadingMedia } from '../Skeleton'
+import { LoadingMedia, SkeletonRows } from '../Skeleton'
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CookieContext } from '../../Contexts/CookieContext'
@@ -198,7 +198,7 @@ export default function AddContentModal({
             <div ref={libraryScroll} onScroll={handleLibraryScroll} className="min-h-32 p-4 overflow-y-auto flex-1">
               <section>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
-                {loadingLibrary ? <p className="text-xs text-neutral-500">Loading library…</p> : filtered.length ? (
+                {loadingLibrary ? <SkeletonRows label="Loading library" /> : filtered.length ? (
                   <div className="grid sm:grid-cols-2 gap-3">
                     {filtered.slice(0, visibleCount).map(item => (
                       <label

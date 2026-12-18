@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { GET_AVAILABLE_SITES } from "../../serverRequests/ServerRequests";
+import { SkeletonRows } from "../../components/Skeleton";
 
 export default function SitePicker({ loginKey, selectedId, onSelect, onAdd, onClose }) {
   const dialog = useRef(null);
@@ -43,7 +44,7 @@ export default function SitePicker({ loginKey, selectedId, onSelect, onAdd, onCl
             Close
           </button>
         </header>
-        {loading && <p role="status" className="text-sm">Loading sites…</p>}
+        {loading && <SkeletonRows label="Loading sites" />}
         {error && (
           <div className="space-y-2 text-sm">
             <p role="alert">{error}</p>

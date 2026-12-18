@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Skeleton from "../../components/Skeleton";
 import { GET_SITE_ANALYTICS } from "../../serverRequests/ServerRequests";
 import "./SiteAnalytics.css";
 
@@ -147,7 +148,23 @@ export default function SiteAnalytics({ siteId, loginKey }) {
           <button type="button" disabled={loading} onClick={() => setRefresh(value => value + 1)}>Refresh</button>
         </div>
       </header>
-      {loading && <p role="status" className="site-analytics-note">Loading viewer requests…</p>}
+      {loading && (
+        <div role="status" aria-label="Loading viewer requests">
+          <div aria-hidden="true" className="space-y-3">
+            {!response && (
+              <div className="site-analytics-totals">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <div key={index} className="space-y-2">
+                    <Skeleton width="60%" height={13} />
+                    <Skeleton width="28%" height={28} />
+                  </div>
+                ))}
+              </div>
+            )}
+            {data ? <Skeleton width={104} height={10} /> : <Skeleton height={200} />}
+          </div>
+        </div>
+      )}
       {error && <p role="alert" className="site-analytics-note">{error}</p>}
       {response && <SummaryCards data={data} capacity={response.capacity} />}
       {data && (

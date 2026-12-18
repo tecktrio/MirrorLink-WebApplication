@@ -29,6 +29,7 @@ import UpdateContentpage from "./pages/updatecontentpage/UpdateContentpage";
 import ManageSites from "./pages/manage_sites/ManageSites";
 import ManageContents from "./pages/manage_contents/ManageContents";
 import TokensPage from "./pages/tokens/TokensPage";
+import TokenScreenPage from "./pages/tokens/TokenScreenPage";
 import ManageMirrors from "./pages/manage_mirrors/ManageMirrors";
 import ManageAccounts from "./pages/manage_accounts/ManageAccounts";
 import ManageClients from "./pages/manage_clients/ManageClients";
@@ -115,6 +116,7 @@ function App() {
                                 />
                                 <Route path="/broadcasters" element={<AccountRequired><ManageMirrors /></AccountRequired>} />
                                 <Route path="/tokens" element={<AccountRequired><TokensPage /></AccountRequired>} />
+                                <Route path="/tokens/:screenId" element={<AccountRequired><TokenScreenPage /></AccountRequired>} />
                                 <Route path="/qr-codes/:folderId?/:section?" element={<AccountRequired><QrCodes /></AccountRequired>} />
                                 <Route
                                   path="/manage_mirrors"

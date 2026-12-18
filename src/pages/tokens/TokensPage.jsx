@@ -1,26 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
+import { Link } from "react-router-dom";
+import NumberPreview, { tokenViewerBase } from "./TokenPreview";
+import { SkeletonRows } from "../../components/Skeleton";
 import {
   ADD_TOKEN_SCREEN, GET_TOKEN_SCREENS, SAVE_TOKEN_TEMPLATE, UPDATE_TOKEN_NUMBER,
 } from "../../serverRequests/ServerRequests";
 
 const maxNumber = 999999;
-const viewerBase = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
 const button = "min-h-10 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-semibold disabled:opacity-50";
 const primary = "min-h-10 rounded-lg bg-black px-3 text-xs font-semibold text-white disabled:opacity-50";
 const input = "block w-full min-w-0 rounded-lg border border-neutral-300 bg-white p-2 text-sm";
 const panel = "rounded-lg border border-neutral-200 bg-white p-4";
-
-function NumberPreview({ template, number }) {
-  const text = String(number);
-  const size = Math.min(template.size, 94 / Math.max(1, text.length * 0.64));
-  return (
-    <div aria-label={`Token preview ${number}`} className="grid aspect-video place-items-center overflow-hidden"
-      style={{ containerType: "inline-size", background: template.background, color: template.foreground }}>
-      <span style={{ fontSize: `${size * 0.5625}cqw`, fontWeight: template.weight, lineHeight: 1 }}>{text}</span>
-    </div>
-  );
-}
 
 function TemplateFields({ onSave, onCancel, busy }) {
   const [template, setTemplate] = useState({
@@ -64,16 +55,19 @@ function TemplateFields({ onSave, onCancel, busy }) {
 function TokenControls({ screen, onUpdate, busy }) {
   const [draft, setDraft] = useState(null);
   const number = screen.display.number;
+  const settingsUrl = `/tokens/${encodeURIComponent(screen.id)}`;
   return (
     <article id={`token-${screen.id}`} className={`${panel} space-y-3`}>
       <div className="space-y-1">
-        <h2 className="break-words font-bold">{screen.name}</h2>
+        <h2 className="break-words font-bold"><Link className="hover:underline" to={settingsUrl}>{screen.name}</Link></h2>
         {screen.description && <p className="break-words text-xs text-neutral-600">{screen.description}</p>}
         <p className="text-xs text-neutral-600">{screen.display.template.name} · {screen.is_active ? "Active" : "Inactive"}</p>
       </div>
-      <NumberPreview template={screen.display.template} number={number} />
+      <Link className="block" aria-label={`Customize ${screen.name}`} to={settingsUrl}>
+        <NumberPreview template={screen.display.template} number={number} />
+      </Link>
       <a className="text-xs font-semibold underline" target="_blank" rel="noreferrer"
-        href={`${viewerBase}?mirror_id=${encodeURIComponent(screen.id)}`}>Open viewer</a>
+        href={`${tokenViewerBase}?mirror_id=${encodeURIComponent(screen.id)}`}>Open viewer</a>
       <div className="flex flex-wrap gap-2" aria-label={`Number controls for ${screen.name}`}>
         <button type="button" className={button} disabled={busy || number === 0}
           onClick={() => onUpdate("decrease")}>Decrease</button>
@@ -180,7 +174,7 @@ export default function TokensPage() {
         <button type="button" className={primary} onClick={start} disabled={busy || loading || !templates.length}>New token screen</button>
       </header>
       {error && !step && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {loading && <p role="status" className="text-sm">Loading token screens…</p>}
+      {loading && <SkeletonRows label="Loading token screens" />}
       {!loading && !error && !screens.length && <p className="text-sm text-neutral-600">No token screens at this site.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {screens.map(screen => (

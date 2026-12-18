@@ -22,7 +22,7 @@ test('shows the analytics loading state immediately for a selected site', () => 
   mountSetup('one')
   expect(screen.getByRole('heading', { level: 1, name: 'Site overview' })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Viewer requests' })).toBeTruthy()
-  expect(screen.getByText('Loading viewer requests…')).toBeTruthy()
+  expect(screen.getByRole('status', { name: 'Loading viewer requests' })).toBeTruthy()
   expect(screen.queryByText('Configured Sites')).toBeNull()
   expect(screen.queryByText('Total Displays')).toBeNull()
 })

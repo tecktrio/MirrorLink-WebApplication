@@ -50,7 +50,7 @@ export default function Time24Input({ value = '00:00', onChange, label, classNam
           <select
             value={currentHour}
             onChange={handleHourChange}
-            className="w-full bg-transparent text-center font-mono font-bold text-xs text-black outline-none cursor-pointer py-1"
+            className="time-picker-select w-full bg-transparent text-center font-mono font-bold text-xs text-black outline-none cursor-pointer py-1"
             title="Hour (00 - 23)"
           >
             {Array.from({ length: 24 }).map((_, i) => (
@@ -69,7 +69,7 @@ export default function Time24Input({ value = '00:00', onChange, label, classNam
           <select
             value={currentMinute}
             onChange={handleMinuteChange}
-            className="w-full bg-transparent text-center font-mono font-bold text-xs text-black outline-none cursor-pointer py-1"
+            className="time-picker-select w-full bg-transparent text-center font-mono font-bold text-xs text-black outline-none cursor-pointer py-1"
             title="Minute (00 - 59)"
           >
             {Array.from({ length: 60 }).map((_, i) => (
