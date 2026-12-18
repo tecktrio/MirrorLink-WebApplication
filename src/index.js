@@ -27,6 +27,17 @@ if (qrPath) {
     document.head.append(script)
   }
   import('./DashboardEntry')
-    .then(({ mountDashboard }) => mountDashboard(root))
+    .then(({ mountDashboard }) => {
+      mountDashboard(root)
+
+      const widgetToken = process.env.REACT_APP_SERVUNIO_WIDGET_TOKEN?.trim()
+      if (!widgetToken || document.querySelector('script[src="https://servunio.com/widget/servunio-widget.js"]')) return
+
+      const widget = document.createElement('script')
+      widget.src = 'https://servunio.com/widget/servunio-widget.js'
+      widget.dataset.token = widgetToken
+      widget.async = true
+      document.body.appendChild(widget)
+    })
     .catch(showStartupError)
 }
