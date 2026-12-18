@@ -90,9 +90,6 @@ function PreviewClip({ item, playing, duration, onAdvance, getVideoPreview }) {
   return isVideo ? (
     <video ref={video} src={videoSrc} poster={item.thumbnail_url} preload="metadata" muted playsInline className={mediaClass}
       aria-label={item.content_title || "Timeline video"} onEnded={onAdvance}
-      onTimeUpdate={event => {
-        if (playing && event.currentTarget.currentTime >= duration) onAdvance();
-      }}
       onError={handleMediaError} />
   ) : (
     <img src={source} alt={item.content_title || "Timeline image"} className={mediaClass}

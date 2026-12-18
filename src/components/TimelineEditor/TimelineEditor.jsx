@@ -153,7 +153,7 @@ export default function TimelineEditor({
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2">
               {isVideoMedia(selectedClip) ? (
                 <span className="text-xs text-neutral-600">
-                  Duration: {Number(selectedClip.duration) > 0 ? `${selectedClip.duration}s` : 'Auto'}
+                  Duration: Full video
                 </span>
               ) : (
                 <div role="group" aria-label="Clip duration" className="inline-flex items-center gap-1 text-xs">
@@ -322,7 +322,7 @@ export default function TimelineEditor({
                         )}
                         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/75 px-1.5 py-0.5 text-[10px] text-white pointer-events-none">
                           <span className="min-w-0 flex-1 truncate">{clip.content_title || `Clip ${index + 1}`}</span>
-                          <span className="shrink-0 font-mono">{Number(clip.duration) || Number(defaultDuration) || 5}s</span>
+                          {!isVideo && <span className="shrink-0 font-mono">{Number(clip.duration) || Number(defaultDuration) || 5}s</span>}
                         </div>
                       </button>
 

@@ -37,15 +37,23 @@ test("uses a thumbnail for a paused video and plays the lightweight copy", async
   const pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   const getVideoPreview = jest.fn().mockResolvedValue({ state: "ready", url: "/lightweight.mp4" });
   const video = { _id: "video", content_title: "Training film", content_format: "mp4",
-    preview_url: "/full.mp4", thumbnail_url: "/frame.jpg" };
+    preview_url: "/full.mp4", thumbnail_url: "/frame.jpg", duration: 5 };
+  const onSelect = jest.fn();
   try {
-    const { container } = render(<TimelinePreview items={[video]} index={0} onSelect={() => {}}
+    const { container } = render(<TimelinePreview items={[video, items[0]]} index={0} onSelect={onSelect}
       defaultDuration={5} getVideoPreview={getVideoPreview} />);
     expect(screen.getByAltText("Training film").getAttribute("src")).toBe("/frame.jpg");
     expect(container.querySelector("video")).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })));
     expect(getVideoPreview).toHaveBeenCalledWith("video");
-    expect(container.querySelector("video").getAttribute("src")).toBe("/lightweight.mp4");
+    const player = container.querySelector("video");
+    expect(player.getAttribute("src")).toBe("/lightweight.mp4");
+    onSelect.mockClear();
+    player.currentTime = 6;
+    fireEvent.timeUpdate(player);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.ended(player);
+    expect(onSelect).toHaveBeenCalledWith(1);
   } finally {
     play.mockRestore();
     pause.mockRestore();
