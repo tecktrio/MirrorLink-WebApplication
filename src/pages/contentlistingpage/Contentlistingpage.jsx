@@ -1,8 +1,9 @@
 import Skeleton from '../../components/Skeleton'
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   GET_AVAILABLE_CONTENTS_ON_SITE,
+  GET_EDITOR_VIDEO_PREVIEW,
   REMOVE_CONTENT_FROM_MIRROR,
   UPDATE_MIRROR_PLAYLIST_ORDER,
   GET_MIRROR_LIVE_STATUS,
@@ -102,6 +103,11 @@ export default function Contentlistingpage() {
   const [message, setMessage] = useState('')
   const [copiedUrl, setCopiedUrl] = useState(false)
   const { getCookie, removeCookie } = useContext(CookieContext)
+  const previewLoginKey = getCookie('login_key')
+  const getVideoPreview = useCallback(
+    contentId => GET_EDITOR_VIDEO_PREVIEW(previewLoginKey, contentId),
+    [previewLoginKey]
+  )
   const navigate = useNavigate()
   const [isModalOpen, setIsModalOpen] = useState(Boolean(returnToTimeline))
   const [params] = useSearchParams()
@@ -600,7 +606,7 @@ export default function Contentlistingpage() {
       {mirror_id && pageActions && createPortal(
         <ScreenUpdate key={mirror_id} mirrorId={mirror_id} loginKey={getCookie('login_key')} disabled={loading}>
           <FullscreenTimelinePreview items={filteredList} index={resolvedIndex} defaultDuration={photoSpeed}
-            loading={loading} open={previewOpen} onOpenChange={setPreviewOpen} />
+            loading={loading} open={previewOpen} onOpenChange={setPreviewOpen} getVideoPreview={getVideoPreview} />
         </ScreenUpdate>,
         pageActions
       )}
@@ -674,7 +680,7 @@ export default function Contentlistingpage() {
               <div className="mx-auto w-full min-w-0 max-w-4xl">
                 {mirror_id && <LiveVirtualScreen key={mirror_id} mirror={liveStatus} suspended={previewOpen}
                   items={filteredList} index={resolvedIndex} onSelect={setEditorIndex}
-                  defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} />}
+                  defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} getVideoPreview={getVideoPreview} />}
               </div>
 
               <div className="w-full min-w-0 space-y-2">

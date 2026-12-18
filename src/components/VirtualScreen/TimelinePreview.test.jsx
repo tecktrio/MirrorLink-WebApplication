@@ -31,3 +31,23 @@ test("pausing preserves the selected slide and elapsed time, then skips disabled
     jest.useRealTimers();
   }
 });
+
+test("uses a thumbnail for a paused video and plays the lightweight copy", async () => {
+  const play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const getVideoPreview = jest.fn().mockResolvedValue({ state: "ready", url: "/lightweight.mp4" });
+  const video = { _id: "video", content_title: "Training film", content_format: "mp4",
+    preview_url: "/full.mp4", thumbnail_url: "/frame.jpg" };
+  try {
+    const { container } = render(<TimelinePreview items={[video]} index={0} onSelect={() => {}}
+      defaultDuration={5} getVideoPreview={getVideoPreview} />);
+    expect(screen.getByAltText("Training film").getAttribute("src")).toBe("/frame.jpg");
+    expect(container.querySelector("video")).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })));
+    expect(getVideoPreview).toHaveBeenCalledWith("video");
+    expect(container.querySelector("video").getAttribute("src")).toBe("/lightweight.mp4");
+  } finally {
+    play.mockRestore();
+    pause.mockRestore();
+  }
+});

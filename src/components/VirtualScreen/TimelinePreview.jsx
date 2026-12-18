@@ -6,12 +6,52 @@ function mediaSource(item) {
   return item?.preview_url || item?.content_url || (!isVideoMedia(item) && item?.thumbnail_url);
 }
 
-function PreviewClip({ item, playing, duration, onAdvance }) {
+function PreviewClip({ item, playing, duration, onAdvance, getVideoPreview }) {
   const video = useRef(null);
   const elapsed = useRef(0);
   const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(playing);
+  const [useOriginal, setUseOriginal] = useState(false);
+  const [videoPreview, setVideoPreview] = useState(null);
   const isVideo = isVideoMedia(item);
-  const source = mediaSource(item);
+  const original = mediaSource(item);
+  const waiting = isVideo && getVideoPreview && item._id && !videoPreview;
+  const source = useOriginal ? original : isVideo
+    ? (videoPreview?.url || (waiting ? null : original))
+    : (item.thumbnail_url || original);
+  const videoSrc = isVideo && started ? source : null;
+  const handleMediaError = () => {
+    if (source !== original && original) setUseOriginal(true);
+    else setFailed(true);
+  };
+
+  useEffect(() => {
+    if (!isVideo || !getVideoPreview || !item._id) return;
+    let active = true;
+    let timer;
+    const poll = async () => {
+      try {
+        const result = await getVideoPreview(item._id);
+        if (!active) return;
+        if (result.state === "preparing" || result.state === "waiting") {
+          timer = setTimeout(poll, 2000);
+        } else {
+          setVideoPreview(result);
+        }
+      } catch {
+        if (active) setVideoPreview({ state: "unavailable" });
+      }
+    };
+    poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isVideo, getVideoPreview, item._id]);
+
+  useEffect(() => {
+    if (playing) setStarted(true);
+  }, [playing]);
 
   useEffect(() => {
     if (!playing || (isVideo && !failed)) return;
@@ -30,7 +70,7 @@ function PreviewClip({ item, playing, duration, onAdvance }) {
       if (error.name !== "AbortError") setFailed(true);
     });
     else element.pause();
-  }, [playing]);
+  }, [playing, videoSrc]);
 
   if (failed) {
     return <p role="status" className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
@@ -39,16 +79,24 @@ function PreviewClip({ item, playing, duration, onAdvance }) {
   }
 
   const mediaClass = "absolute inset-0 h-full w-full object-contain";
+  if (isVideo && !videoSrc) {
+    return (
+      <div className="absolute inset-0" aria-busy={Boolean(playing && waiting)}>
+        {item.thumbnail_url && <img src={item.thumbnail_url} alt={item.content_title || "Video thumbnail"} className={mediaClass} />}
+        {playing && waiting && <div className="absolute inset-x-3 bottom-3"><Skeleton width={125} height={12} label="Preparing lightweight video preview" /></div>}
+      </div>
+    );
+  }
   return isVideo ? (
-    <video ref={video} src={source} muted playsInline className={mediaClass}
+    <video ref={video} src={videoSrc} poster={item.thumbnail_url} preload="metadata" muted playsInline className={mediaClass}
       aria-label={item.content_title || "Timeline video"} onEnded={onAdvance}
       onTimeUpdate={event => {
         if (playing && event.currentTarget.currentTime >= duration) onAdvance();
       }}
-      onError={() => setFailed(true)} />
+      onError={handleMediaError} />
   ) : (
     <img src={source} alt={item.content_title || "Timeline image"} className={mediaClass}
-      onError={() => setFailed(true)} />
+      onError={handleMediaError} />
   );
 }
 
@@ -64,7 +112,7 @@ function nextPlayableIndex(items, index, startOffset) {
   return -1;
 }
 
-export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading, previewStyle, autoPlay = false, suspended = false }) {
+export default function TimelinePreview({ items, index, onSelect, defaultDuration, loading, previewStyle, autoPlay = false, suspended = false, getVideoPreview }) {
   const [playing, setPlaying] = useState(autoPlay);
   const [repeat, setRepeat] = useState(0);
   const item = items[index];
@@ -99,7 +147,7 @@ export default function TimelinePreview({ items, index, onSelect, defaultDuratio
           <div className="absolute inset-0"><Skeleton height="100%" label="Loading timeline preview" /></div>
         ) : previewable ? (
           <PreviewClip key={`${index}:${item._id}:${mediaSource(item)}:${repeat}`}
-            item={item} playing={playing && !suspended} duration={duration} onAdvance={advance} />
+            item={item} playing={playing && !suspended} duration={duration} onAdvance={advance} getVideoPreview={getVideoPreview} />
         ) : (
           <p className="absolute inset-0 grid place-items-center p-3 text-center text-sm text-neutral-300">
             {canPlay ? "Select a playable clip or press Play." : "This timeline has no playable clips."}

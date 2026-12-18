@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import TimelinePreview from "./TimelinePreview";
 
-export default function LiveVirtualScreen({ mirror, items, index, onSelect, defaultDuration, timeslotId, loading, suspended }) {
+export default function LiveVirtualScreen({ mirror, items, index, onSelect, defaultDuration, timeslotId, loading, suspended, getVideoPreview }) {
   const width = Number(mirror?.mirror_width);
   const height = Number(mirror?.mirror_height);
   const aspect = Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0
@@ -17,13 +17,13 @@ export default function LiveVirtualScreen({ mirror, items, index, onSelect, defa
     <section aria-label="Timeline editor preview" className="rounded-xl border border-neutral-200 bg-white p-2 text-black sm:p-3">
       <div className="flex min-w-0 flex-col gap-2">
         <TimelinePreview key={timeslotId} items={items} index={index} onSelect={onSelect}
-          defaultDuration={defaultDuration} loading={loading} previewStyle={previewStyle} suspended={suspended} />
+          defaultDuration={defaultDuration} loading={loading} previewStyle={previewStyle} suspended={suspended} getVideoPreview={getVideoPreview} />
       </div>
     </section>
   );
 }
 
-export function FullscreenTimelinePreview({ items, index, defaultDuration, loading, open, onOpenChange }) {
+export function FullscreenTimelinePreview({ items, index, defaultDuration, loading, open, onOpenChange, getVideoPreview }) {
   const dialog = useRef(null);
   const [previewIndex, setPreviewIndex] = useState(0);
 
@@ -65,7 +65,7 @@ export function FullscreenTimelinePreview({ items, index, defaultDuration, loadi
               Close preview
             </button>
             <TimelinePreview items={items} index={previewIndex} onSelect={setPreviewIndex}
-              defaultDuration={defaultDuration} loading={loading} autoPlay />
+              defaultDuration={defaultDuration} loading={loading} autoPlay getVideoPreview={getVideoPreview} />
           </div>
         )}
       </dialog>

@@ -303,7 +303,7 @@ export default function TimelineEditor({
                             <LoadingMedia
                               src={getMediaThumbnailUrl(clip)}
                               alt=""
-                              loading="eager"
+                              loading="lazy"
                               decoding="async"
                               className="w-full h-full object-cover pointer-events-none"
                               draggable={false}
