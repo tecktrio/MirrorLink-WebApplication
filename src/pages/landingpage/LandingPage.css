@@ -1176,3 +1176,65 @@ html {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.ml-freestreamer {
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(28px, 4vw, 48px);
+  border-top: 1px solid var(--ml-line);
+}
+
+.ml-freestreamer .ml-section-head h2 {
+  margin: 0;
+}
+
+.ml-freestreamer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.ml-freestreamer-channel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--ml-line);
+  border-radius: 12px;
+}
+
+.ml-freestreamer-channel h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ml-freestreamer-channel .ml-text-link {
+  display: inline-flex;
+}
+
+.ml-freestreamer-channel details {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.ml-freestreamer-channel summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.ml-freestreamer-channel textarea {
+  display: block;
+  width: 100%;
+  margin-block: 12px;
+  padding: 8px;
+  border: 1px solid var(--ml-line);
+  border-radius: 6px;
+  background: var(--ml-control-bg);
+  color: var(--ml-copy);
+  font: 12px/1.5 monospace;
+  resize: vertical;
+}
+
+.ml-freestreamer-channel [role="status"]:not(:empty) {
+  margin: 8px 0 0;
+  color: var(--ml-muted);
+}

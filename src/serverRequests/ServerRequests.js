@@ -64,6 +64,12 @@ async function readAdministratorResponse(response) {
     if (!response.ok) throw new Error(data.status_text || 'Request failed');
     return data;
 }
+export async function GET_FREESTREAMER_CATEGORIES(signal) {
+    const response = await fetch(SERVER_URL + 'FreeStreamer/categories', { signal });
+    if (!response.ok) throw new Error('Could not load FreeStreamer channels');
+    const data = await response.json();
+    return data.categories;
+}
 export const UPDATE_SCREEN = (login_key, mirror_id) =>
     AUTH_REQUEST({ service: 'UpdateScreen', login_key, mirror_id }, { quiet: true });
 export const GET_SCREEN_UPDATE_STATUS = (login_key, mirror_id) =>

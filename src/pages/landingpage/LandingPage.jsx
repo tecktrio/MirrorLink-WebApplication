@@ -7,6 +7,7 @@ import { capabilities } from "./capabilities";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
+import { GET_FREESTREAMER_CATEGORIES } from "../../serverRequests/ServerRequests";
 
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
 const liveScreenUrl = "https://screen.bigburry.com?mirror_id=6b015e6b4a848008d26ee739";
@@ -106,6 +107,73 @@ function HeroVideo() {
         />
       )}
     </div>
+  );
+}
+
+function FreeStreamerChannel({ viewer_url: url, name }) {
+  const escapeAttribute = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const embed = `<iframe src="${escapeAttribute(url)}" title="${escapeAttribute(name)} live background" allow="autoplay" tabindex="-1" style="width:100%;height:100%;border:0;pointer-events:none"></iframe>`;
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyEmbed() {
+    try {
+      await navigator.clipboard.writeText(embed);
+      setCopyStatus("Embed code copied.");
+    } catch {
+      setCopyStatus("Select the code below to copy it manually.");
+    }
+  }
+
+  return (
+    <article className="ml-freestreamer-channel">
+      <h3>{name}</h3>
+      <a className="ml-text-link" href={url} target="_blank" rel="noreferrer" aria-label={`Open ${name} viewer`}>
+        Open viewer <Arrow diagonal />
+      </a>
+      <details>
+        <summary>Embed code</summary>
+        <textarea
+          aria-label={`${name} embed code`}
+          value={embed}
+          rows={4}
+          readOnly
+          onFocus={(event) => event.target.select()}
+        />
+        <button className="ml-button ml-button-light" type="button" onClick={copyEmbed}>Copy embed code</button>
+        <p role="status">{copyStatus}</p>
+      </details>
+    </article>
+  );
+}
+
+function FreeStreamer() {
+  const [channels, setChannels] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    GET_FREESTREAMER_CATEGORIES(controller.signal).then(setChannels).catch(() => {
+      if (!controller.signal.aborted) setLoadFailed(true);
+    });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section className="ml-freestreamer" id="freestreamer" aria-labelledby="freestreamer-heading">
+      <div className="ml-section-head">
+        <h2 id="freestreamer-heading">FreeStreamer</h2>
+        <p>Use a free live channel as a muted website background. Open a channel in the ScreenPilot Viewer or embed it on your site. No account required.</p>
+      </div>
+      {channels?.length ? (
+        <div className="ml-freestreamer-grid">
+          {channels.map((channel) => <FreeStreamerChannel key={channel.slug} {...channel} />)}
+        </div>
+      ) : (
+        <p role="status">
+          {loadFailed ? "Channels could not be loaded." : channels ? "No public channels are available yet." : "Loading channels…"}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -297,6 +365,7 @@ export default function LandingPage() {
               </article>
             ))}
           </div>
+          <FreeStreamer />
         </section>
 
         <section className="ml-stories" id="client-stories" aria-label="Client stories">
@@ -405,7 +474,7 @@ export default function LandingPage() {
         <section className="ml-final-cta"><div><h2>Let's get your screens<br />connected.</h2></div><div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try on your screen <Arrow diagonal /></a></div></section>
       </main>
 
-      <footer className="ml-footer"><a className="ml-brand" href="#top"><LoadingMedia src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
+      <footer className="ml-footer"><a className="ml-brand" href="#top"><LoadingMedia src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><a href="#freestreamer">FreeStreamer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
     </div>
   );
 }
