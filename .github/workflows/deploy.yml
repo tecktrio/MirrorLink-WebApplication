@@ -1,0 +1,47 @@
+name: Deploy WebApplication to EC2
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: Production
+
+    steps:
+      - name: Pull, rebuild, and restart WebApplication on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          APP_DIR: ${{ vars.APP_DIR }}
+          REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://screenpilot.bigburry.com/api' }}
+          REACT_APP_VIEWER_URL: ${{ vars.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
+            set -e
+            REPO_DIR="${APP_DIR:-\$HOME/mirrorlink/MirrorLink-WebApplication}"
+
+            cd "\$REPO_DIR"
+            git pull origin master
+
+            docker build -t mirrorlink-webapplication \
+              --build-arg REACT_APP_API_URL="${REACT_APP_API_URL}" \
+              --build-arg REACT_APP_VIEWER_URL="${REACT_APP_VIEWER_URL}" \
+              .
+
+            docker rm -f webapplication || true
+            docker run -d --name webapplication --restart unless-stopped \
+              -p 127.0.0.1:4000:80 \
+              mirrorlink-webapplication
+
+            docker image prune -f
+          EOF
+          rm -f ~/.ssh/deploy_key

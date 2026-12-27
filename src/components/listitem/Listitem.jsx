@@ -34,6 +34,9 @@ export default function Listitem({
   owner = "me",
   dateModified = "—",
   displayMode = "tableRow", // "tableRow" (Google Drive row) or "card"
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }) {
   const navigate = useNavigate();
 
@@ -119,12 +122,25 @@ export default function Listitem({
       onClick={handleCardClick}
       className={`group w-full flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-100 hover:bg-neutral-50/90 transition-colors select-none ${
         goto || onOpen ? 'cursor-pointer' : ''
-      } ${isDragging ? 'opacity-30 bg-neutral-100' : ''} ${
+      } ${selected ? 'bg-neutral-100/80' : ''} ${isDragging ? 'opacity-30 bg-neutral-100' : ''} ${
         isDragOver ? 'bg-neutral-100 border-b-2 border-black' : ''
       }`}
     >
       {/* Column 1: Name, Drag handle, Order, Icon & Subtitle */}
       <div className="flex items-center gap-3 min-w-0 flex-1 pr-4">
+        {selectable && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={(e) => {
+              e.stopPropagation();
+              onToggleSelect && onToggleSelect();
+            }}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Select ${title || 'item'}`}
+            className="w-4 h-4 rounded border-neutral-300 text-black focus:ring-black cursor-pointer shrink-0"
+          />
+        )}
         {/* Drag handle */}
         {isDraggable && (
           <div
