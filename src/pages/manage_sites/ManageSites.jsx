@@ -69,8 +69,8 @@ export default function ManageSites() {
       {/* Top Header */}
       <div className='bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
         <div>
-          <h2 className='text-xl font-bold text-slate-800 tracking-tight'>Manage Sites</h2>
-          <p className='text-xs text-slate-500 mt-1'>
+          <h2 className='text-xl font-bold text-slate-800 text-balance'>Manage Sites</h2>
+          <p className='text-xs text-slate-500 mt-1 text-pretty'>
             Organize mirror screens and media distributions by location or branch
           </p>
         </div>
@@ -93,7 +93,7 @@ export default function ManageSites() {
       {/* Search & Stats Filter */}
       <div className='flex items-stretch sm:items-center justify-between gap-4 flex-col sm:flex-row'>
         <SearchBar data={sitelist} setSearch={setFilteredList} placeholder='Search sites by name or description...' />
-        <span className='text-xs font-semibold text-slate-500 shrink-0'>
+        <span className='text-xs font-semibold text-slate-500 shrink-0 tabular-nums'>
           {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {sitelist.length} sites</>}
         </span>
       </div>
@@ -102,13 +102,13 @@ export default function ManageSites() {
       <div>
         {loading ? <SkeletonRows /> : filteredList.length === 0 ? (
           <div className='p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center'>
-            <div className='w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
-              <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+            <div className='size-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
+              <svg className='size-6' aria-hidden='true' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                 <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' />
               </svg>
             </div>
-            <h4 className='text-sm font-bold text-black mb-1'>No Sites Found</h4>
-            <p className='text-xs text-neutral-500 max-w-sm mb-4'>
+            <h4 className='text-sm font-bold text-black mb-1 text-balance'>No Sites Found</h4>
+            <p className='text-xs text-neutral-500 max-w-sm mb-4 text-pretty'>
               {sitelist.length === 0 ? "You have not added any site yet." : "No site matches your search keyword."}
             </p>
             {sitelist.length === 0 && (

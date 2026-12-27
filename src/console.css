@@ -28,7 +28,6 @@
 .ml-console-open-menu { display: none; }
 .ml-console-menu-button:hover { background: var(--theme-hover); }
 .ml-console-sidebar {
-  height: 100vh;
   height: 100dvh;
   max-height: none;
   margin: 0;

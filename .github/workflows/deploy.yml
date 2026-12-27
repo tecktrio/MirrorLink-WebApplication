@@ -30,7 +30,9 @@ jobs:
             REPO_DIR="${APP_DIR:-\$HOME/mirrorlink/MirrorLink-WebApplication}"
 
             cd "\$REPO_DIR"
-            git pull origin master
+            git fetch origin master
+            git reset --hard origin/master
+            git clean -fd -e .env
 
             docker build -t mirrorlink-webapplication \
               --build-arg REACT_APP_API_URL="${REACT_APP_API_URL}" \

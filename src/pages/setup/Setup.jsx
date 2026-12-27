@@ -13,7 +13,7 @@ export default function Setup() {
 
   return (
     <div className="space-y-4">
-      <h1 className="site-overview-heading text-xl">Site overview</h1>
+      <h1 className="site-overview-heading text-xl text-balance">Site overview</h1>
       <SiteAnalytics key={siteId} siteId={siteId} loginKey={loginKey} />
     </div>
   );

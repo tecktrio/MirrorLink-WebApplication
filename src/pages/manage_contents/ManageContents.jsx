@@ -93,21 +93,21 @@ export default function ManageContents() {
       {/* Top Header */}
       <div className='bg-white p-4 sm:p-6 rounded-2xl border border-neutral-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
         <div>
-          <h2 className='text-xl font-bold text-black tracking-tight'>Manage Contents</h2>
-          <p className='text-xs text-neutral-500 mt-1'>
+          <h2 className='text-xl font-bold text-black text-balance'>Manage Contents</h2>
+          <p className='text-xs text-neutral-500 mt-1 text-pretty'>
             Manage your shared video, image, and menu library.
           </p>
         </div>
       </div>
 
-      <div className='bg-white border rounded-2xl p-2 flex flex-wrap gap-2'>{[['all','All media'],['videos','Videos'],['images','Images'],['menus','Menus']].map(([id,label])=><button key={id} aria-pressed={tab === id} onClick={()=>{setTab(id);setQuery('')}} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab===id?'bg-black text-white':'hover:bg-neutral-100'}`}>{label}</button>)}</div>
+      <div className='bg-white border rounded-2xl p-2 flex flex-wrap gap-2'>{[['all','All media'],['videos','Videos'],['images','Images'],['menus','Menus']].map(([id,label])=><button type='button' key={id} aria-pressed={tab === id} onClick={()=>{setTab(id);setQuery('')}} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab===id?'bg-black text-white':'hover:bg-neutral-100'}`}>{label}</button>)}</div>
       {tab === 'menus' ? <ManageMenus embedded /> : <>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <h3 className='text-lg font-bold'>{tab === 'all' ? 'All media' : tab === 'videos' ? 'Videos' : 'Images'}</h3>
+        <h3 className='text-lg font-bold text-balance'>{tab === 'all' ? 'All media' : tab === 'videos' ? 'Videos' : 'Images'}</h3>
         <div className='flex flex-wrap items-center gap-2'>
           {selectedIds.length > 0 && (
             <>
-              <span className='text-xs font-semibold text-neutral-600 px-2'>
+              <span className='text-xs font-semibold text-neutral-600 px-2 tabular-nums'>
                 {selectedIds.length} selected
               </span>
               <button

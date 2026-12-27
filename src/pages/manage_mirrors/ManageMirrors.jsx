@@ -100,7 +100,7 @@ function AllBroadcasters({ siteId }) {
         </div>
       )}
 
-      <div className='text-xs font-semibold text-slate-500'>
+      <div className='text-xs font-semibold text-slate-500 tabular-nums'>
         {loading ? <Skeleton width={112} /> : <>Showing {filteredList.length} of {mirrorlist.length} screens</>}
       </div>
 
@@ -108,15 +108,23 @@ function AllBroadcasters({ siteId }) {
       <div>
         {loading ? <SkeletonRows /> : filteredList.length === 0 ? (
           <div className='p-12 bg-white rounded-2xl border border-dashed border-neutral-300 text-center flex flex-col items-center justify-center'>
-            <div className='w-12 h-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
-              <svg className='w-6 h-6' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+            <div className='size-12 rounded-xl bg-neutral-100 text-black flex items-center justify-center mb-3'>
+              <svg className='size-6' aria-hidden='true' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                 <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' />
               </svg>
             </div>
-            <h4 className='text-sm font-bold text-black mb-1'>No Broadcasters</h4>
-            <p className='text-xs text-neutral-500 max-w-sm'>
+            <h4 className='text-sm font-bold text-black mb-1 text-balance'>No Broadcasters</h4>
+            <p className='text-xs text-neutral-500 max-w-sm text-pretty mb-4'>
               {mirrorlist.length === 0 ? "You have not registered any mirror screens yet." : "No mirror matches your search keyword."}
             </p>
+            {mirrorlist.length === 0 && (
+              <Addbutton
+                label='Add Broadcaster'
+                onClick={() => setAddOpen(true)}
+                disabled={loading || isLimitReached}
+                disabledTooltip={loading ? "Checking plan…" : `Plan limit reached (${totalScreens}/${maxMirrors} screens). Upgrade your plan to add more mirrors.`}
+              />
+            )}
           </div>
         ) : (
           <div className='bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden'>

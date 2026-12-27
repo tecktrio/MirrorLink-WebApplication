@@ -96,12 +96,24 @@ export default function AddMirrorModal({
       });
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <div
       className="ml-drawer-overlay"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-mirror-modal-title"
     >
       <div
         className="ml-drawer-panel flex flex-col"
@@ -111,12 +123,12 @@ export default function AddMirrorModal({
         <div className="p-5 sm:p-6 border-b border-neutral-100 flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h3 className="text-lg font-bold text-black tracking-tight">
+              <span className="size-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <h3 id="add-mirror-modal-title" className="text-lg font-bold text-black text-balance">
                 Add New Mirror Display
               </h3>
             </div>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-neutral-500 mt-0.5 text-pretty">
               Configuring display for: <strong className="text-neutral-800">{siteName}</strong>
             </p>
           </div>

@@ -36,6 +36,17 @@ body, .ml-console, .ml-landing, .ml-auth-page, .ml-pricing-page,
 .ml-landing :is(.ml-section-head, .ml-stories-head, .ml-plan-intro, .ml-final-cta) :is(h1, h2, h3),
 .ml-auth-intro h1, .ml-auth-card h2, .ml-price-heading h1, .ml-privacy-hero h1 {
   color: var(--theme-text);
+  text-wrap: balance;
+}
+
+.ml-console p,
+.ml-landing p,
+.ml-auth-page p {
+  text-wrap: pretty;
+}
+
+.ml-console :is(.site-analytics-totals dd, .site-analytics-shares) {
+  font-variant-numeric: tabular-nums;
 }
 
 .ml-console .text-black { color: var(--theme-text) !important; }
