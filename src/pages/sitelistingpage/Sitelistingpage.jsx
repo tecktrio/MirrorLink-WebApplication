@@ -54,7 +54,7 @@ export default function Sitelistingpage() {
         </div>
         <div className='bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden'>
           {/* Google Drive Table Header */}
-          <div className='flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-200/90 bg-neutral-50/70 text-[11px] font-bold text-neutral-500 uppercase tracking-wider select-none'>
+          <div className='flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-200/90 bg-neutral-50/70 text-[11px] font-bold text-neutral-500 uppercase select-none'>
             <div className='flex items-center gap-1.5 flex-1'>
               <span>Site Location</span>
               <svg className='w-3.5 h-3.5 text-neutral-400' fill='none' stroke='currentColor' viewBox='0 0 24 24'>

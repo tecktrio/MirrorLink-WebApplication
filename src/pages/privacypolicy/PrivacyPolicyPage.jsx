@@ -2,9 +2,11 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import "../landingpage/LandingPage.css";
+import "../landingpage/ApplicationsPage.css";
 import "./PrivacyPolicyPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
-import ThemeToggle from "../../components/ThemeToggle";
+import ScreenPilotLogo from "../../components/ScreenPilotLogo";
+import { HeroVideo } from "../landingpage/LandingPage";
 
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
 
@@ -130,31 +132,29 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="ml-landing ml-privacy-shell">
-      <header className="ml-nav ml-landing-header">
-        <Link className="ml-brand" to="/" aria-label="ScreenPilot by Bigburry home">
-          <img
-            src="/logo.png"
-            alt="ScreenPilot by Bigburry - Cloud Screen Management"
-            className="ml-landing-logo"
-          />
-        </Link>
-        <nav className="ml-nav-links" aria-label="Main navigation">
-          <Link to="/">Home</Link>
-          <Link to="/pricing">Subscription plans</Link>
-        </nav>
-        <div className="ml-public-nav-actions">
-          <ThemeToggle />
-          <PublicAccountActions className="ml-nav-cta" />
+      <HeroVideo />
+      <header className="sp-applications-header">
+        <div className="sp-applications-wrap">
+          <Link className="sp-applications-home" to="/" aria-label="ScreenPilot home">
+            <ScreenPilotLogo className="sp-applications-logo" />
+          </Link>
+          <div className="ml-public-nav-actions">
+            <nav className="ml-public-nav-links" aria-label="Primary">
+              <Link to="/applications">Applications</Link>
+              <Link to="/about">About</Link>
+              <Link to="/contact">Contact</Link>
+              <Link to="/privacy-policy" aria-current="page">Privacy Policy</Link>
+            </nav>
+            <PublicAccountActions className="sp-applications-account" />
+          </div>
         </div>
       </header>
 
       <main className="ml-privacy-main">
         <div className="ml-privacy-hero">
-          <div className="ml-eyebrow">
-            <span /> LEGAL &amp; PRIVACY
-          </div>
-          <h1>Privacy Policy</h1>
-          <p className="ml-privacy-meta">
+          <div className="sp-applications-eyebrow">LEGAL &amp; PRIVACY</div>
+          <h1 className="text-balance">Privacy Policy</h1>
+          <p className="ml-privacy-meta text-pretty">
             Effective date: December 6, 2026 · ScreenPilot by Bigburry Hypersystems LLP
           </p>
         </div>
@@ -181,12 +181,8 @@ export default function PrivacyPolicyPage() {
       </main>
 
       <footer className="ml-footer">
-        <Link className="ml-brand" to="/">
-          <img
-            src="/logo.png"
-            alt="ScreenPilot"
-            className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain"
-          />
+        <Link className="ml-brand" to="/" aria-label="ScreenPilot home">
+          <ScreenPilotLogo className="sp-applications-logo" />
         </Link>
         <span>Wireless display management.</span>
         <div>

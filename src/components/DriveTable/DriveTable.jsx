@@ -9,7 +9,7 @@ export function DriveTable({ columns = [], children, emptyMessage = "No items to
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[640px]">
           <thead>
-            <tr className="border-b border-neutral-200/90 text-[11px] font-bold text-neutral-500 uppercase tracking-wider bg-neutral-50/60 select-none">
+            <tr className="border-b border-neutral-200/90 text-[11px] font-bold text-neutral-500 uppercase bg-neutral-50/60 select-none">
               {columns.map((col, idx) => (
                 <th
                   key={idx}
@@ -84,7 +84,7 @@ export function DriveRow({
                 {name}
               </span>
               {badge && (
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
                   {badge}
                 </span>
               )}

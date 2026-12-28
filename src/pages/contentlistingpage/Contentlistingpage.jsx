@@ -728,7 +728,7 @@ export default function Contentlistingpage() {
             <h2 className="text-sm font-bold">Timeslot Schedule</h2>
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center gap-1 bg-neutral-50 px-2 py-0.5 rounded-lg border border-neutral-200 text-xs">
-                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Timezone:</span>
+                <span className="text-[10px] font-bold text-neutral-500 uppercase">Timezone:</span>
                 {loading ? <Skeleton width={130} /> : <select
                   aria-label="Screen timezone"
                   value={mirrorTimezone}
@@ -809,14 +809,14 @@ export default function Contentlistingpage() {
                     <div className="flex items-center gap-1 ml-0.5" onClick={e => e.stopPropagation()}>
                       <button
                         onClick={() => openEditSlotModal(slot)}
-                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-neutral-300 hover:text-white' : 'text-neutral-400 hover:text-black'}`}
+                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-neutral-200 hover:text-white' : 'text-neutral-600 hover:text-black'}`}
                         title="Edit Timeslot"
                       >
                         ✎
                       </button>
                       <button
                         onClick={() => handleDeleteTimeslot(slot.id, slot.name)}
-                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-red-300 hover:text-red-100' : 'text-neutral-400 hover:text-red-600'}`}
+                        className={`p-0.5 hover:opacity-75 ${isSelected ? 'text-red-300 hover:text-red-100' : 'text-neutral-600 hover:text-red-600'}`}
                         title="Delete Timeslot"
                       >
                         ✕
@@ -853,7 +853,7 @@ export default function Contentlistingpage() {
             <button
               type='button'
               onClick={handleDeleteMirror}
-              className='p-1 text-neutral-400 hover:text-red-600 rounded-full cursor-pointer transition-colors'
+              className='p-1 text-neutral-600 hover:text-red-600 rounded-full cursor-pointer transition-colors'
               title='Delete this mirror display'
             >
               <svg className='w-3.5 h-3.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>

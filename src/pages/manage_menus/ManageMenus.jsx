@@ -157,11 +157,11 @@ export default function ManageMenus({ embedded = false }) {
   const customPreview = chosen?.custom_layout && editor ? (() => {
     const holderStyle = block => ({ position: 'absolute', left: `${block.x}%`, top: `${block.y}%`, width: `${block.width}%`, height: `${block.height}%`, overflow: 'hidden' })
     const renderField = (block, value, key) => <div key={key} style={holderStyle(block)}>{block.type === 'image' ? value ? <LoadingMedia src={value} alt="" className="h-full w-full" style={{ objectFit: block.crop || 'cover' }} /> : <div className="grid h-full place-items-center bg-neutral-100/80 text-[10px] text-neutral-500">{block.holder_label}</div> : <div className="h-full whitespace-pre-wrap break-words" style={{ fontSize: `${(Number(block.font_size) || 24) / 10}cqw`, lineHeight: block.line_height ? `${block.line_height}` : '1.2', fontFamily: block.font_family, fontWeight: block.bold ? 700 : 400, fontStyle: block.italic ? 'italic' : 'normal', textAlign: block.text_align || 'left', textDecoration: block.underline ? 'underline' : 'none', textTransform: block.text_transform || 'none', letterSpacing: block.letter_spacing ? `${(Number(block.letter_spacing) || 0) / 10}cqw` : 'normal', color: block.color || '#171717' }}>{value || block.holder_label}</div>}</div>
-    return <div className="rounded-xl border bg-neutral-50 p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Live preview</h3><div className="flex rounded-lg border bg-white p-0.5"><button onClick={() => setMenuPreviewOrientation('portrait')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'portrait' ? 'bg-violet-100 text-violet-800' : ''}`}>Portrait</button><button onClick={() => setMenuPreviewOrientation('landscape')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'landscape' ? 'bg-violet-100 text-violet-800' : ''}`}>Landscape</button></div></div><div className="relative mx-auto w-full overflow-hidden border bg-white shadow-sm transition-all" style={{ containerType: 'inline-size', aspectRatio: menuPreviewOrientation === 'portrait' ? '10 / 16' : '16 / 10', maxWidth: menuPreviewOrientation === 'portrait' ? '440px' : '960px', backgroundColor: editor.background, backgroundImage: editor.background_image ? `url(${editor.background_image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>{editor.blocks.map((block, i) => block.scope === 'item' ? null : renderField(block, block.type === 'text' ? block.text : block.image_url, block.holder_key || i))}{editor.items.flatMap((item, itemIndex) => { const assigned = editor.item_assignments?.[itemIndex] || []; return editor.blocks.map((block, i) => block.scope === 'item' && assigned.includes(block.holder_key) ? renderField(block, item[block.holder_key], `${itemIndex}-${block.holder_key || i}`) : null)})}</div><p className="mt-2 text-center text-xs text-neutral-500">{editor.title || 'Menu title'} · updates as you fill the form</p></div>
+    return <div className="rounded-xl border bg-neutral-50 p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Live preview</h3><div className="flex rounded-lg border bg-white p-0.5"><button onClick={() => setMenuPreviewOrientation('portrait')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'portrait' ? 'bg-zinc-900 text-white' : ''}`}>Portrait</button><button onClick={() => setMenuPreviewOrientation('landscape')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'landscape' ? 'bg-zinc-900 text-white' : ''}`}>Landscape</button></div></div><div className="relative mx-auto w-full overflow-hidden border bg-white shadow-sm transition-all" style={{ containerType: 'inline-size', aspectRatio: menuPreviewOrientation === 'portrait' ? '10 / 16' : '16 / 10', maxWidth: menuPreviewOrientation === 'portrait' ? '440px' : '960px', backgroundColor: editor.background, backgroundImage: editor.background_image ? `url(${editor.background_image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}>{editor.blocks.map((block, i) => block.scope === 'item' ? null : renderField(block, block.type === 'text' ? block.text : block.image_url, block.holder_key || i))}{editor.items.flatMap((item, itemIndex) => { const assigned = editor.item_assignments?.[itemIndex] || []; return editor.blocks.map((block, i) => block.scope === 'item' && assigned.includes(block.holder_key) ? renderField(block, item[block.holder_key], `${itemIndex}-${block.holder_key || i}`) : null)})}</div><p className="mt-2 text-center text-xs text-neutral-500">{editor.title || 'Menu title'} · updates as you fill the form</p></div>
   })() : null
 
   return <div className="space-y-5">
-    {!embedded && <div className="bg-white p-5 rounded-2xl border"><h1 className="text-xl font-bold">Menus</h1><p className="text-sm text-neutral-500">Create and manage reusable template based menus.</p></div>}
+    {!embedded && <div><h1 className="text-xl font-bold">Menus</h1><p className="text-sm text-neutral-500">Create and manage reusable template based menus.</p></div>}
     {error && <div className="p-3 rounded-xl bg-red-50 text-sm text-red-700">{error}</div>}
     {editor ? <div className="bg-white border rounded-2xl p-5 space-y-4">
       <div className="flex justify-between items-center"><h2 className="text-lg font-bold">{editor._id ? 'Edit Menu' : chosen ? `New ${chosen.name}` : 'Choose a menu template'}</h2><button onClick={() => { setEditor(null); setChosen(null) }} className="text-sm text-neutral-500">Close</button></div>
@@ -170,7 +170,7 @@ export default function ManageMenus({ embedded = false }) {
           <div className="grid md:grid-cols-3 gap-4">
             {templates.map(template => template.custom_layout ? (
               <article key={template._id} className="border rounded-xl p-4">
-                <button onClick={() => selectTemplate(template)} className="block w-full text-left hover:text-violet-700">
+                <button onClick={() => selectTemplate(template)} className="block w-full text-left hover:text-zinc-900">
                   <div className="h-28 rounded-lg mb-3" style={{ background: template.background, borderBottom: `8px solid ${template.accent || '#6d28d9'}` }} />
                   <b>{template.name}</b>
                   <p className="text-sm text-neutral-500 mt-1">{template.description}</p>
@@ -216,8 +216,8 @@ export default function ManageMenus({ embedded = false }) {
             : component.type === 'color' ? <input type="color" value={editor[component.key] || '#ffffff'} onChange={e => update(component.key, e.target.value)} className="h-10 w-20" />
               : <input value={editor[component.key] || ''} onChange={e => update(component.key, e.target.value)} className="w-full border rounded-lg px-3 py-2" />}
         </div>)}<button disabled={busy} onClick={save} className="bg-black text-white rounded-xl px-5 py-2.5">{busy ? 'Saving…' : 'Save Menu'}</button></div>
-        <div className="space-y-3"><div className="flex justify-end"><div className="flex rounded-lg border bg-white p-0.5"><button onClick={() => setMenuPreviewOrientation('portrait')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'portrait' ? 'bg-violet-100 text-violet-800' : ''}`}>Portrait</button><button onClick={() => setMenuPreviewOrientation('landscape')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'landscape' ? 'bg-violet-100 text-violet-800' : ''}`}>Landscape</button></div></div><div className="mx-auto w-full min-h-96 overflow-auto rounded-xl p-6" style={{ background: editor.background, color: chosen.layout === 'modern' ? 'white' : '#171717', aspectRatio: menuPreviewOrientation === 'portrait' ? '10 / 16' : '16 / 10', maxWidth: menuPreviewOrientation === 'portrait' ? '440px' : '960px' }}>
-          <div className="text-center border-b-2 pb-4 mb-5" style={{ borderColor: editor.accent }}><div className="tracking-[.25em] text-xs sm:text-sm break-words" style={{ color: editor.accent }}>{editor.eyebrow}</div><h2 className="text-2xl sm:text-4xl font-bold mt-2 break-words" style={{ color: editor.accent }}>{editor.title || 'Menu title'}</h2><p className="break-words">{editor.subtitle}</p></div>
+        <div className="space-y-3"><div className="flex justify-end"><div className="flex rounded-lg border bg-white p-0.5"><button onClick={() => setMenuPreviewOrientation('portrait')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'portrait' ? 'bg-zinc-900 text-white' : ''}`}>Portrait</button><button onClick={() => setMenuPreviewOrientation('landscape')} className={`rounded-md px-2 py-1 text-xs ${menuPreviewOrientation === 'landscape' ? 'bg-zinc-900 text-white' : ''}`}>Landscape</button></div></div><div className="mx-auto w-full min-h-96 overflow-auto rounded-xl p-6" style={{ background: editor.background, color: chosen.layout === 'modern' ? 'white' : '#171717', aspectRatio: menuPreviewOrientation === 'portrait' ? '10 / 16' : '16 / 10', maxWidth: menuPreviewOrientation === 'portrait' ? '440px' : '960px' }}>
+          <div className="text-center border-b-2 pb-4 mb-5" style={{ borderColor: editor.accent }}><div className="text-xs sm:text-sm break-words" style={{ color: editor.accent }}>{editor.eyebrow}</div><h2 className="text-2xl sm:text-4xl font-bold mt-2 break-words text-balance" style={{ color: editor.accent }}>{editor.title || 'Menu title'}</h2><p className="break-words text-pretty">{editor.subtitle}</p></div>
           <div className="grid sm:grid-cols-2 gap-4">{(editor.items || []).map((item, index) => <div key={index} className="border-b p-2">{item.image_url && <LoadingMedia src={item.image_url} alt="" className="w-full h-24 object-cover rounded mb-2" />}<b>{item.name || 'Menu item'}</b><strong className="float-right" style={{ color: editor.accent }}>{item.price}</strong><p className="text-sm opacity-70">{item.description}</p></div>)}</div><p className="text-center mt-6" style={{ color: editor.accent }}>{editor.footer}</p>
         </div></div>
       </div>}
@@ -247,15 +247,15 @@ export default function ManageMenus({ embedded = false }) {
                     className="w-full h-full flex flex-col items-center justify-center p-4 text-center group-hover:scale-105 transition-transform duration-300"
                     style={{ background: bg }}
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white mb-2 shadow-xs">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="size-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white mb-2">
+                      <svg className="size-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
-                    <h3 className="text-white font-bold text-sm line-clamp-2 font-['Uber_Move'] drop-shadow-sm">
+                    <h3 className="text-white font-bold text-sm line-clamp-2 font-['Uber_Move']">
                       {menu.title || 'Custom Menu'}
                     </h3>
-                    <span className="text-[10px] text-white/70 mt-1 uppercase font-mono tracking-wider">
+                    <span className="text-[10px] text-white/70 mt-1 uppercase font-mono">
                       {tName}
                     </span>
                   </div>
@@ -266,14 +266,15 @@ export default function ManageMenus({ embedded = false }) {
                   {/* Edit Icon Button */}
                   <button
                     type="button"
+                    aria-label="Edit this menu"
                     onClick={(e) => {
                       e.stopPropagation();
                       start(menu);
                     }}
-                    className="w-8 h-8 rounded-full bg-black/65 hover:bg-black text-white backdrop-blur-md border border-white/25 shadow-md flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
+                    className="size-8 rounded-full bg-black/75 hover:bg-black text-white border border-white/25 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
                     title="Edit this menu"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
                   </button>
@@ -281,22 +282,23 @@ export default function ManageMenus({ embedded = false }) {
                   {/* Delete Icon Button */}
                   <button
                     type="button"
+                    aria-label="Delete this menu"
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteMenu(menu._id);
                     }}
-                    className="w-8 h-8 rounded-full bg-red-600/80 hover:bg-red-600 text-white backdrop-blur-md border border-white/25 shadow-md flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
+                    className="size-8 rounded-full bg-red-600/85 hover:bg-red-600 text-white border border-white/25 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
                     title="Delete this menu"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                   </button>
                 </div>
 
                 {/* Title & Metadata Overlay (Bottom of Image) */}
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end pointer-events-none z-10">
-                  <h4 className="text-white font-bold text-xs sm:text-sm truncate font-['Uber_Move'] drop-shadow-sm">
+                <div className="absolute inset-x-0 bottom-0 p-3 bg-zinc-950/85 flex flex-col justify-end pointer-events-none z-10">
+                  <h4 className="text-white font-bold text-xs sm:text-sm truncate font-['Uber_Move']">
                     {menu.title || 'Untitled Menu'}
                   </h4>
                   <div className="flex items-center justify-between gap-1.5 mt-0.5 pointer-events-auto">
@@ -310,7 +312,12 @@ export default function ManageMenus({ embedded = false }) {
           })}
         </div>
       )}
-      {!loadingMenus && !menus.length && <div className="bg-white border border-dashed rounded-2xl p-10 text-center text-neutral-500">No menus yet. Create one from a template.</div>}
+      {!loadingMenus && !menus.length && (
+        <div className="bg-white border border-dashed rounded-2xl p-10 text-center flex flex-col items-center justify-center gap-3">
+          <p className="text-sm text-neutral-500 text-pretty">No menus yet. Create one from a template.</p>
+          <button type="button" onClick={() => start()} className="bg-black text-white rounded-xl px-4 py-2 text-sm font-semibold">+ Create New Menu</button>
+        </div>
+      )}
     </>}
   </div>
 }

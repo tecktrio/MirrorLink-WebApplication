@@ -123,10 +123,10 @@ export default function ManageSites() {
         ) : (
           <div className='bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden'>
             {/* Google Drive Table Header */}
-            <div className='flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-200/90 bg-neutral-50/70 text-[11px] font-bold text-neutral-500 uppercase tracking-wider select-none'>
+            <div className='flex items-center justify-between py-2.5 px-3 sm:px-4 border-b border-neutral-200/90 bg-neutral-50/70 text-[11px] font-bold text-neutral-500 uppercase select-none'>
               <div className='flex items-center gap-1.5 flex-1'>
                 <span>Name</span>
-                <svg className='w-3.5 h-3.5 text-neutral-400' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                <svg className='size-3.5 text-neutral-400' aria-hidden='true' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                   <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M19 9l-7 7-7-7' />
                 </svg>
               </div>

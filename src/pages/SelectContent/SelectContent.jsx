@@ -64,7 +64,7 @@ export default function SelectContent({ mirror_id, existing_content_ids = [], ha
     <div className="space-y-5">
       {/* Selected Contents */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-black mb-2">
+        <p className="text-xs font-bold uppercase text-black mb-2">
           Selected for Playlist ({selectedContentList.length})
         </p>
         {selectedContentList.length === 0 ? (
@@ -98,7 +98,7 @@ export default function SelectContent({ mirror_id, existing_content_ids = [], ha
 
       {/* Available Contents */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
+        <p className="text-xs font-bold uppercase text-neutral-500 mb-2">
           Available Media Library ({loading ? <Skeleton width={22} /> : availableContentList.length})
         </p>
         {loading ? <SkeletonRows /> : availableContentList.length === 0 ? (
@@ -123,7 +123,7 @@ export default function SelectContent({ mirror_id, existing_content_ids = [], ha
                     <p className="text-xs text-neutral-500 truncate">{content.content_description || "Uploaded content"}</p>
                   </div>
                 </div>
-                <span className="text-xs text-neutral-400 font-semibold group-hover:text-black shrink-0">+ Add</span>
+                <span className="text-xs text-neutral-600 font-semibold group-hover:text-black shrink-0">+ Add</span>
               </div>
             ))}
           </div>

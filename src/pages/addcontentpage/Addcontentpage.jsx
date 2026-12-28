@@ -92,7 +92,7 @@ export default function Addcontentpage() {
     <>
         <form onSubmit={HandleSubmit} className='p-4 sm:p-6 md:p-8 max-w-2xl w-full mx-auto bg-white rounded-2xl shadow-xs border border-slate-200/80 my-2 sm:my-4 space-y-6'>
           <div>
-            <h2 className='text-lg sm:text-xl font-bold text-slate-800 tracking-tight'>Upload to Global Library</h2>
+            <h2 className='text-lg sm:text-xl font-bold text-slate-800 text-balance'>Upload to Global Library</h2>
             <p className='text-xs text-slate-500 mt-1'>
               Upload an image or video to the global library. You can add it to any screen timeline.
               {' '}Files up to 5,000 MB. To resume after a refresh, select the same file and use the same upload details.

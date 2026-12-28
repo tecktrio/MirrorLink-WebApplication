@@ -75,7 +75,7 @@ export default function Addmirrorpage() {
   return (
     <form onSubmit={HandleSubmit} className='p-4 sm:p-6 md:p-8 max-w-2xl w-full mx-auto bg-white rounded-2xl shadow-xs border border-slate-200/80 my-2 sm:my-4 space-y-6'>
       <div>
-        <h2 className='text-lg sm:text-xl font-bold text-slate-800 tracking-tight'>Register New Mirror Screen</h2>
+        <h2 className='text-lg sm:text-xl font-bold text-slate-800 text-balance'>Register New Mirror Screen</h2>
         <p className='text-xs text-slate-500 mt-1'>
           Configure physical display credentials for your digital signage viewer application.
         </p>
@@ -104,7 +104,7 @@ export default function Addmirrorpage() {
 
       {/* Screen Identification */}
       <div className='space-y-4'>
-        <h4 className='text-xs font-bold uppercase tracking-wider text-black'>
+        <h4 className='text-xs font-bold uppercase text-black'>
           Display Information
         </h4>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
@@ -129,7 +129,7 @@ export default function Addmirrorpage() {
 
       {/* Screen Login Credentials */}
       <div className='space-y-4 pt-4 border-t border-neutral-100'>
-        <h4 className='text-xs font-bold uppercase tracking-wider text-black'>
+        <h4 className='text-xs font-bold uppercase text-black'>
           Viewer Client Credentials
         </h4>
         <p className='text-xs text-neutral-500 -mt-2'>
@@ -158,7 +158,7 @@ export default function Addmirrorpage() {
 
       {/* Screen Dimensions */}
       <div className='space-y-4 pt-4 border-t border-neutral-100'>
-        <h4 className='text-xs font-bold uppercase tracking-wider text-black'>
+        <h4 className='text-xs font-bold uppercase text-black'>
           Display Resolution
         </h4>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>

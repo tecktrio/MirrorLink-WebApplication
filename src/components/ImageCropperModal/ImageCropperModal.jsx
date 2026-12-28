@@ -300,7 +300,7 @@ export default function ImageCropperModal({
 
   return (
     <div
-      className="ml-drawer-overlay z-[70] select-none"
+      className="ml-drawer-overlay z-50 select-none"
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
@@ -312,8 +312,8 @@ export default function ImageCropperModal({
         <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between gap-4 shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <h3 className="text-base font-bold text-black tracking-tight">
+              <span className="size-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <h3 className="text-base font-bold text-black text-balance">
                 {title}
               </h3>
             </div>
@@ -327,8 +327,10 @@ export default function ImageCropperModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-500 hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label="Cancel crop"
+            className="size-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-500 hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Cancel crop"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -348,7 +350,7 @@ export default function ImageCropperModal({
           {/* Transforming Image */}
           {imageSrc && (
             <div
-              className="absolute pointer-events-none transition-transform duration-75 ease-out will-change-transform"
+              className="absolute pointer-events-none transition-transform duration-75 ease-out"
               style={{
                 width: `${currentRenderW}px`,
                 height: `${currentRenderH}px`,

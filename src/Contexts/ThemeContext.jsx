@@ -16,7 +16,7 @@ function readTheme() {
 export function ThemeProvider({ children }) {
   const [preference, setPreference] = useState(readTheme);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia(preferenceQuery).matches);
-  const theme = preference ?? (systemDark ? "dark" : "light");
+  const theme = preference ?? "dark";
 
   useEffect(() => {
     const media = window.matchMedia(preferenceQuery);
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      "content", theme === "dark" ? "#090909" : "#ffffff"
+      "content", theme === "dark" ? "#0d1b2a" : "#ffffff"
     );
   }, [theme]);
 

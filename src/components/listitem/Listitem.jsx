@@ -173,7 +173,7 @@ export default function Listitem({
               {title}
             </span>
             {badge && (
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-700 shrink-0">
                 {badge}
               </span>
             )}
@@ -305,7 +305,7 @@ export default function Listitem({
           <button
             type="button"
             onClick={onDelete}
-            className="w-7 h-7 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors flex items-center justify-center"
+            className="w-7 h-7 rounded-lg text-neutral-600 hover:text-red-600 hover:bg-red-50 transition-colors flex items-center justify-center"
             title={deleteLabel}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { REQUEST_EMAIL_OTP } from '../../serverRequests/ServerRequests';
+import ScreenPilotLogo from '../../components/ScreenPilotLogo';
+import { HeroVideo } from '../landingpage/LandingPage';
 import './RegisterPage.css';
 
 const fields = [
@@ -37,9 +39,12 @@ export default function RegisterPage() {
   };
 
   return <main className="ml-landing ml-auth-page">
+    <HeroVideo />
     <section className="ml-auth-layout">
       <div className="ml-auth-intro">
-        <div className="ml-eyebrow"><span /> YOUR SCREENS, IN SYNC</div>
+        <Link className="ml-auth-logo-link" to="/" aria-label="ScreenPilot home">
+          <ScreenPilotLogo className="ml-auth-logo" />
+        </Link>
         <h1>Make room<br />to <span>connect.</span></h1>
         <p className="ml-hero-description">Create your ScreenPilot account and manage every display from one simple control panel.</p>
         <div className="ml-hero-note"><span className="ml-note-line" /> Two quick steps. Then you’re ready to go.</div>
@@ -54,9 +59,9 @@ export default function RegisterPage() {
           <input type={type} disabled={sendingCode} required={key !== 'contact'} minLength={key === 'password' ? 8 : undefined} autoComplete={key === 'password' ? 'new-password' : key === 'email' ? 'email' : 'name'} placeholder={placeholder} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} />
         </label>)}
         <button className="ml-button ml-button-dark ml-auth-submit" type="submit" disabled={sendingCode}>{sendingCode ? 'Sending verification code…' : 'Continue to email verification'} <span className="ml-arrow">→</span></button>
-        <p className="ml-auth-foot">Already have an account? <Link to="/login">Sign in</Link></p>
+        <p className="ml-auth-foot">Already have an account? <Link to="/login">Sign in</Link> · <Link to="/privacy-policy">Privacy Policy</Link></p>
       </form>
     </section>
-    <footer className="ml-footer"><Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-8 sm:h-9 w-auto max-w-[180px] object-contain" /></Link><span>Wireless display management</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>
+    <footer className="ml-footer"><Link className="ml-brand" to="/" aria-label="ScreenPilot home"><ScreenPilotLogo className="h-9 w-auto" /></Link><span>Wireless display management</span><Link to="/privacy-policy">Privacy Policy</Link><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></footer>
   </main>;
 }

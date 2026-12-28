@@ -6,7 +6,7 @@ import "./LandingPage.css";
 import { capabilities } from "./capabilities";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
-import ThemeToggle from "../../components/ThemeToggle";
+import ScreenPilotLogo from "../../components/ScreenPilotLogo";
 import { GET_FREESTREAMER_CATEGORIES } from "../../serverRequests/ServerRequests";
 
 const demoScreenUrl = "https://screen.bigburry.com?mirror_name=demo";
@@ -46,7 +46,7 @@ function Arrow({ diagonal = false }) {
   if (diagonal) {
     return (
       <span aria-hidden="true" className="ml-arrow inline-flex items-center justify-center">
-        <svg className="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="size-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 17L17 7M7 7h10v10" />
         </svg>
       </span>
@@ -54,14 +54,14 @@ function Arrow({ diagonal = false }) {
   }
   return (
     <span aria-hidden="true" className="ml-arrow inline-flex items-center justify-center">
-      <svg className="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="size-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 12h14M12 5l7 7-7 7" />
       </svg>
     </span>
   );
 }
 
-function HeroVideo() {
+export function HeroVideo() {
   const [loadVideo, setLoadVideo] = useState(false);
   const [playing, setPlaying] = useState(false);
 
@@ -130,8 +130,8 @@ function FreeStreamerChannel({ viewer_url: url, name }) {
       <a className="ml-text-link" href={url} target="_blank" rel="noreferrer" aria-label={`Open ${name} viewer`}>
         Open viewer <Arrow diagonal />
       </a>
-      <details>
-        <summary>Embed code</summary>
+      <div className="ml-freestreamer-embed">
+        <span className="ml-freestreamer-embed-label">Embed code</span>
         <textarea
           aria-label={`${name} embed code`}
           value={embed}
@@ -141,7 +141,7 @@ function FreeStreamerChannel({ viewer_url: url, name }) {
         />
         <button className="ml-button ml-button-light" type="button" onClick={copyEmbed}>Copy embed code</button>
         <p role="status">{copyStatus}</p>
-      </details>
+      </div>
     </article>
   );
 }
@@ -189,6 +189,7 @@ export default function LandingPage() {
 
   return (
     <div className="ml-landing ml-landing--home">
+      <HeroVideo />
       <header className="ml-nav ml-landing-header">
         <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home">
           <svg className="ml-landing-logo" viewBox="100 160 610 480" aria-hidden="true">
@@ -202,7 +203,12 @@ export default function LandingPage() {
           <span>ScreenPilot</span>
         </a>
         <div className="ml-public-nav-actions">
-          <ThemeToggle />
+          <nav className="ml-public-nav-links" aria-label="Primary">
+            <Link to="/applications">Applications</Link>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+            <Link to="/privacy-policy">Privacy Policy</Link>
+          </nav>
           <PublicAccountActions className="ml-nav-cta" />
         </div>
       </header>
@@ -210,8 +216,8 @@ export default function LandingPage() {
       <main id="top">
         <section className="ml-hero">
           <div className="ml-hero-copy">
-            <h1>Screens everywhere.<br /><span className="ml-hero-accent">One control panel.</span></h1>
-            <p className="ml-hero-description">Manage digital signage across locations, share multilingual menus by QR code, and show live queue numbers from one control panel.</p>
+            <h1 className="text-balance">Screens everywhere.<br /><span className="ml-hero-accent">One control panel.</span></h1>
+            <p className="ml-hero-description text-pretty">Manage digital signage across locations, share multilingual menus by QR code, and show live queue numbers from one control panel.</p>
             <div className="ml-hero-actions">
               <Link className="ml-button ml-button-dark" to={controlPanelPath}>Open control panel <Arrow /></Link>
               <a className="ml-button ml-button-light" href={demoScreenUrl} target="_blank" rel="noreferrer">
@@ -223,18 +229,17 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <HeroVideo />
         </section>
 
         <section className="ml-proof" aria-label="ScreenPilot benefits">
-          <span>MADE FOR REAL-WORLD SPACES</span><i /> <span>MANAGE CONTENT FROM ONE PLACE</span><i /> <span>PLAY IT WIRELESSLY</span>
+          <span>MADE FOR REAL-WORLD SPACES</span><i aria-hidden="true" /> <span>MANAGE CONTENT FROM ONE PLACE</span><i aria-hidden="true" /> <span>PLAY IT WIRELESSLY</span>
         </section>
 
         {/* Interactive Multi-Screen Landscape Simulation */}
         <section className="ml-simulation-section" id="simulation" aria-label="Live Display Network Simulation">
           <div className="ml-sim-header">
-            <h2>One update. Every screen.</h2>
-            <p>See the same live broadcast on a large TV, a counter display, and a phone.</p>
+            <h2 className="text-balance">One update. Every screen.</h2>
+            <p className="text-pretty">See the same live broadcast on a large TV, a counter display, and a phone.</p>
           </div>
 
           {/* Device Mockups Stage (All in Landscape) */}
@@ -341,9 +346,8 @@ export default function LandingPage() {
 
         <section className="ml-applications" id="applications" aria-labelledby="capabilities-heading">
           <div className="ml-section-head">
-            <div>
-              <h2 id="capabilities-heading">Capabilities</h2>
-            </div>
+            <h2 id="capabilities-heading">Capabilities</h2>
+            <p className="text-pretty">Broadcast media across locations, share multilingual QR folders, and display live queue numbers.</p>
           </div>
           <div className="ml-app-grid">
             {capabilities.map((item) => (
@@ -434,7 +438,7 @@ export default function LandingPage() {
                 </button>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <rect x="7" y="7" width="10" height="10" fill="currentColor" fillOpacity="0.25" />
                 </svg>
@@ -447,7 +451,7 @@ export default function LandingPage() {
                 <p>Schedule menus, videos, and announcements on your displays, or use a dedicated token screen for queue numbers.</p>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <line x1="7" y1="8" x2="17" y2="8" />
                   <line x1="7" y1="12" x2="17" y2="12" />
@@ -462,7 +466,7 @@ export default function LandingPage() {
                 <p>Publish changes from the control panel to your screens.</p>
               </div>
               <span className="ml-step-icon" aria-hidden="true">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="7" y1="17" x2="17" y2="7" />
                   <polyline points="7 7 17 7 17 17" />
                 </svg>
@@ -471,10 +475,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="ml-final-cta"><div><h2>Let's get your screens<br />connected.</h2></div><div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try on your screen <Arrow diagonal /></a></div></section>
+        <section className="ml-final-cta">
+          <div className="ml-final-cta-copy">
+            <h2>Let's get your screens<br />connected.</h2>
+            <p className="text-pretty">Open the control panel to manage your displays, or try a live screen right now.</p>
+          </div>
+          <div className="ml-final-actions"><Link className="ml-button ml-button-dark" to={controlPanelPath}>Go to control panel <Arrow /></Link><a className="ml-text-link" href={demoScreenUrl} target="_blank" rel="noreferrer">Try on your screen <Arrow diagonal /></a></div>
+        </section>
       </main>
 
-      <footer className="ml-footer"><a className="ml-brand" href="#top"><LoadingMedia src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><a href="#freestreamer">FreeStreamer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
+      <footer className="ml-footer"><a className="ml-brand" href="#top" aria-label="ScreenPilot home"><ScreenPilotLogo className="h-9 sm:h-10 w-auto" /></a><span>Wireless display management.</span><div><Link to={controlPanelPath}>Control panel</Link><a href={viewerUrl} target="_blank" rel="noreferrer">Viewer</a><a href="#freestreamer">FreeStreamer</a><Link to="/privacy-policy">Privacy Policy</Link><span>© {new Date().getFullYear()} ScreenPilot</span><a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a></div></footer>
     </div>
   );
 }

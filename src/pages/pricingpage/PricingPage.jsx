@@ -7,6 +7,7 @@ import { SERVER_URL, GET_PLAN_DETAILS, GET_SUBSCRIPTION_DETAILS, CONVERT_CURRENC
 import "./PricingPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
+import { HeroVideo } from "../landingpage/LandingPage";
 
 const commonBenefits = ["Unlimited content", "Menus, streaming, queue displays and ad management", "All core features included"];
 const BUSINESS_ID = "mirrorlink-business-monthly";
@@ -224,7 +225,8 @@ export default function PricingPage() {
   const displayedPlans = plans.length ? plans : paidTiers;
 
   return (
-    <div className="ml-pricing-page">
+    <div className="ml-landing ml-pricing-page">
+      <HeroVideo />
       <dialog ref={confirmationDialog} className="ml-plan-switch-dialog" aria-labelledby="ml-plan-switch-title"
         onClose={() => setConfirmation(null)}>
         {confirmation && (
@@ -254,19 +256,14 @@ export default function PricingPage() {
       </header>
 
       <main className="ml-pricing-main">
-        <div className="ml-price-heading">
-          <span>SIMPLE, TRANSPARENT PRICING</span>
-          <h1>Plans built for every stage.</h1>
-          <p>Choose a plan based on how many sites and screens you manage.</p>
-        </div>
-
-        {message && (
-          <div className={`ml-billing-message ml-message-${messageType}`} role="status">
-            {message}
+        <div className="ml-pricing-top-row">
+          <div className="ml-price-heading">
+            <span>SIMPLE, TRANSPARENT PRICING</span>
+            <h1>Plans built for every stage.</h1>
+            <p>Choose a plan based on how many sites and screens you manage.</p>
           </div>
-        )}
 
-        <div className="ml-pricing-region">
+          <div className="ml-pricing-region">
             <div className="ml-country-selector" ref={dropdownRef}>
               <div className="ml-country-header">
                 <span>PRICING REGION</span>
@@ -325,8 +322,14 @@ export default function PricingPage() {
                 </div>
               )}
             </div>
-
+          </div>
         </div>
+
+        {message && (
+          <div className={`ml-billing-message ml-message-${messageType}`} role="status">
+            {message}
+          </div>
+        )}
 
         <div className="ml-plans-grid">
           {displayedPlans.map((tier) => {

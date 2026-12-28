@@ -4,6 +4,7 @@ const paths = {
   Close: 'm6 6 12 12M18 6 6 18',
   Home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
   Sites: 'M3 21h18M6 21V3h12v18M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M11 21v-3h2v3',
+  Switch: 'M16 3l4 4-4 4M4 7h16M8 21l-4-4 4-4M20 17H4',
   Contents: 'M5 4h16v14H5zM2 8v13h15M6 16l5-5 3 3 3-3 4 4M10 8h.5',
   QR: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4-7v-1m0 8h-.1',
   Plan: 'M2 5h20v14H2zM2 10h20M6 15h3',

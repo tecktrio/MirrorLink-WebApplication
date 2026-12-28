@@ -13,10 +13,11 @@ import { SkeletonRows } from "../../components/Skeleton";
 
 const sections = [
   ["/setup", "Home", "Site overview"],
-  ["/broadcasters", "Screen", "Broadcasters"], ["/tokens", "Tokens"], ["/qr-codes", "QR", "QR Codes"],
-];
-const accountSections = [
-  ["/manage_contents", "Contents"], ["/subscription", "Plan", "Subscription"],
+  ["/broadcasters", "Screen", "Broadcasters"],
+  ["/tokens", "Tokens"],
+  ["/qr-codes", "QR", "QR Codes"],
+  ["/manage_contents", "Contents"],
+  ["/subscription", "Plan", "Subscription"],
 ];
 
 const parentSections = {
@@ -59,7 +60,7 @@ export default function Dashboard() {
   }, []);
 
   const basePath = `/${pathname.split("/")[1]}`.toLowerCase();
-  const publicPage = ["/", "/pricing", "/privacy-policy", "/privacy"].includes(basePath);
+  const publicPage = ["/", "/pricing", "/privacy-policy", "/privacy", "/contact", "/about"].includes(basePath);
   const siteId = getCookie("site_id") || "";
   const accountName = getCookie("username");
   const billingPage = basePath === "/subscription";
@@ -162,14 +163,12 @@ export default function Dashboard() {
             <small>Switch site</small>
           </span>
         ) : <span>{siteId ? "Switch site" : "Select a site"}</span>}
+        <span className="ml-console-switch-icon"><ConsoleIcon name="Switch" /></span>
       </button>
       <nav className="ml-console-nav" aria-label="Control panel">
         {renderLinks(sections)}
       </nav>
       <div className="ml-console-sidebar-footer">
-        <nav className="ml-console-nav" aria-label="Account and library">
-          {renderLinks(accountSections)}
-        </nav>
         <ThemeToggle />
         <PublicAccountActions className="ml-console-account" accountDetails={
           accountPlan?.loginKey === loginKey && accountPlan?.name ? (

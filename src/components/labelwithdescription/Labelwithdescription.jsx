@@ -13,7 +13,7 @@ export default function Labelwithdescription({ label, description, icon, goto, c
         {icon && (
           <img src={icon} alt="" className="w-5 h-5 object-contain" />
         )}
-        <h3 className='text-lg font-bold text-black tracking-tight group-hover:text-neutral-600 transition-colors'>
+        <h3 className='text-lg font-bold text-black text-balance group-hover:text-neutral-600 transition-colors'>
           {label}
         </h3>
       </div>

@@ -39,7 +39,7 @@ export default function Addbutton({
       </svg>
       <span>{label}</span>
       {disabled && (
-        <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-neutral-300 text-neutral-700 ml-1">
+        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-neutral-300 text-neutral-700 ml-1">
           Limit reached
         </span>
       )}

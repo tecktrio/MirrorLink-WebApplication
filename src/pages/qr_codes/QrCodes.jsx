@@ -110,7 +110,7 @@ function FolderQrSetup({ folder, busy, onSave, onDelete, onPreview }) {
   }
 
   return <form className="qr-editor" onSubmit={event => { event.preventDefault(); if (!busy && !preparingImage && !preparingLogo) onSave({ ...draft, items: folder.items }) }}>
-    <header className="qr-panel qr-section-heading">
+    <header className="qr-section-heading">
       <div><h1>QR setup</h1><p className="qr-muted">{folder.name}</p></div>
       <button className="qr-button qr-primary" type="submit" disabled={busy || preparingImage || preparingLogo}>{busy ? 'Saving…' : 'Save QR setup'}</button>
     </header>
@@ -245,7 +245,7 @@ export default function QrCodes() {
       ? <p className="qr-error" role="alert">{feedback.error}</p>
       : <p className="qr-status" role="status">{feedback.message}</p>)}
     {!folderId && <>
-      <header className="qr-panel qr-section-heading">
+      <header className="qr-section-heading">
         <div><h1>QR Codes</h1><p className="qr-muted">Share folder contents with one QR code per folder.</p></div>
         {!loading && !loadError && <Link className="qr-button qr-primary" to="/qr-codes/new">New folder</Link>}
       </header>
@@ -261,7 +261,7 @@ export default function QrCodes() {
     {loading && !creating && <SkeletonRows label="Loading folders" />}
     {creating && !loadError && <NewFolder busy={pending || loading} onSave={save} />}
     {browsing && <>
-      <header className="qr-panel qr-section-heading">
+      <header className="qr-section-heading">
         <h1>{folder.name}</h1>
         <div className="qr-actions">
           <button type="button" className="qr-button" onClick={launchPreview}>Launch QR preview ↗</button>

@@ -1,14 +1,14 @@
 :root {
-  --sp-line: #e6cfc5;
-  --sp-accent: #8b503b;
-  --sp-wash: #f5f3f3;
-  --sp-ink: #202322;
-  --sp-canvas: #faf9fa;
+  --sp-line: #e4e4e7;
+  --sp-accent: #18181b;
+  --sp-wash: #f4f4f5;
+  --sp-ink: #18181b;
+  --sp-canvas: #fafafa;
 }
 .ml-console { background: var(--sp-canvas); color: var(--sp-ink); }
 .ml-console :is(h1,h2,h3,h4,h5,h6) { color: var(--sp-ink); letter-spacing: -.02em; }
-.ml-console-footer { border-color: var(--sp-line); background: white; }
-.ml-console-with-sidebar { display: grid; grid-template-columns: 216px minmax(0, 1fr); }
+.ml-console-footer { border-color: var(--sp-line); background: transparent; }
+.ml-console-with-sidebar { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
 .ml-console-page-top { display: none; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .ml-console-page-top:has(.ml-console-page-actions:not(:empty), .ml-console-page-tabs:not(:empty)) { display: flex; }
 .ml-console-page-tabs { flex: 1; min-width: 0; }
@@ -63,6 +63,7 @@
 }
 .ml-console-switch-site:hover { background: var(--theme-hover); }
 .ml-console-switch-site svg { flex: none; }
+.ml-console-switch-icon { margin-inline-start: auto; display: inline-flex; align-items: center; }
 .ml-console-site-label { display: grid; gap: 2px; min-width: 0; }
 .ml-console-site-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ml-console-site-label small { color: var(--theme-muted); font-size: 11px; font-weight: 400; }
@@ -74,17 +75,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 8px 12px;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
 }
 .ml-console-nav svg { flex: none; }
 .ml-console-nav a:hover { background: var(--theme-hover); }
 .ml-console-nav a[aria-current] {
   background: var(--theme-hover);
+  border-color: color-mix(in srgb, var(--theme-accent) 22%, transparent);
 }
 .sp-small, .sp-title small { display: none; }
 .ml-console-account .ml-account-avatar { background: var(--sp-accent); }
@@ -107,10 +111,10 @@
 .ml-console-account-plan:hover { text-decoration: underline; }
 .ml-console-sidebar .ml-account-signout { grid-column: 1 / -1; min-height: 36px; }
 .ml-account-signout { border-color: var(--sp-line); border-radius: 4px; }
-.ml-console-main { background: transparent; padding: 24px 2% 64px; max-width: 1480px; min-height: calc(100vh - 56px); }
+.ml-console-main { background: transparent; padding: 28px 32px 64px; max-width: 80rem; min-height: calc(100dvh - 56px); }
 .ml-console-main :is(.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl,button.rounded-full,a.rounded-full,.qr-panel,.qr-button,.qr-folder-button,.qr-library-card,.ml-subscription-card,.ml-subscription-status),
 .ml-console-main button.bg-black, .ml-landing :is(.ml-auth-card,.ml-price-card,.ml-button,.ml-nav-cta) {
-  border-radius: 4px !important;
+  border-radius: 8px !important;
 }
 .ml-console-main :is(.border,.border-b,.border-t,.qr-panel,.qr-button,.qr-folder-button,.qr-library-card,.ml-subscription-card,.ml-subscription-status),
 .ml-console-main .divide-y > * + * { border-color: var(--sp-line) !important; }

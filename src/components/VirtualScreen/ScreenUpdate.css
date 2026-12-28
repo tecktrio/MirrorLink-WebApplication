@@ -1,16 +1,22 @@
 .ml-publish-screen-button {
-  background-color: var(--theme-surface);
-  color: var(--theme-text);
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
 }
 
 .ml-publish-screen-button:hover:not(:disabled) {
-  background-color: var(--theme-raised);
+  background-color: #1e293b;
+  color: #ffffff;
 }
 
 :root[data-theme="dark"] .ml-publish-screen-button {
-  background-color: #000;
+  background-color: #000000;
+  color: #ffffff;
+  border-color: var(--theme-control-line, #335275);
 }
 
 :root[data-theme="dark"] .ml-publish-screen-button:hover:not(:disabled) {
-  border-color: var(--theme-control-line);
+  background-color: #18181b;
+  color: #ffffff;
+  border-color: var(--theme-control-line, #335275);
 }

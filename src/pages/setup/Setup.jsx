@@ -12,8 +12,13 @@ export default function Setup() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="site-overview-heading text-xl text-balance">Site overview</h1>
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 className="site-overview-heading text-xl font-bold text-black text-balance">Site overview</h1>
+          <p className="text-xs text-neutral-500 mt-1 text-pretty">Screen capacity, live request volume, and per-display share for this site.</p>
+        </div>
+      </div>
       <SiteAnalytics key={siteId} siteId={siteId} loginKey={loginKey} />
     </div>
   );

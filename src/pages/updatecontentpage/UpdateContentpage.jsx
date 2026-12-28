@@ -42,7 +42,7 @@ export default function UpdateContentpage() {
         </button>
 
         {content && (
-          <span className="text-xs uppercase font-bold tracking-wider px-3 py-1 rounded-full bg-neutral-100 text-black border border-neutral-200">
+          <span className="text-xs uppercase font-bold px-3 py-1 rounded-full bg-neutral-100 text-black border border-neutral-200">
             {content.content_format?.toUpperCase() || "IMAGE"}
           </span>
         )}

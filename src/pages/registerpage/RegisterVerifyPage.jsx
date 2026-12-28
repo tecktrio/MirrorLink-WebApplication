@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import { MAKE_REGISTER, REQUEST_EMAIL_OTP } from '../../serverRequests/ServerRequests';
+import ScreenPilotLogo from '../../components/ScreenPilotLogo';
+import { HeroVideo } from '../landingpage/LandingPage';
 import './RegisterPage.css';
 
 export default function RegisterVerifyPage() {
@@ -41,8 +43,9 @@ export default function RegisterVerifyPage() {
   };
 
   return <main className="ml-landing ml-auth-page">
+    <HeroVideo />
     <header className="ml-nav">
-      <Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" /></Link>
+      <Link className="ml-brand" to="/" aria-label="ScreenPilot home"><ScreenPilotLogo className="h-10 w-auto" /></Link>
       <nav className="ml-nav-links"><Link to="/">Overview</Link><Link to="/pricing">Pricing</Link></nav>
       <Link className="ml-nav-cta" to="/login">Sign in <span className="ml-arrow">↗</span></Link>
     </header>

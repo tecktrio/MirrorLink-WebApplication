@@ -233,7 +233,7 @@ export default function TimelineEditor({
                     className={`w-9 h-9 sm:w-7 sm:h-7 rounded-full border-2 border-dashed transition-all flex items-center justify-center shadow-2xs cursor-pointer z-10 ${
                       dragOverIdx === 'insert-0'
                         ? 'border-black bg-black text-white scale-125'
-                        : 'border-neutral-300 group-hover:border-black bg-white group-hover:bg-black text-neutral-400 group-hover:text-white hover:scale-110'
+                        : 'border-neutral-300 group-hover:border-black bg-white group-hover:bg-black text-neutral-600 group-hover:text-white hover:scale-110'
                     }`}
                     title="Insert content at beginning of timeline"
                   >
@@ -372,19 +372,11 @@ export default function TimelineEditor({
                                     })
                                   }
                                 }}
-                                className={`h-6 px-2.5 rounded-full border transition-all flex items-center gap-1 shadow-2xs cursor-pointer z-10 text-[10px] font-bold ${
+                                className={`h-6 px-2.5 rounded-full border transition-transform flex items-center gap-1 shadow-2xs cursor-pointer z-10 text-[10px] font-bold ${
                                   isPopoverOpen
                                     ? 'ring-2 ring-black/20 scale-105'
                                     : 'hover:scale-105'
-                                } ${
-                                  activeTransId === 'neon'
-                                    ? 'bg-gradient-to-r from-cyan-600 to-pink-600 text-white border-cyan-300'
-                                    : activeTransId === 'rainbow'
-                                    ? 'bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white border-pink-300'
-                                    : activeTransId === 'amber'
-                                    ? 'bg-gradient-to-r from-amber-600 to-rose-600 text-white border-amber-300'
-                                    : 'bg-black text-white border-black hover:bg-neutral-800'
-                                }`}
+                                } bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800`}
                                 title={`Transition: ${activeTransId.toUpperCase()} (${hasNext ? 'Next Slide' : 'Loop to Start'}). Click to change.`}
                               >
                                 {(() => {
@@ -417,7 +409,7 @@ export default function TimelineEditor({
                                     ? 'border-black bg-black text-white scale-125'
                                     : isPopoverOpen
                                       ? 'border-black bg-black text-white'
-                                      : 'border-neutral-300 hover:border-black bg-white hover:bg-black text-neutral-400 hover:text-white hover:scale-110'
+                                      : 'border-neutral-300 hover:border-black bg-white hover:bg-black text-neutral-600 hover:text-white hover:scale-110'
                                 }`}
                                 title="Click to choose transition effect"
                               >
@@ -464,7 +456,7 @@ export default function TimelineEditor({
             <button
               type="button"
               onClick={() => setActiveTransitionPopover(null)}
-              className="w-5 h-5 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-black text-xs font-bold flex items-center justify-center cursor-pointer"
+              className="w-5 h-5 rounded-full hover:bg-neutral-100 text-neutral-600 hover:text-black text-xs font-bold flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -507,7 +499,7 @@ export default function TimelineEditor({
                       <div className="flex items-center gap-1.5">
                         <p className="font-bold leading-none">{opt.label}</p>
                         {opt.tag && (
-                          <span className="text-[9px] px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white shadow-2xs">
+                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${isCurrent ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}`}>
                             {opt.tag}
                           </span>
                         )}

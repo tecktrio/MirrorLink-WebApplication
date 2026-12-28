@@ -7,7 +7,8 @@ import { CookieContext } from "../../Contexts/CookieContext";
 import "../registerpage/RegisterPage.css";
 import "./LoginPage.css";
 import GoogleSignIn from "./GoogleSignIn";
-import ThemeToggle from "../../components/ThemeToggle";
+import ScreenPilotLogo from "../../components/ScreenPilotLogo";
+import { HeroVideo } from "../landingpage/LandingPage";
 
 export default function Loginpage() {
   const { DEBUG_LEVEL } = useContext(DebugLevelLoginContext);
@@ -63,9 +64,12 @@ export default function Loginpage() {
   return (
     <>
         <main className="ml-landing ml-auth-page ml-login-page">
+          <HeroVideo />
           <section className="ml-auth-layout">
             <div className="ml-auth-intro">
-              <div className="ml-eyebrow"><span /> YOUR SCREENS, IN SYNC</div>
+              <Link className="ml-auth-logo-link" to="/" aria-label="ScreenPilot home">
+                <ScreenPilotLogo className="ml-auth-logo" />
+              </Link>
               <h1>Welcome<br />back to <span>control.</span></h1>
               <p className="ml-hero-description">Sign in to organize your sites, prepare mirror displays, and manage the content you share across your network.</p>
               <div className="ml-hero-note"><span className="ml-note-line" /> One place to manage. Any screen to share.</div>
@@ -94,10 +98,9 @@ export default function Loginpage() {
             </form>
           </section>
           <footer className="ml-footer">
-            <Link className="ml-brand" to="/"><img src="/logo.png" alt="ScreenPilot" className="h-8 sm:h-9 w-auto max-w-[180px] object-contain" /></Link>
+            <Link className="ml-brand" to="/" aria-label="ScreenPilot home"><ScreenPilotLogo className="h-9 w-auto" /></Link>
             <span>Wireless display management</span>
             <a className="ml-footer-credit" href="https://bigburry.com" target="_blank" rel="noopener noreferrer">Made by Bigburry Hypersystems LLP</a>
-            <ThemeToggle showLabel />
           </footer>
         </main>
     </>

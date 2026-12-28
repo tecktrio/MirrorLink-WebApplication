@@ -155,7 +155,7 @@ export default function AddContentModal({
                 {step === 1 ? (insertIndex !== null ? `Insert Content (Position #${insertIndex + 1})` : 'Add from Global Library') : 'Select Target Timeslot'}
               </h2>
               {insertIndex !== null && step === 1 && (
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black text-white">
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black text-white">
                   Timeline Slot #{insertIndex + 1}
                 </span>
               )}
@@ -197,7 +197,7 @@ export default function AddContentModal({
             
             <div ref={libraryScroll} onScroll={handleLibraryScroll} className="min-h-32 p-4 overflow-y-auto flex-1">
               <section>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
+                <h3 className="text-xs font-bold uppercase text-neutral-500 mb-3 font-['Uber_Move']">Library items</h3>
                 {loadingLibrary ? <SkeletonRows label="Loading library" /> : filtered.length ? (
                   <div className="grid sm:grid-cols-2 gap-3">
                     {filtered.slice(0, visibleCount).map(item => (
@@ -265,7 +265,7 @@ export default function AddContentModal({
           <>
             <div className="p-5 overflow-y-auto flex-1 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-neutral-700 uppercase tracking-wider font-['Uber_Move']">Choose Target Timeslot</span>
+                <span className="text-xs font-bold text-neutral-700 uppercase font-['Uber_Move']">Choose Target Timeslot</span>
                 <button
                   onClick={() => setShowCreateSlot(!showCreateSlot)}
                   className="text-xs font-bold text-black hover:underline cursor-pointer flex items-center gap-1 font-['Uber_Move_Text']"
@@ -371,7 +371,7 @@ export default function AddContentModal({
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-black font-['Uber_Move']">{slot.name || (isDef ? 'Default Timeslot' : 'Scheduled Slot')}</span>
                             {isDef && (
-                              <span className="text-[10px] bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Default</span>
+                              <span className="text-[10px] bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded font-bold uppercase">Default</span>
                             )}
                           </div>
                           <p className="text-[11px] text-neutral-500 font-['Uber_Move_Text'] mt-0.5">

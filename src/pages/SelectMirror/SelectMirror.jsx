@@ -59,7 +59,7 @@ export default function SelectMirror({ site_id, handleclose, onMirrorAdded }) {
       {/* Selected Mirrors to Add */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-black">
+          <p className="text-xs font-bold uppercase text-black">
             Selected Mirrors to Add ({selectedMirrorList.length})
           </p>
         </div>
@@ -97,7 +97,7 @@ export default function SelectMirror({ site_id, handleclose, onMirrorAdded }) {
       {/* Available Unassigned Mirrors */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <p className="text-xs font-bold uppercase text-neutral-500">
             Available Unassigned Mirrors ({loading ? <Skeleton width={22} /> : availableMirrorList.length})
           </p>
         </div>
