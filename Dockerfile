@@ -7,7 +7,7 @@ RUN npm ci
 
 COPY . .
 
-ARG REACT_APP_API_URL=http://localhost:8000/api
+ARG REACT_APP_API_URL=https://screenpilot.bigburry.com/api
 ARG REACT_APP_VIEWER_URL=https://screen.bigburry.com
 ENV REACT_APP_API_URL=$REACT_APP_API_URL \
     REACT_APP_VIEWER_URL=$REACT_APP_VIEWER_URL

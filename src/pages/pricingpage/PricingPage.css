@@ -22,12 +22,21 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgb(255 255 255 / 14%);
-  background: transparent;
+  background: transparent !important;
   color: #ffffff;
 }
 
-.ml-price-nav a {
-  color: #ffffff;
+.ml-price-nav a,
+.ml-price-nav .ml-account-name,
+.ml-price-nav .ml-account-signout,
+.ml-price-nav .ml-theme-toggle {
+  color: #ffffff !important;
+}
+
+.ml-price-nav .ml-account-signout,
+.ml-price-nav .ml-theme-toggle {
+  background: transparent !important;
+  border-color: rgb(255 255 255 / 25%) !important;
 }
 
 .ml-price-nav img[src="/logo.png"] {
@@ -131,21 +140,21 @@
 
 .ml-price-card {
   min-width: 0;
-  background: rgb(15 23 42 / 24%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: transparent !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #ffffff;
   padding: 18px 18px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
-  border: 1px solid rgb(255 255 255 / 20%);
+  box-shadow: none;
+  border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
 }
 
 .ml-price-card.is-featured {
-  border: 1.5px solid rgb(255 255 255 / 55%);
-  background: rgb(15 23 42 / 36%);
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  background: transparent !important;
 }
 
 .ml-price-card.is-active-plan {
@@ -533,12 +542,27 @@
   z-index: 1;
   height: 76px;
   border-top: 1px solid rgb(255 255 255 / 14%);
-  background: transparent;
+  background: transparent !important;
   color: rgb(255 255 255 / 80%);
   padding: 0 max(7vw, 24px);
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+.ml-pricing-page .ml-country-search-input {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgb(255 255 255 / 25%) !important;
+}
+
+.ml-pricing-page .ml-country-search-input::placeholder {
+  color: rgb(255 255 255 / 60%) !important;
+}
+
+.ml-pricing-page .ml-country-header,
+.ml-pricing-page .ml-country-search-clear {
+  color: rgb(255 255 255 / 80%) !important;
 }
 
 .ml-pricing-footer img[src="/logo.png"] {
