@@ -11,7 +11,12 @@
         try { saved = localStorage.getItem("screenpilot-theme"); } catch (error) {}
         var dark = saved !== "light";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1b2a" : "#ffffff";
+        var publicVideoEdge = /^\/(?:login|register(?:\/verify)?|reset-password)?\/?$/i.test(window.location.pathname);
+        if (publicVideoEdge) {
+          document.documentElement.setAttribute("data-public-video-edge", "");
+          document.querySelector('meta[name="viewport"]').content = "width=device-width, initial-scale=1, viewport-fit=cover";
+        }
+        document.querySelector('meta[name="theme-color"]').content = publicVideoEdge ? "#0b110e" : dark ? "#0d1b2a" : "#ffffff";
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg?v=original" />
