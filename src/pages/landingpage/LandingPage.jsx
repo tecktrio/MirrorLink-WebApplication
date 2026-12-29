@@ -1,11 +1,12 @@
 import { LoadingMedia } from '../../components/Skeleton'
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./LandingPage.css";
 import { capabilities } from "./capabilities";
 import "./PricingPlan.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
+import ThemeToggle from "../../components/ThemeToggle";
 import ScreenPilotLogo from "../../components/ScreenPilotLogo";
 import { GET_FREESTREAMER_CATEGORIES } from "../../serverRequests/ServerRequests";
 
@@ -203,18 +204,21 @@ function FreeStreamer() {
   );
 }
 
-function LandingNavLinks({ className = "ml-public-nav-links" }) {
+function LandingNavLinks({ className = "ml-public-nav-links", includeHome = false }) {
+  const { pathname } = useLocation();
+  const current = path => pathname === path || (path === "/privacy-policy" && pathname === "/privacy") ? "page" : undefined;
   return (
     <nav className={className} aria-label="Primary">
-      <Link to="/applications">Applications</Link>
-      <Link to="/about">About</Link>
-      <Link to="/contact">Contact</Link>
-      <Link to="/privacy-policy">Privacy Policy</Link>
+      {includeHome && <Link to="/" aria-current={current("/")}>Home</Link>}
+      <Link to="/applications" aria-current={current("/applications")}>Applications</Link>
+      <Link to="/about" aria-current={current("/about")}>About</Link>
+      <Link to="/contact" aria-current={current("/contact")}>Contact</Link>
+      <Link to="/privacy-policy" aria-current={current("/privacy-policy")}>Privacy Policy</Link>
     </nav>
   );
 }
 
-function MobileLandingMenu() {
+export function PublicMobileMenu({ includeHome = false, showThemeToggle = false }) {
   const dialogRef = useRef(null);
   const buttonRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -250,7 +254,8 @@ function MobileLandingMenu() {
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
             </button>
           </div>
-          <LandingNavLinks className="ml-mobile-menu-links" />
+          <LandingNavLinks className="ml-mobile-menu-links" includeHome={includeHome} />
+          {showThemeToggle && <div className="ml-mobile-menu-theme"><ThemeToggle /></div>}
           <PublicAccountActions className="ml-mobile-menu-account" />
         </div>
       </dialog>
@@ -272,7 +277,7 @@ export default function LandingPage() {
     <div className="ml-landing ml-landing--home">
       <HeroVideo />
       <header className="ml-nav ml-landing-header">
-        <MobileLandingMenu />
+        <PublicMobileMenu />
         <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home">
           <svg className="ml-landing-logo" viewBox="100 160 610 480" aria-hidden="true">
             <defs>
