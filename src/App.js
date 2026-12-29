@@ -1,5 +1,5 @@
 // src/App.js
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useLayoutEffect } from "react";
 import {
   BrowserRouter as Router,
   Route,
@@ -50,6 +50,7 @@ import SubscriptionPage from "./pages/subscription/SubscriptionPage";
 import PrivacyPolicyPage from "./pages/privacypolicy/PrivacyPolicyPage";
 import Cookies from "js-cookie";
 import { Navigate } from "react-router-dom";
+import { ThemeContext } from "./Contexts/ThemeContext";
 
 function ScreenTimelineRedirect() {
   const { screenId } = useParams();
@@ -60,6 +61,36 @@ function AccountRequired({ children }) {
   const { pathname, search, hash } = useLocation();
   const next = new URLSearchParams({ next: pathname + search + hash });
   return Cookies.get("login_key") ? children : <Navigate to={`/login?${next}`} replace />;
+}
+
+// The video-led public pages opt into the full Safari viewport, including its
+// exposed safe-area insets. Other routes keep their current viewport behavior.
+function PublicVideoViewport() {
+  const { pathname } = useLocation();
+  const { theme } = useContext(ThemeContext);
+  const edge = /^\/(?:login|register(?:\/verify)?|reset-password)?\/?$/i.test(pathname);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const viewport = document.querySelector('meta[name="viewport"]');
+    root.toggleAttribute("data-public-video-edge", edge);
+    viewport?.setAttribute("content", edge
+      ? "width=device-width, initial-scale=1, viewport-fit=cover"
+      : "width=device-width, initial-scale=1");
+  }, [edge]);
+
+  useEffect(() => {
+    if (!edge) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    // The artwork is intentionally dark in both themes. Match its fallback
+    // instead of showing a contrasting strip while Safari loads the video.
+    meta?.setAttribute("content", "#0b110e");
+    return () => {
+      meta?.setAttribute("content", document.documentElement.dataset.theme === "dark" ? "#0d1b2a" : "#ffffff");
+    };
+  }, [edge, theme]);
+
+  return null;
 }
 
 function App() {
@@ -80,6 +111,7 @@ function App() {
                     <GlobalContextProvider>
                       <DebugLevelContextProvider>
                         <Router>
+                          <PublicVideoViewport />
                           <Routes>
                             <Route path="/applications" element={<ApplicationsPage />} />
                             <Route path="/login" element={<Loginpage />} />
