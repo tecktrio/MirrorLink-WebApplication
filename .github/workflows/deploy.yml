@@ -1,14 +1,45 @@
-name: Deploy WebApplication to EC2
+name: ScreenPilot Web CI/CD
 
 on:
   push:
     branches:
+      - codex
+      - master
+  pull_request:
+    branches:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: screenpilot-web-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify production web build
+        run: npm run build
+        env:
+          # Existing CRA lint warnings are non-blocking; compilation errors still fail.
+          CI: 'false'
+          REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://screenpilot.bigburry.com/api' }}
+          REACT_APP_VIEWER_URL: ${{ vars.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com' }}
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: Production
 
     steps:
@@ -21,11 +52,17 @@ jobs:
           REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://screenpilot.bigburry.com/api' }}
           REACT_APP_VIEWER_URL: ${{ vars.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com' }}
         run: |
+          set -euo pipefail
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_USER" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::error::Production EC2 deployment secrets are missing."
+            exit 1
+          fi
           mkdir -p ~/.ssh
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
 
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
             set -e
             REPO_DIR="${APP_DIR:-\$HOME/mirrorlink/MirrorLink-WebApplication}"
 
