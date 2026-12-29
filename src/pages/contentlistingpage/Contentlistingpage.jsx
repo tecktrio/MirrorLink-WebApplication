@@ -1,5 +1,5 @@
 import Skeleton from '../../components/Skeleton'
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   GET_AVAILABLE_CONTENTS_ON_SITE,
@@ -77,6 +77,8 @@ export default function Contentlistingpage() {
   const { pageActions, pageTabs } = useOutletContext() || {}
   const returnToTimeline = state?.timeline
   const [setupTab, setSetupTab] = useState('editor')
+  const tabTouch = useRef(null)
+  const suppressTabClickUntil = useRef(0)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [contentlist, setContentList] = useState([])
   const [filteredList, setFilteredList] = useState([])
@@ -579,12 +581,47 @@ export default function Contentlistingpage() {
     setSetupTab(setupTabs[nextIndex].id)
   }
 
+  // Rightward swipe moves to the next tab, leftward to the previous tab.
+  // Do not steal gestures from form controls, modal dialogs, previews or
+  // the horizontal timeline editor.
+  function startTabSwipe(event) {
+    tabTouch.current = null
+    suppressTabClickUntil.current = 0
+    if (!window.matchMedia('(max-width: 900px)').matches ||
+        event.touches.length !== 1 || isModalOpen || isSlotModalOpen || previewOpen) return
+    const target = event.target
+    if (!(target instanceof Element)) return
+    const onTabStrip = Boolean(target.closest('.screen-setup-tabs'))
+    if (!onTabStrip && target.closest('button, a, input, select, textarea, video, audio, canvas, iframe, [contenteditable], [draggable="true"], [role="slider"], [role="dialog"], [data-no-tab-swipe], .overflow-x-auto, .overflow-x-scroll')) return
+    const touch = event.touches[0]
+    // Keep iOS's own edge/back gesture available.
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return
+    tabTouch.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY }
+  }
+
+  function finishTabSwipe(event) {
+    const start = tabTouch.current
+    tabTouch.current = null
+    if (!start || event.touches.length !== 0) return
+    const touch = Array.from(event.changedTouches).find(item => item.identifier === start.id)
+    if (!touch) return
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return
+    const index = setupTabs.findIndex(tab => tab.id === setupTab)
+    const next = index + (dx > 0 ? 1 : -1)
+    suppressTabClickUntil.current = Date.now() + 400
+    if (next >= 0 && next < setupTabs.length) setSetupTab(setupTabs[next].id)
+  }
+
   const tabs = (
     <div role="tablist" aria-label="Screen setup" className="screen-setup-tabs flex border-b border-neutral-200">
       {setupTabs.map(({ id, label }, index) => (
         <button key={id} type="button" role="tab" id={`screen-tab-${id}`}
           aria-controls={`screen-panel-${id}`} aria-selected={setupTab === id}
-          tabIndex={setupTab === id ? 0 : -1} onClick={() => setSetupTab(id)}
+          tabIndex={setupTab === id ? 0 : -1} onClick={event => {
+            if (event.detail === 0 || Date.now() > suppressTabClickUntil.current) setSetupTab(id)
+          }}
           onKeyDown={event => handleTabKey(event, index)}
           className={`min-h-11 min-w-0 border-b-2 px-3 py-2 text-xs font-bold ${setupTab === id
             ? 'border-black text-black' : 'border-transparent text-neutral-600 hover:text-black'}`}>
@@ -595,7 +632,10 @@ export default function Contentlistingpage() {
   )
 
   return (
-    <div className="space-y-3 font-['Uber_Move_Text']">
+    <div className="space-y-3 font-['Uber_Move_Text']"
+      onTouchStart={startTabSwipe} onTouchEnd={finishTabSwipe}
+      onTouchMove={event => { if (event.touches.length !== 1) tabTouch.current = null }}
+      onTouchCancel={() => { tabTouch.current = null }}>
       {/* Toast Notification */}
       {message && (
         <div className="fixed bottom-6 right-6 z-50 bg-black text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg animate-fade-in font-['Uber_Move_Text']">
@@ -677,7 +717,7 @@ export default function Contentlistingpage() {
         {setupTab === 'editor' && (
           <div className="space-y-3">
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="mx-auto w-full min-w-0 max-w-4xl">
+              <div className="mx-auto w-full min-w-0 max-w-4xl" data-no-tab-swipe>
                 {mirror_id && <LiveVirtualScreen key={mirror_id} mirror={liveStatus} suspended={previewOpen}
                   items={filteredList} index={resolvedIndex} onSelect={setEditorIndex}
                   defaultDuration={photoSpeed} timeslotId={selectedTimeslotId} loading={loading} getVideoPreview={getVideoPreview} />}
@@ -702,7 +742,7 @@ export default function Contentlistingpage() {
                   </select>
                 </div>
                 {loading ? <Skeleton height={116} label="Loading timeline" /> : (
-                  <TimelineEditor
+                  <div data-no-tab-swipe><TimelineEditor
                     items={filteredList}
                     defaultDuration={photoSpeed}
                     resolvedIndex={resolvedIndex}
@@ -713,7 +753,7 @@ export default function Contentlistingpage() {
                     onUpdateDuration={handleUpdateItemDuration}
                     onRemoveItem={handleRemoveFromMirror}
                     onReorder={persistReorderedPlaylist}
-                  />
+                  /></div>
                 )}
               </div>
             </div>
