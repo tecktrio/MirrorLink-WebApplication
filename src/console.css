@@ -9,7 +9,20 @@
 .ml-console :is(h1,h2,h3,h4,h5,h6) { color: var(--sp-ink); letter-spacing: -.02em; }
 .ml-console-footer { border-color: var(--sp-line); background: transparent; }
 .ml-console-with-sidebar { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
-.ml-console-page-top { display: none; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+/* Keep the authenticated page header in the document scrollport. Avoid an
+   overflow-x:hidden scroll container that prevents sticky positioning. */
+body:has(.ml-console-with-sidebar) { overflow-x: clip; }
+.ml-console-page-top {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  align-items: flex-start;
+  gap: 12px;
+  margin-block: -8px 8px;
+  padding-block: 8px;
+  background: var(--sp-canvas);
+}
 .ml-console-page-top:has(.ml-console-page-actions:not(:empty), .ml-console-page-tabs:not(:empty)) { display: flex; }
 .ml-console-page-tabs { flex: 1; min-width: 0; }
 .ml-console-page-tabs:empty { display: none; }
