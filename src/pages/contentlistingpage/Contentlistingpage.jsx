@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import {
   GET_AVAILABLE_CONTENTS_ON_SITE,
   GET_EDITOR_VIDEO_PREVIEW,
+  GET_TIMELINE_THUMBNAILS,
   REMOVE_CONTENT_FROM_MIRROR,
   UPDATE_MIRROR_PLAYLIST_ORDER,
   GET_MIRROR_LIVE_STATUS,
@@ -227,6 +228,54 @@ export default function Contentlistingpage() {
   useEffect(() => {
     setFilteredList(currentSlotContents)
   }, [currentSlotContents])
+
+  // Legacy media thumbnails are generated asynchronously on the server. Refresh
+  // only their metadata, not the playlist, so editing/playback state stays intact.
+  const missingThumbnailKey = useMemo(() => currentSlotContents.filter(item =>
+    !item.thumbnail_url && item.content_url && !item.is_menu &&
+    /^[a-f0-9]{24}$/i.test(String(item._id)) &&
+    !['svg', 'menu'].includes(String(item.content_format || '').toLowerCase().replace(/^\./, ''))
+  ).map(item => String(item._id)).sort().slice(0, 50).join(','), [currentSlotContents])
+
+  useEffect(() => {
+    if (loading || setupTab !== 'editor' || !mirror_id || !previewLoginKey || !missingThumbnailKey) return
+    let active = true
+    let timer
+    let attempt = 0
+    const ids = missingThumbnailKey.split(',')
+    const delays = [3000, 5000, 8000, 12000, 15000]
+    const schedule = () => {
+      if (active && attempt < delays.length) timer = setTimeout(refresh, delays[attempt++])
+    }
+    const refresh = async () => {
+      try {
+        const response = await GET_TIMELINE_THUMBNAILS(previewLoginKey, ids)
+        if (!active) return
+        const ready = new Map((response?.data || []).filter(item => item.thumbnail_url)
+          .map(item => [String(item._id), item]))
+        if (ready.size) {
+          const mergeThumbnails = previous => {
+            let changed = false
+            const next = previous.map(item => {
+              const thumbnail = ready.get(String(item._id))
+              if (!thumbnail || item.content_url !== thumbnail.content_url || item.thumbnail_url) return item
+              changed = true
+              return { ...item, thumbnail_url: thumbnail.thumbnail_url, thumbnail_fallback_url: thumbnail.thumbnail_fallback_url }
+            })
+            return changed ? next : previous
+          }
+          setContentList(mergeThumbnails)
+          setTimelineMedia(mergeThumbnails)
+          setFilteredList(mergeThumbnails)
+        }
+      } catch {
+        // Keep the existing editor responsive if the metadata request fails.
+      }
+      schedule()
+    }
+    schedule()
+    return () => { active = false; clearTimeout(timer) }
+  }, [loading, setupTab, mirror_id, previewLoginKey, missingThumbnailKey])
 
   // Detect which slot is currently broadcasting right now
   const activeNowSlotId = useMemo(() => {

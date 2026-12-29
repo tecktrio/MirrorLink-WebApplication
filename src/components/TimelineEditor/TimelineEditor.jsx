@@ -1,6 +1,6 @@
-import { LoadingMedia } from '../Skeleton'
+import ResilientThumbnail from '../ResilientThumbnail'
 import React, { useState, useRef, useEffect } from 'react'
-import { getMediaThumbnailUrl, isVideoMedia } from '../../utils/mediaThumbnail'
+import { isVideoMedia } from '../../utils/mediaThumbnail'
 
 /**
  * TimelineEditor
@@ -290,36 +290,10 @@ export default function TimelineEditor({
                         title={clip.content_title || `Clip #${index + 1}`}
                       >
                         {/* Pure Content Only */}
-                        {isVideo && !clip.thumbnail_url ? (
-                          <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
-                            <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
-                              <div className="w-7 h-7 rounded-full bg-white/90 text-black flex items-center justify-center shadow-xs text-xs">
-                                ▶
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
-                            <LoadingMedia
-                              src={getMediaThumbnailUrl(clip)}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="w-full h-full object-cover pointer-events-none"
-                              draggable={false}
-                              onError={(e) => {
-                                e.target.style.display = 'none'
-                              }}
-                            />
-                            {isVideo && (
-                              <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
-                                <div className="w-7 h-7 rounded-full bg-white/90 text-black flex items-center justify-center shadow-xs text-xs">
-                                  ▶
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
+                        <div className="w-full h-full relative flex items-center justify-center bg-black pointer-events-none">
+                          <ResilientThumbnail item={clip} loading={isResolved ? "eager" : "lazy"}
+                            className="w-full h-full object-cover pointer-events-none" showVideoBadge />
+                        </div>
                         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/75 px-1.5 py-0.5 text-[10px] text-white pointer-events-none">
                           <span className="min-w-0 flex-1 truncate">{clip.content_title || `Clip ${index + 1}`}</span>
                           {!isVideo && <span className="shrink-0 font-mono">{Number(clip.duration) || Number(defaultDuration) || 5}s</span>}
