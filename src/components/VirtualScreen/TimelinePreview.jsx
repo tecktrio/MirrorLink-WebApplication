@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isVideoMedia } from "../../utils/mediaThumbnail";
 import Skeleton from "../Skeleton";
+import ResilientThumbnail from "../ResilientThumbnail";
 
 function mediaSource(item) {
   return item?.preview_url || item?.content_url || (!isVideoMedia(item) && item?.thumbnail_url);
@@ -82,7 +83,7 @@ function PreviewClip({ item, playing, duration, onAdvance, getVideoPreview }) {
   if (isVideo && !videoSrc) {
     return (
       <div className="absolute inset-0" aria-busy={Boolean(playing && waiting)}>
-        {item.thumbnail_url && <img src={item.thumbnail_url} alt={item.content_title || "Video thumbnail"} className={mediaClass} />}
+        <ResilientThumbnail item={item} alt={item.content_title || "Video thumbnail"} className={mediaClass} loading="eager" />
         {playing && waiting && <div className="absolute inset-x-3 bottom-3"><Skeleton width={125} height={12} label="Preparing lightweight video preview" /></div>}
       </div>
     );
@@ -92,8 +93,8 @@ function PreviewClip({ item, playing, duration, onAdvance, getVideoPreview }) {
       aria-label={item.content_title || "Timeline video"} onEnded={onAdvance}
       onError={handleMediaError} />
   ) : (
-    <img src={source} alt={item.content_title || "Timeline image"} className={mediaClass}
-      onError={handleMediaError} />
+    <ResilientThumbnail item={item} alt={item.content_title || "Timeline image"} className={mediaClass}
+      loading="eager" onUnavailable={() => setFailed(true)} />
   );
 }
 
