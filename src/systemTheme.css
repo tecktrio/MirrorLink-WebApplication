@@ -1142,3 +1142,21 @@ dialog.ml-drawer-panel::backdrop {
 ) {
   color: var(--theme-muted) !important;
 }
+
+/* The document behind the console uses the same canvas color, including
+   overscroll and browser-exposed safe areas. Keep public pages unchanged. */
+:root:has(.ml-console-with-sidebar) {
+  --console-edge-canvas: #faf8f4;
+  background-color: var(--console-edge-canvas);
+}
+:root[data-theme="dark"]:has(.ml-console-with-sidebar) {
+  --console-edge-canvas: #18212b;
+}
+:root:has(.ml-console-with-sidebar) body {
+  background-color: var(--console-edge-canvas);
+}
+:root:has(.ml-console-with-sidebar) .ml-console-with-sidebar {
+  --theme-canvas: var(--console-edge-canvas);
+  --sp-canvas: var(--console-edge-canvas);
+  background-color: var(--console-edge-canvas);
+}
