@@ -563,7 +563,7 @@ body,
   color: #ffffff;
 }
 
-:where(:root[data-theme="dark"]) .ml-landing :is(.ml-plan-card, .ml-card-icon, .ml-story-tag, .ml-story-author, .ml-story-metric) {
+:where(:root[data-theme="dark"]) .ml-landing :is(.ml-plan-card, .ml-card-icon, .ml-story-tag, .ml-story-metric) {
   background-color: var(--theme-raised);
   border-color: var(--theme-line);
 }
@@ -1213,4 +1213,36 @@ dialog.ml-drawer-panel::backdrop {
   :root[data-public-video-edge] .ml-auth-page .ml-footer {
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Client stories: no colored rectangle behind the name or pending image. */
+.ml-landing.ml-landing--home :is(.ml-story-author, .ml-story-media) {
+  background: transparent;
+}
+.ml-landing--home .ml-story-media .ml-story-image-unready {
+  opacity: 0;
+}
+.ml-landing--home .ml-story-image-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--theme-text);
+  font-size: 12px;
+  pointer-events: none;
+  background: transparent;
+}
+.ml-landing--home .ml-story-image-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ml-story-image-spin 0.85s linear infinite;
+}
+@keyframes ml-story-image-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-landing--home .ml-story-image-spinner { animation: none; }
 }
