@@ -74,6 +74,8 @@ export const UPDATE_SCREEN = (login_key, mirror_id) =>
     AUTH_REQUEST({ service: 'UpdateScreen', login_key, mirror_id }, { quiet: true });
 export const GET_SCREEN_UPDATE_STATUS = (login_key, mirror_id) =>
     AUTH_REQUEST({ service: 'GetScreenUpdateStatus', login_key, mirror_id }, { quiet: true });
+export const GET_TIMELINE_THUMBNAILS = (login_key, content_ids) =>
+    AUTH_REQUEST({ service: 'GetTimelineThumbnails', login_key, content_ids }, { quiet: true });
 export const GET_EDITOR_VIDEO_PREVIEW = (login_key, content_id) =>
     AUTH_REQUEST({ service: 'GetEditorVideoPreview', login_key, content_id }, { quiet: true });
 export const RENAME_MIRROR = (login_key, mirror_id, mirror_name) =>
