@@ -4,7 +4,7 @@ import Cookies from "js-cookie";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ScreenPilotLogo from "../../components/ScreenPilotLogo";
 import { capabilities } from "./capabilities";
-import { HeroVideo } from "./LandingPage";
+import { HeroVideo, PublicMobileMenu } from "./LandingPage";
 import "./LandingPage.css";
 import "./ApplicationsPage.css";
 
@@ -34,6 +34,7 @@ export default function ApplicationsPage() {
       <HeroVideo />
       <header className="sp-applications-header">
         <div className="sp-applications-wrap">
+          <PublicMobileMenu includeHome />
           <Link className="sp-applications-home" to="/" aria-label="ScreenPilot home">
             <ScreenPilotLogo className="sp-applications-logo" />
           </Link>
