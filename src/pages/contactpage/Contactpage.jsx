@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ScreenPilotLogo from "../../components/ScreenPilotLogo";
-import { HeroVideo } from "../landingpage/LandingPage";
+import { HeroVideo, PublicMobileMenu } from "../landingpage/LandingPage";
 import "../landingpage/LandingPage.css";
 import "../landingpage/ApplicationsPage.css";
 
@@ -34,6 +34,7 @@ export default function Contactpage() {
       <HeroVideo />
       <header className="sp-applications-header">
         <div className="sp-applications-wrap">
+          <PublicMobileMenu includeHome />
           <Link className="sp-applications-home" to="/" aria-label="ScreenPilot home">
             <ScreenPilotLogo className="sp-applications-logo" />
           </Link>

@@ -6,7 +6,7 @@ import "../landingpage/ApplicationsPage.css";
 import "./PrivacyPolicyPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ScreenPilotLogo from "../../components/ScreenPilotLogo";
-import { HeroVideo } from "../landingpage/LandingPage";
+import { HeroVideo, PublicMobileMenu } from "../landingpage/LandingPage";
 
 const viewerUrl = (process.env.REACT_APP_VIEWER_URL || "https://screen.bigburry.com").replace(/\/+$/, "");
 
@@ -135,6 +135,7 @@ export default function PrivacyPolicyPage() {
       <HeroVideo />
       <header className="sp-applications-header">
         <div className="sp-applications-wrap">
+          <PublicMobileMenu includeHome />
           <Link className="sp-applications-home" to="/" aria-label="ScreenPilot home">
             <ScreenPilotLogo className="sp-applications-logo" />
           </Link>

@@ -1740,9 +1740,9 @@ html {
   color: var(--ml-muted);
 }
 
-/* Mobile-only landing navigation: keep the brand visible and put links in a drawer. */
-.ml-landing--home .ml-mobile-menu-trigger { display: none; }
-.ml-landing--home .ml-mobile-menu:not([open]) { display: none; }
+/* Shared public-page mobile navigation: keep the brand visible and put links in a drawer. */
+.ml-mobile-menu-trigger { display: none; }
+.ml-mobile-menu:not([open]) { display: none; }
 @media (max-width: 960px) {
   .ml-landing.ml-landing--home .ml-landing-header {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1752,8 +1752,8 @@ html {
   }
   .ml-landing--home .ml-landing-header .ml-brand { justify-self: end; grid-column: 2; grid-row: 1; }
   .ml-landing--home .ml-landing-header .ml-public-nav-actions { display: none; }
-  .ml-landing--home .ml-mobile-menu-trigger,
-  .ml-landing--home .ml-mobile-menu-close {
+  .ml-mobile-menu-trigger,
+  .ml-mobile-menu-close {
     display: inline-grid;
     place-items: center;
     width: 44px;
@@ -1765,8 +1765,8 @@ html {
     border-radius: 5px;
     cursor: pointer;
   }
-  .ml-landing--home .ml-mobile-menu-trigger { grid-column: 1; grid-row: 1; justify-self: start; }
-  .ml-landing--home .ml-mobile-menu[open] {
+  .ml-mobile-menu-trigger { grid-column: 1; grid-row: 1; justify-self: start; }
+  .ml-mobile-menu[open] {
     position: fixed;
     inset: 0 auto 0 0;
     margin: 0;
@@ -1781,16 +1781,16 @@ html {
     background: #111a15;
     color: #fff;
   }
-  .ml-landing--home .ml-mobile-menu::backdrop { background: rgb(0 0 0 / 55%); }
-  .ml-landing--home .ml-mobile-menu-inner { min-height: 100%; display: flex; flex-direction: column; padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
-  .ml-landing--home .ml-mobile-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 22px; margin-bottom: 22px; }
-  .ml-landing--home .ml-mobile-menu-links { display: flex; flex-direction: column; }
-  .ml-landing--home .ml-mobile-menu-links a { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid rgb(255 255 255 / 15%); color: #fff; font-size: 16px; }
-  .ml-landing--home .ml-mobile-menu-links a:hover { color: #98e2b0; }
-  .ml-landing--home .ml-mobile-menu-account { display: flex; flex-wrap: wrap; align-items: center; margin-top: 24px; gap: 12px; white-space: normal; }
-  .ml-landing--home a.ml-mobile-menu-account, .ml-landing--home .ml-mobile-menu-account .ml-account-panel, .ml-landing--home .ml-mobile-menu-account .ml-account-signout { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid rgb(255 255 255 / 30%); border-radius: 5px; background: transparent; color: #fff !important; font-size: 14px; }
-  .ml-landing--home .ml-mobile-menu-account .ml-account-name { display: inline; color: #fff; max-width: 100%; }
-  .ml-landing--home .ml-mobile-menu-trigger:focus-visible, .ml-landing--home .ml-mobile-menu :is(a, button):focus-visible { outline: 2px solid #98e2b0; outline-offset: 3px; }
+  .ml-mobile-menu::backdrop { background: rgb(0 0 0 / 55%); }
+  .ml-mobile-menu-inner { min-height: 100%; display: flex; flex-direction: column; padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+  .ml-mobile-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 22px; margin-bottom: 22px; }
+  .ml-mobile-menu-links { display: flex; flex-direction: column; }
+  .ml-mobile-menu-links a { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid rgb(255 255 255 / 15%); color: #fff; font-size: 16px; }
+  .ml-mobile-menu-links a:hover { color: #98e2b0; }
+  .ml-mobile-menu-account { display: flex; flex-wrap: wrap; align-items: center; margin-top: 24px; gap: 12px; white-space: normal; }
+  a.ml-mobile-menu-account, .ml-mobile-menu-account .ml-account-panel, .ml-mobile-menu-account .ml-account-signout { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid rgb(255 255 255 / 30%); border-radius: 5px; background: transparent; color: #fff !important; font-size: 14px; }
+  .ml-mobile-menu-account .ml-account-name { display: inline; color: #fff; max-width: 100%; }
+  .ml-mobile-menu-trigger:focus-visible, .ml-mobile-menu :is(a, button):focus-visible { outline: 2px solid #98e2b0; outline-offset: 3px; }
 }
 @media (max-width: 760px) {
   .ml-landing.ml-landing--home .ml-hero { align-items: center; justify-content: center; min-height: clamp(480px, 75dvh, 650px); padding: 32px var(--ml-hero-gutter) 88px; text-align: center; }
@@ -1798,4 +1798,27 @@ html {
   .ml-landing.ml-landing--home .ml-hero h1 { margin: 0 0 22px; font-size: clamp(32px, 8vw, 50px); line-height: 1.1; }
   .ml-landing.ml-landing--home .ml-hero-description { margin-inline: auto; }
   .ml-landing.ml-landing--home .ml-hero-actions { justify-content: center; }
+}
+
+/* Match the home hamburger and drawer on every public page with a navbar. */
+@media (max-width: 960px) {
+  .sp-applications-header .ml-public-nav-actions,
+  .ml-price-nav .ml-pricing-nav-right {
+    display: none;
+  }
+  .sp-applications-header .sp-applications-home,
+  .ml-price-nav .ml-price-brand {
+    margin-inline-start: auto;
+  }
+  .ml-mobile-menu-links a[aria-current="page"] {
+    color: #98e2b0;
+  }
+  .ml-mobile-menu-theme {
+    margin-top: 24px;
+  }
+  .ml-mobile-menu-theme .ml-theme-toggle {
+    color: #fff !important;
+    background: transparent !important;
+    border-color: rgb(255 255 255 / 30%) !important;
+  }
 }

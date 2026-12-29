@@ -7,7 +7,7 @@ import { SERVER_URL, GET_PLAN_DETAILS, GET_SUBSCRIPTION_DETAILS, CONVERT_CURRENC
 import "./PricingPage.css";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
-import { HeroVideo } from "../landingpage/LandingPage";
+import { HeroVideo, PublicMobileMenu } from "../landingpage/LandingPage";
 
 const commonBenefits = ["Unlimited content", "Menus, streaming, queue displays and ad management", "All core features included"];
 const BUSINESS_ID = "mirrorlink-business-monthly";
@@ -245,6 +245,7 @@ export default function PricingPage() {
         )}
       </dialog>
       <header className="ml-price-nav">
+        <PublicMobileMenu includeHome showThemeToggle />
         <Link className="ml-price-brand" to="/">
           <img src="/logo.png" alt="ScreenPilot" className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[260px] object-contain" />
         </Link>
