@@ -7,6 +7,7 @@ import SitePicker from "./SitePicker";
 import { preferredSite, readPreferredSite, rememberPreferredSite } from "./sitePreference";
 import PublicAccountActions from "../../components/PublicAccountActions";
 import ThemeToggle from "../../components/ThemeToggle";
+import { ThemeContext } from "../../Contexts/ThemeContext";
 import "./Dashboard.css";
 import ConsoleIcon from "../../components/ConsoleIcon";
 import { SkeletonRows } from "../../components/Skeleton";
@@ -36,6 +37,7 @@ const parentSections = {
 
 export default function Dashboard() {
   const { getCookie, removeCookie, setCookie } = useContext(CookieContext);
+  const { theme } = useContext(ThemeContext);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -71,6 +73,19 @@ export default function Dashboard() {
   const [siteLoadAttempt, setSiteLoadAttempt] = useState(0);
   const siteReady = selectedSite?.loginKey === loginKey && selectedSite?.id === siteId;
   const selectedSiteName = siteReady ? selectedSite.name : "";
+
+  // Match Safari's browser edge tint to the currently rendered console canvas.
+  // Public routes retain the existing public theme color.
+  useEffect(() => {
+    if (publicPage) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const consoleShell = document.querySelector('.ml-console-with-sidebar');
+    if (!meta || !consoleShell) return;
+    meta.setAttribute('content', getComputedStyle(consoleShell).backgroundColor);
+    return () => {
+      meta.setAttribute('content', theme === 'dark' ? '#0d1b2a' : '#ffffff');
+    };
+  }, [publicPage, theme]);
 
   useEffect(() => {
     closeMenu();
