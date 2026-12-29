@@ -9,10 +9,9 @@
       (function () {
         var saved;
         try { saved = localStorage.getItem("screenpilot-theme"); } catch (error) {}
-        var dark = saved === "dark" ||
-          (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var dark = saved !== "light";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.querySelector('meta[name="theme-color"]').content = dark ? "#090909" : "#ffffff";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1b2a" : "#ffffff";
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg?v=original" />
