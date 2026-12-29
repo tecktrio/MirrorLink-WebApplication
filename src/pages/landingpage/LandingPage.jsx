@@ -42,6 +42,32 @@ const clientStories = [
   },
 ];
 
+// Keep the image slot transparent and stable while each lazy image loads.
+function StoryImage({ src, alt }) {
+  const [result, setResult] = useState({ src: null, status: "pending" });
+  const status = !src ? "error" : result.src === src ? result.status : "pending";
+  return (
+    <>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className={status === "loaded" ? undefined : "ml-story-image-unready"}
+        onLoad={() => setResult({ src, status: "loaded" })}
+        onError={() => setResult({ src, status: "error" })}
+      />
+      {status === "pending" && (
+        <span className="ml-story-image-status" role="status" aria-label="Loading image">
+          <span className="ml-story-image-spinner" aria-hidden="true" />
+        </span>
+      )}
+      {status === "error" && (
+        <span className="ml-story-image-status" role="status">Image unavailable</span>
+      )}
+    </>
+  );
+}
+
 function Arrow({ diagonal = false }) {
   if (diagonal) {
     return (
@@ -434,7 +460,7 @@ export default function LandingPage() {
             {clientStories.map((story) => (
               <article className="ml-story-card" key={story.id}>
                 <div className="ml-story-media">
-                  <LoadingMedia src={story.image} alt={story.imageAlt} loading="lazy" />
+                  <StoryImage src={story.image} alt={story.imageAlt} />
                   <span className="ml-story-tag">{story.tag}</span>
                 </div>
                 <div className="ml-story-body">
