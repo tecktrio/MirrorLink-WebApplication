@@ -1,5 +1,5 @@
 import { LoadingMedia } from '../../components/Skeleton'
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import "./LandingPage.css";
@@ -177,6 +177,61 @@ function FreeStreamer() {
   );
 }
 
+function LandingNavLinks({ className = "ml-public-nav-links" }) {
+  return (
+    <nav className={className} aria-label="Primary">
+      <Link to="/applications">Applications</Link>
+      <Link to="/about">About</Link>
+      <Link to="/contact">Contact</Link>
+      <Link to="/privacy-policy">Privacy Policy</Link>
+    </nav>
+  );
+}
+
+function MobileLandingMenu() {
+  const dialogRef = useRef(null);
+  const buttonRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const close = () => dialogRef.current?.close();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 961px)");
+    const closeOnDesktop = () => { if (desktop.matches) dialogRef.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button className="ml-mobile-menu-trigger" type="button" ref={buttonRef}
+        aria-label="Open navigation menu" aria-expanded={open} aria-controls="ml-mobile-navigation"
+        onClick={() => { dialogRef.current?.showModal(); setOpen(true); }}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <dialog id="ml-mobile-navigation" className="ml-mobile-menu" ref={dialogRef} aria-labelledby="ml-mobile-navigation-title"
+        onClose={() => { setOpen(false); buttonRef.current?.focus(); }}
+        onClick={(event) => { if (event.target === event.currentTarget || event.target.closest("a, .ml-account-signout")) close(); }}>
+        <div className="ml-mobile-menu-inner">
+          <div className="ml-mobile-menu-heading">
+            <span id="ml-mobile-navigation-title">ScreenPilot</span>
+            <button className="ml-mobile-menu-close" type="button" onClick={close} aria-label="Close navigation menu">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <LandingNavLinks className="ml-mobile-menu-links" />
+          <PublicAccountActions className="ml-mobile-menu-account" />
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export default function LandingPage() {
   const controlPanelPath = Cookies.get("login_key") ? "/setup" : "/login";
   const [copied, setCopied] = useState(false);
@@ -191,6 +246,7 @@ export default function LandingPage() {
     <div className="ml-landing ml-landing--home">
       <HeroVideo />
       <header className="ml-nav ml-landing-header">
+        <MobileLandingMenu />
         <a className="ml-brand" href="#top" aria-label="ScreenPilot by Bigburry home">
           <svg className="ml-landing-logo" viewBox="100 160 610 480" aria-hidden="true">
             <defs>
@@ -203,12 +259,7 @@ export default function LandingPage() {
           <span>ScreenPilot</span>
         </a>
         <div className="ml-public-nav-actions">
-          <nav className="ml-public-nav-links" aria-label="Primary">
-            <Link to="/applications">Applications</Link>
-            <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
-            <Link to="/privacy-policy">Privacy Policy</Link>
-          </nav>
+          <LandingNavLinks />
           <PublicAccountActions className="ml-nav-cta" />
         </div>
       </header>
