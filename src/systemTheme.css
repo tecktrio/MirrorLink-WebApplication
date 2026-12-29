@@ -1160,3 +1160,57 @@ dialog.ml-drawer-panel::backdrop {
   --sp-canvas: var(--console-edge-canvas);
   background-color: var(--console-edge-canvas);
 }
+
+/* Public video pages: keep the document as the vertical scrollport and let the
+   artwork fill Safari's entire exposed viewport. Only controls receive insets. */
+:root[data-public-video-edge],
+:root[data-public-video-edge] body {
+  background-color: #0b110e;
+}
+:root[data-public-video-edge] body,
+:root[data-public-video-edge] .ml-landing:is(.ml-landing--home, .ml-auth-page) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+:root[data-public-video-edge] .ml-landing:is(.ml-landing--home, .ml-auth-page) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+/* Fixed inset edges, rather than a height limited to the unobscured viewport.
+   The large viewport also keeps the background stable while toolbars collapse. */
+:root[data-public-video-edge] .ml-hero-screen {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100lvh;
+  pointer-events: none;
+}
+:root[data-public-video-edge] .ml-landing--home .ml-landing-header {
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+}
+:root[data-public-video-edge] .ml-auth-page .ml-auth-layout {
+  padding-top: calc(76px + env(safe-area-inset-top, 0px));
+}
+:root[data-public-video-edge] .ml-landing:is(.ml-landing--home, .ml-auth-page) .ml-footer {
+  padding-bottom: calc(23px + env(safe-area-inset-bottom, 0px));
+}
+:root[data-public-video-edge] .ml-landing--home .ml-mobile-menu-inner {
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+@media (max-width: 960px) {
+  :root[data-public-video-edge] .ml-landing--home .ml-landing-header {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-width: 650px) {
+  :root[data-public-video-edge] .ml-auth-page .ml-auth-layout {
+    padding-top: calc(40px + env(safe-area-inset-top, 0px));
+  }
+  :root[data-public-video-edge] .ml-auth-page .ml-footer {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
