@@ -1109,3 +1109,36 @@ dialog.ml-drawer-panel::backdrop {
   filter: invert(1);
   mix-blend-mode: screen;
 }
+
+/* Mobile screen setup: all three tabs share the row evenly. */
+@media (max-width: 900px) {
+  .ml-console .screen-setup-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    touch-action: pan-y pinch-zoom;
+  }
+  .ml-console .screen-setup-tabs > [role="tab"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Strong elements had an independent fixed dark ink color from the
+   global typography rules. Apply the signed-in theme to the QR names. */
+:root[data-theme="dark"] .ml-console .qr-workspace :is(
+  .qr-folder-button strong, .qr-file-details strong, .qr-library-card strong,
+  .qr-library-card label, .qr-section-heading h1, .qr-section-heading h2
+) {
+  color: var(--theme-text) !important;
+}
+:root[data-theme="dark"] .ml-console .qr-workspace :is(
+  .qr-folder-button small, .qr-file-details small, .qr-library-card small
+) {
+  color: var(--theme-muted) !important;
+}
