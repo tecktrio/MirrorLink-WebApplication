@@ -66,6 +66,21 @@ jobs:
             set -e
             REPO_DIR="${APP_DIR:-\$HOME/mirrorlink/MirrorLink-WebApplication}"
 
+            echo "Inspecting port 4000 before changing production:"
+            docker ps --format '{{.Names}}|{{.Image}}|{{.Ports}}' | grep -E ':4000->' || true
+            if command -v ss >/dev/null 2>&1; then
+              ss -ltnp 'sport = :4000' || true
+            fi
+            port_owners=\$(docker ps --format '{{.Names}}|{{.Ports}}' | grep -E ':4000->' | cut -d'|' -f1 || true)
+            if [ -n "\$port_owners" ] && [ "\$port_owners" != "webapplication" ]; then
+              echo "Port 4000 belongs to an existing container; refusing to stop an unidentified service."
+              exit 1
+            fi
+            if [ -z "\$port_owners" ] && command -v ss >/dev/null 2>&1 && [ -n "\$(ss -H -ltn 'sport = :4000' 2>/dev/null)" ]; then
+              echo "Port 4000 belongs to an existing host process; refusing to stop it."
+              exit 1
+            fi
+
             cd "\$REPO_DIR"
             git fetch origin master
             git reset --hard origin/master
