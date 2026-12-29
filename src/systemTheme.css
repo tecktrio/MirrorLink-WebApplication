@@ -741,8 +741,7 @@ dialog.ml-drawer-panel::backdrop {
   --console-panel-radius: 12px;
 }
 
-.ml-console,
-:root[data-theme="dark"] .ml-console {
+.ml-console {
   color-scheme: light;
   --theme-canvas: #faf8f4;
   --theme-surface: #faf8f4;
@@ -776,7 +775,7 @@ dialog.ml-drawer-panel::backdrop {
 
 .ml-console-main :is(.border, .border-t, .border-b, .border-l, .border-r, [class*="border-neutral-"], [class*="border-slate-"], .border-gray-300, .divide-y > * + *),
 .ml-console-footer {
-  border-color: #0d1b2a !important;
+  border-color: var(--theme-line) !important;
 }
 
 .ml-console-main :is(h1, h2, h3, h4, h5, h6) {
@@ -1022,4 +1021,91 @@ dialog.ml-drawer-panel::backdrop {
     appearance: auto;
     background-image: none;
   }
+}
+/* Signed-in dark palette. Retain the existing light selection, and leave
+   public content and media artwork alone. */
+:root[data-theme="dark"] .ml-console {
+  color-scheme: dark;
+  --theme-canvas: #18212b;
+  --theme-surface: #202b38;
+  --theme-raised: #293747;
+  --theme-hover: #303f50;
+  --theme-line: #354457;
+  --theme-control-line: #526276;
+  --theme-text: #f1f5f9;
+  --theme-muted: #b4c1d0;
+  --theme-accent: #b4d9f7;
+  --theme-accent-hover: #345978;
+  --theme-shadow: none;
+  --theme-divider: var(--theme-line);
+  --theme-danger: #ffb4ad;
+  --theme-danger-bg: #482522;
+  --theme-success: #a6dfbd;
+  --theme-success-bg: #21382c;
+  --theme-warning: #f5d599;
+  --theme-warning-bg: #392d1d;
+  --theme-info: #b4d9f7;
+  --theme-info-bg: #23374e;
+  --sp-accent: #294c68;
+  --sp-canvas: var(--theme-canvas);
+  --sp-wash: var(--theme-raised);
+  --sp-line: var(--theme-line);
+  --sp-ink: var(--theme-text);
+  background-color: var(--theme-canvas);
+  color: var(--theme-text);
+}
+
+/* Tailwind arbitrary colors used by the broadcaster cards and filters
+   precede the shared palette. Match the individual utility tokens only. */
+:root[data-theme="dark"] .ml-console-main :is(
+  [class~="text-[#0f172a]"], [class~="text-[#102519]"],
+  [class~="text-[#1e293b]"], [class~="hover:text-[#0f172a]"]:hover,
+  .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-700,
+  .text-zinc-800, .text-zinc-900) {
+  color: var(--theme-text) !important;
+}
+:root[data-theme="dark"] .ml-console-main :is(
+  [class~="text-[#64748b]"], [class~="text-[#94a3b8]"],
+  .text-zinc-400, .text-zinc-500, .text-zinc-600) {
+  color: var(--theme-muted) !important;
+}
+:root[data-theme="dark"] .ml-console-main :is(
+  [class~="bg-[#f3f3ef]"], [class~="bg-[#efefec]"],
+  [class~="bg-[#efefeb]"], [class~="hover:bg-[#f3f3ef]"]:hover,
+  [class~="hover:bg-[#efefeb]"]:hover) {
+  background-color: var(--theme-raised) !important;
+}
+:root[data-theme="dark"] .ml-console-main :is(
+  [class~="bg-[#0f172a]"], [class~="bg-[#102519]"],
+  [class~="hover:bg-[#1e293b]"]:hover) {
+  background-color: var(--sp-accent);
+  color: #fff;
+}
+:root[data-theme="dark"] .ml-console-main :is([class~="bg-[#e8effc]"], [class~="bg-[#e0e7ff]"]) {
+  background-color: var(--theme-info-bg);
+}
+:root[data-theme="dark"] .ml-console-main [class~="text-[#2563eb]"] { color: var(--theme-info) !important; }
+:root[data-theme="dark"] .ml-console-main [class~="bg-[#dcfce7]"] { background-color: var(--theme-success-bg); }
+:root[data-theme="dark"] .ml-console-main [class~="text-[#15803d]"] { color: var(--theme-success) !important; }
+:root[data-theme="dark"] .ml-console-main [class~="bg-[#fef3c7]"] { background-color: var(--theme-warning-bg); }
+:root[data-theme="dark"] .ml-console-main [class~="text-[#854d0e]"] { color: var(--theme-warning) !important; }
+:root[data-theme="dark"] .ml-console-main :is([class*="border-[#e4e4df]"], [class*="border-[#d4d4ce]"]) {
+  border-color: var(--theme-line) !important;
+}
+:root[data-theme="dark"] .ml-console-main :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]), textarea, select) {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .ml-console-main :is(input, textarea)::placeholder {
+  color: var(--theme-muted) !important;
+}
+:root[data-theme="dark"] .ml-console-main :is(.ml-subscription-status > a, .ml-subscription-status > div > strong) {
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .ml-console-main :is(.ml-subscription-status > div > span, .ml-subscription-price small, .ml-subscription-heading .ml-eyebrow) {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .ml-console-main img[src="/logo.png"] {
+  filter: invert(1);
+  mix-blend-mode: screen;
 }
