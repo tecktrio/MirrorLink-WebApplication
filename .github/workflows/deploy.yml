@@ -62,25 +62,108 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           trap 'rm -f ~/.ssh/deploy_key' EXIT
 
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
-            set -e
-            REPO_DIR="${APP_DIR:-\$HOME/mirrorlink/MirrorLink-WebApplication}"
-
-            cd "\$REPO_DIR"
+          remote_args=$(printf '%q ' "$APP_DIR" "$REACT_APP_API_URL" "$REACT_APP_VIEWER_URL" "$GITHUB_SHA")
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" "bash -s -- $remote_args" <<'REMOTE_SCRIPT'
+            set -euo pipefail
+            REPO_DIR="${1:-$HOME/mirrorlink/MirrorLink-WebApplication}"
+            API_URL="$2"
+            VIEWER_URL="$3"
+            DEPLOY_SHA="$4"
+            image="mirrorlink-webapplication:${DEPLOY_SHA:0:12}"
+            cd "$REPO_DIR"
             git fetch origin master
-            git reset --hard origin/master
+            git merge-base --is-ancestor "$DEPLOY_SHA" origin/master
+            git reset --hard "$DEPLOY_SHA"
             git clean -fd -e .env
+            docker build -t "$image" --build-arg REACT_APP_API_URL="$API_URL" --build-arg REACT_APP_VIEWER_URL="$VIEWER_URL" .
 
-            docker build -t mirrorlink-webapplication \
-              --build-arg REACT_APP_API_URL="${REACT_APP_API_URL}" \
-              --build-arg REACT_APP_VIEWER_URL="${REACT_APP_VIEWER_URL}" \
-              .
+            # Build succeeded. Find the one running container that publishes host port 4000.
+            mapfile -t owners < <(docker ps --format '{{.Names}}|{{.Image}}|{{.Ports}}' | grep -E ':4000->' || true)
+            if [ "${#owners[@]}" -gt 1 ]; then
+              echo "More than one container owns port 4000; refusing to stop unrelated services."
+              printf '%s\n' "${owners[@]}"
+              exit 1
+            fi
+            target=webapplication
+            old=""
+            was_running=0
+            bind="127.0.0.1:4000:80"
+            network=""
+            if [ "${#owners[@]}" -eq 1 ]; then
+              IFS='|' read -r target old_image ports <<< "${owners[0]}"
+              echo "Port 4000 owner: $target ($old_image)"
+              case "${target,,}:${old_image,,}" in
+                *mirrorlink*web*|*screenpilot*web*|*webapplication*|*mirrorlink*frontend*|*screenpilot*frontend*|*screenpilot*) ;;
+                *) echo "Port owner is not identified as the ScreenPilot web application; refusing to stop it."; exit 1 ;;
+              esac
+              if [ "$(docker inspect --format '{{len .Mounts}}' "$target")" != "0" ]; then
+                echo "Existing web container has mounted files or volumes; preserve its configuration before replacing."
+                exit 1
+              fi
+              mapfile -t bindings < <(docker inspect --format '{{range $port,$entries := .HostConfig.PortBindings}}{{range $entries}}{{.HostIp}}|{{.HostPort}}{{"\n"}}{{end}}{{end}}' "$target" | sed '/^$/d')
+              if [ "${#bindings[@]}" -ne 1 ]; then
+                echo "Existing web container has multiple published ports; refusing to discard them."
+                exit 1
+              fi
+              IFS='|' read -r host_ip host_port <<< "${bindings[0]}"
+              if [ "$host_port" != "4000" ]; then
+                echo "Unexpected port mapping; refusing to change it."
+                exit 1
+              fi
+              case "$host_ip" in
+                ''|0.0.0.0) bind="4000:80" ;;
+                127.0.0.1) bind="127.0.0.1:4000:80" ;;
+                *) echo "Unexpected bind address; refusing to change it."; exit 1 ;;
+              esac
+              network=$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$target")
+              if [ "$network" = host ] || [[ "$network" == container:* ]]; then
+                echo "Existing web container uses a special network mode; refusing to replace it."
+                exit 1
+              fi
+              if [ "$(docker inspect --format '{{len .NetworkSettings.Networks}}' "$target")" != "1" ]; then
+                echo "Existing web container uses multiple networks; preserve its configuration before replacing."
+                exit 1
+              fi
+              old="$target"
+              was_running=1
+            elif command -v ss >/dev/null 2>&1 && [ -n "$(ss -H -ltn 'sport = :4000' 2>/dev/null)" ]; then
+              ss -ltnp 'sport = :4000' || true
+              echo "Port 4000 belongs to a host process, not a running Docker container."
+              exit 1
+            elif docker container inspect "$target" >/dev/null 2>&1; then
+              old="$target"
+            fi
 
-            docker rm -f webapplication || true
-            docker run -d --name webapplication --restart unless-stopped \
-              -p 127.0.0.1:4000:80 \
-              mirrorlink-webapplication
+            rollback=""
+            if [ -n "$old" ]; then
+              rollback="${target}-rollback-${DEPLOY_SHA:0:12}-$(date +%s)"
+              if [ "$was_running" = "1" ]; then docker stop "$old"; fi
+              if ! docker rename "$old" "$rollback"; then
+                if [ "$was_running" = "1" ]; then docker start "$old" || true; fi
+                exit 1
+              fi
+            fi
 
-            docker image prune -f
-          EOF
-          rm -f ~/.ssh/deploy_key
+            args=(--name "$target" --restart unless-stopped -p "$bind")
+            if [ -n "$network" ] && [ "$network" != default ]; then args+=(--network "$network"); fi
+            healthy=0
+            if docker run -d "${args[@]}" "$image"; then
+              for i in $(seq 1 20); do
+                if response=$(curl -fsS --max-time 5 http://127.0.0.1:4000/) && grep -qi ScreenPilot <<< "$response"; then
+                  healthy=1; break
+                fi
+                sleep 2
+              done
+            fi
+            if [ "$healthy" != 1 ]; then
+              echo "New web container failed its HTTP health check; restoring previous container."
+              docker rm -f "$target" || true
+              if [ -n "$rollback" ]; then
+                docker rename "$rollback" "$target"
+                if [ "$was_running" = "1" ]; then docker start "$target"; fi
+              fi
+              exit 1
+            fi
+            echo "ScreenPilot web container healthy on port 4000: $target"
+            if [ -n "$rollback" ]; then docker rm "$rollback"; fi
+          REMOTE_SCRIPT
