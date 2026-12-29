@@ -330,3 +330,21 @@ body:has(.ml-console-with-sidebar) { overflow-x: clip; }
 .ml-site-picker-option small { color: var(--theme-muted); }
 .ml-site-picker-option:hover, .ml-site-picker-option[aria-current="true"] { background: var(--theme-hover); }
 .ml-site-picker-option[aria-current="true"] { border-color: var(--theme-accent); }
+
+/* Hide the scroll indicator, not the scroll container or its gestures.
+   Scope to signed-in Control Panel pages and their nested scroll areas. */
+:root:has(.ml-console-with-sidebar),
+body:has(.ml-console-with-sidebar),
+.ml-console-with-sidebar,
+.ml-console-with-sidebar * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+:root:has(.ml-console-with-sidebar)::-webkit-scrollbar,
+body:has(.ml-console-with-sidebar)::-webkit-scrollbar,
+.ml-console-with-sidebar::-webkit-scrollbar,
+.ml-console-with-sidebar *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
