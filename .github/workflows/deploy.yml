@@ -94,6 +94,12 @@ jobs:
               echo "Port 4000 owner: $target ($old_image)"
               case "${target,,}:${old_image,,}" in
                 *mirrorlink*web*|*screenpilot*web*|*webapplication*|*mirrorlink*frontend*|*screenpilot*frontend*|*screenpilot*) ;;
+                webapp:*)
+                  if ! existing_html=$(curl -fsS --max-time 8 http://127.0.0.1:4000/) || ! grep -qi ScreenPilot <<< "$existing_html"; then
+                    echo "The webapp container is not confirmed as ScreenPilot; refusing to stop it."
+                    exit 1
+                  fi
+                  echo "Confirmed the existing webapp serves ScreenPilot." ;;
                 *) echo "Port owner is not identified as the ScreenPilot web application; refusing to stop it."; exit 1 ;;
               esac
               if [ "$(docker inspect --format '{{len .Mounts}}' "$target")" != "0" ]; then
