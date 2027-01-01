@@ -35,6 +35,12 @@ jobs:
           CI: 'false'
           REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://screenpilot.bigburry.com/api' }}
           REACT_APP_VIEWER_URL: ${{ vars.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com' }}
+          # A harmless fixture verifies that the optional widget is retained in CI.
+          REACT_APP_SERVUNIO_WIDGET_TOKEN: screenpilot-ci-widget-token
+      - name: Verify Servunio widget is included in the build
+        run: |
+          grep -rlF --include='*.js' 'screenpilot-ci-widget-token' build/static/js >/dev/null
+          grep -rlF --include='*.js' 'https://servunio.com/widget/servunio-widget.js' build/static/js >/dev/null
   deploy:
     needs: build
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -49,6 +55,8 @@ jobs:
           EC2_USER: ${{ secrets.EC2_USER }}
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           APP_DIR: ${{ vars.APP_DIR }}
+          # This is the public browser widget token, not a Servunio server API key.
+          REACT_APP_SERVUNIO_WIDGET_TOKEN: ${{ secrets.REACT_APP_SERVUNIO_WIDGET_TOKEN }}
           REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || 'https://screenpilot.bigburry.com/api' }}
           REACT_APP_VIEWER_URL: ${{ vars.REACT_APP_VIEWER_URL || 'https://screen.bigburry.com' }}
         run: |
@@ -57,25 +65,36 @@ jobs:
             echo "::error::Production EC2 deployment secrets are missing."
             exit 1
           fi
+          if [ -z "${REACT_APP_SERVUNIO_WIDGET_TOKEN//[[:space:]]/}" ]; then
+            echo "::error::Missing Production secret REACT_APP_SERVUNIO_WIDGET_TOKEN; existing web container left untouched."
+            exit 1
+          fi
           mkdir -p ~/.ssh
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           trap 'rm -f ~/.ssh/deploy_key' EXIT
 
-          remote_args=$(printf '%q ' "$APP_DIR" "$REACT_APP_API_URL" "$REACT_APP_VIEWER_URL" "$GITHUB_SHA")
+          remote_args=$(printf '%q ' "$APP_DIR" "$REACT_APP_API_URL" "$REACT_APP_VIEWER_URL" "$GITHUB_SHA" "$REACT_APP_SERVUNIO_WIDGET_TOKEN")
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" "bash -s -- $remote_args" <<'REMOTE_SCRIPT'
             set -euo pipefail
             REPO_DIR="${1:-$HOME/mirrorlink/MirrorLink-WebApplication}"
             API_URL="$2"
             VIEWER_URL="$3"
             DEPLOY_SHA="$4"
+            WIDGET_TOKEN="$5"
             image="mirrorlink-webapplication:${DEPLOY_SHA:0:12}"
             cd "$REPO_DIR"
             git fetch origin master
             git merge-base --is-ancestor "$DEPLOY_SHA" origin/master
             git reset --hard "$DEPLOY_SHA"
             git clean -fd -e .env
-            docker build -t "$image" --build-arg REACT_APP_API_URL="$API_URL" --build-arg REACT_APP_VIEWER_URL="$VIEWER_URL" .
+            docker build -t "$image" --build-arg REACT_APP_API_URL="$API_URL" --build-arg REACT_APP_VIEWER_URL="$VIEWER_URL" --build-arg REACT_APP_SERVUNIO_WIDGET_TOKEN="$WIDGET_TOKEN" .
+
+            # Inspect the built static files before replacing the current container.
+            if ! docker run --rm --entrypoint sh "$image" -ec 'grep -rFl -- "$1" /usr/share/nginx/html/static/js >/dev/null && grep -rFl -- "https://servunio.com/widget/servunio-widget.js" /usr/share/nginx/html/static/js >/dev/null' sh "$WIDGET_TOKEN"; then
+              echo "Servunio widget token or loader missing from the new image; existing container left untouched."
+              exit 1
+            fi
 
             # Build succeeded. Find the one running container that publishes host port 4000.
             mapfile -t owners < <(docker ps --format '{{.Names}}|{{.Image}}|{{.Ports}}' | grep -E ':4000->' || true)
